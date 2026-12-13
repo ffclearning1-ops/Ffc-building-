@@ -1,0 +1,20 @@
+FFC Building – application de suivi de chantiers (version téléphone)
+====================================================================
+
+Ce dossier contient l'application complète. Elle doit être déposée sur un
+hébergeur web (gratuit) pour obtenir une adresse https, puis installée sur le
+téléphone depuis cette adresse.
+
+Contenu
+- index.html ............ l'application
+- manifest.webmanifest .. nom, icône et couleurs pour l'installation
+- sw.js ................. fonctionnement sans connexion internet
+- vendor/ ............... module de création des PDF
+- fonts/ ................ police de caractères
+- icons/ ................ icônes FFC Building
+
+Important
+- Les données sont enregistrées dans le téléphone uniquement.
+- Téléchargez une sauvegarde chaque semaine (Paramètres > Télécharger la
+  sauvegarde) et gardez le fichier en lieu sûr (Google Drive, e-mail).
+- Pour changer de téléphone : Paramètres > Restaurer une sauvegarde.

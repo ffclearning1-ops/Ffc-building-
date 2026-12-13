@@ -1,0 +1,17 @@
+{
+  "name": "FFC Building – Suivi de chantiers",
+  "short_name": "FFC Building",
+  "description": "Chantiers, devis, factures, personnel, heures, achats, sous-traitants et matériel de FFC Building.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#111111",
+  "theme_color": "#111111",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
