@@ -7,3 +7,12 @@ Application web installable (PWA) de FFC Building SARL : chantiers, devis, factu
 - Sauvegarde et restauration : Paramètres > Télécharger / Restaurer une sauvegarde.
 
 Installation sur téléphone : ouvrir l'adresse du site dans Chrome, menu ⋮ > « Installer l'application ».
+
+## Espace partagé (plusieurs téléphones)
+
+L'application peut partager les mêmes données entre plusieurs téléphones grâce à Firebase (offre gratuite).
+
+- Tant que `firebase-config.js` contient `null`, les données restent sur l'appareil.
+- Une fois la configuration Firebase collée dans `firebase-config.js`, l'application demande une connexion (e-mail + mot de passe) et synchronise les données en temps réel, y compris hors connexion (envoi au retour du réseau).
+- Les règles d'accès à coller dans Firebase sont dans `firestore.rules` : seuls les e-mails listés peuvent lire et écrire.
+- Paramètres > « Envoyer les données de ce téléphone dans l'espace partagé » copie les données déjà saisies sur un téléphone.
