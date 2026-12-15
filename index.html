@@ -275,6 +275,7 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const MOIS=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
 
 const ST_CH=['À venir','En cours','Suspendu','Terminé'];
+const DTYPES=['Contrat','Plan','Permis de construire','Devis / facture fournisseur','PV de réception','Attestation / assurance','Photo de chantier','Document administratif','Document du personnel','Autre'];
 const S={
  chantiers:{t:'Projets',n:'projet',name:'nom',sort:['nom',1],f:[
   ['nom','Nom du projet','text'],['code','Code projet','text'],['client','Client','ref','clients'],['statut','Statut','sel',ST_CH],
@@ -296,7 +297,8 @@ const S={
   ['adresse','Adresse','text'],['ville','Ville','text'],['ice','ICE','text'],['notes','Notes','area']]},
  salaries:{t:'Personnel',n:'salarié',name:'nom',sort:['nom',1],f:[
   ['nom','Nom et prénom','text'],['poste','Poste','sel',['Chef de chantier','Maçon','Coffreur','Ferrailleur','Électricien','Plombier','Peintre','Carreleur','Manœuvre','Conducteur d’engins','Administratif']],
-  ['tel','Téléphone','text'],['taux','Coût horaire chargé (DH)','num'],['cin','CIN','text'],['cnss','N° CNSS','text'],['embauche','Date d’embauche','date'],['actif','Actif','sel',['Oui','Non']]]},
+  ['tel','Téléphone','text'],['taux','Coût horaire chargé, pour les coûts de chantier (DH)','num'],['cin','CIN','text'],['cnss','N° CNSS','text'],['embauche','Date d’embauche','date'],['actif','Actif','sel',['Oui','Non']],
+  ['typePaie','Type de paie','sel',['Mensuel','Horaire']],['salaireBase','Salaire de base mensuel brut (DH)','num'],['tauxBrut','Taux horaire brut, paie horaire (DH)','num'],['situation','Situation familiale','sel',['Célibataire','Marié(e)','Divorcé(e)','Veuf(ve)']],['enfants','Enfants à charge','num'],['rib','RIB (virement du salaire)','text']]},
  heures:{t:'Heures',n:'pointage',sort:['date',-1],f:[
   ['date','Date','date'],['salarie','Salarié','ref','salaries'],['chantier','Chantier','ref','chantiers'],['heures','Heures','num'],['tache','Tâche','text']]},
  achats:{t:'Achats & matériaux',n:'achat',sort:['date',-1],f:[
@@ -321,6 +323,20 @@ const S={
  paiements:{t:'Paiements clients',n:'paiement',sort:['date',-1],f:[
   ['date','Date','date'],['facture','Facture','ref','factures'],['montant','Montant TTC (DH)','num'],['mode','Mode','sel',['Virement','Chèque','Effet','Espèces']],
   ['compte','Encaissé sur le compte','ref','comptes'],['ref','N° chèque / référence','text'],['echeance','Échéance (chèque ou effet)','date']]},
+ articles:{t:'Articles & stock',n:'article',name:'designation',sort:['designation',1],f:[
+  ['designation','Désignation','text'],['reference','Référence','text'],['categorie','Catégorie','sel',['Ciment & liants','Sable & agrégats','Acier','Bois & coffrage','Briques & parpaings','Plomberie','Électricité','Peinture','Carrelage','Quincaillerie','Autre']],['unite','Unité','sel',['sac','tonne','m³','m²','ml','kg','unité','litre','barre','rouleau']],
+  ['prix','Prix unitaire moyen HT (DH)','num'],['stockInitial','Stock de départ','num'],['stockMin','Stock minimum (alerte)','num'],['emplacement','Emplacement','text'],['fournisseur','Fournisseur habituel','sug','fournisseurs']]},
+ stockmvt:{t:'Mouvements de stock',n:'mouvement',sort:['date',-1],f:[
+  ['date','Date','date'],['article','Article','ref','articles'],['type','Type','sel',['Sortie vers chantier','Entrée (achat / réception)','Retour de chantier','Ajustement d’inventaire (+ ou −)']],['quantite','Quantité','num'],
+  ['chantier','Projet','ref','chantiers'],['prix','Prix unitaire HT (DH)','num'],['fournisseur','Fournisseur (entrées)','sug','fournisseurs'],['ref','Bon / référence','text'],['notes','Notes','area']]},
+ bulletins:{t:'Bulletins de paie',n:'bulletin',sort:['mois',-1],f:[
+  ['salarie','Salarié','ref','salaries'],['mois','Mois','month'],['jours','Jours travaillés','num'],['heures','Heures travaillées','num'],
+  ['base','Salaire de base brut (DH)','num'],['anc','Prime d’ancienneté','sel',['Automatique','Aucune']],['hsup','Heures supplémentaires (DH)','num'],['primes','Primes imposables (DH)','num'],
+  ['indem','Indemnités non imposables : transport, panier (DH)','num'],['avance','Avance sur salaire à déduire (DH)','num'],['retenues','Autres retenues (DH)','num'],['statut','Statut','sel',['Brouillon','Validé','Payé']],
+  ['datePaie','Date de paiement','date'],['mode','Mode de paiement','sel',['Virement','Chèque','Espèces']],['compte','Payé depuis le compte','ref','comptes'],['psum','','psum']]},
+ documents:{t:'Documents',n:'document',name:'titre',sort:['date',-1],f:[
+  ['titre','Titre du document','text'],['type','Type de document','sel',DTYPES],['chantier','Projet','ref','chantiers'],['client','Client','ref','clients'],
+  ['date','Date','date'],['expiration','Date d’expiration (facultatif)','date'],['file','Fichier ou photo','file'],['notes','Notes','area']]},
  fournisseurs:{t:'Fournisseurs',n:'fournisseur',name:'nom',sort:['nom',1],f:[
   ['nom','Raison sociale','text'],['categorie','Catégorie','sel',['Matériaux','Quincaillerie','Location','Transport','Services','Autre']],['contact','Contact','text'],['tel','Téléphone','text'],
   ['email','E-mail','text'],['adresse','Adresse','text'],['ice','ICE','text'],['rib','RIB','text']]}
@@ -353,7 +369,7 @@ function cost(id){
  return{mo,ach,st,dep,tot:mo+ach+st+dep};
 }
 const facCh=id=>D.factures.filter(f=>f.chantier==id);
-const STC={'Terminé':'ok','Payée':'ok','Accepté':'ok','Oui':'ok','Bon':'ok','En cours':'in','Envoyé':'wa','En attente':'wa','Partielle':'wa','À réviser':'wa','Non':'wa','En retard':'ba','Refusé':'ba','En panne':'ba','Suspendu':'ba','Validée':'ok','Bloquée':'ba','À venir':'wa','Entrée':'ok','Sortie':'ba','Caisse':'wa','Banque':'in'};
+const STC={'Terminé':'ok','Payée':'ok','Accepté':'ok','Oui':'ok','Bon':'ok','En cours':'in','Envoyé':'wa','En attente':'wa','Partielle':'wa','À réviser':'wa','Non':'wa','En retard':'ba','Refusé':'ba','En panne':'ba','Suspendu':'ba','Validée':'ok','Bloquée':'ba','À venir':'wa','Entrée':'ok','Sortie':'ba','Caisse':'wa','Banque':'in','Brouillon':'wa','Validé':'in','Payé':'ok','Stock bas':'ba'};
 const badge=t=>t?`<span class="b ${STC[t]||''}">${esc(t)}</span>`:'';
 const pc=(v,red)=>{v=Math.max(0,num(v));return`<div class="pc"><div class="bar${red?' r':''}"><i style="width:${Math.min(100,v)}%"></i></div><span>${Math.round(v)} %</span></div>`};
 const two=(a,b)=>`${esc(a)}${b?`<small>${esc(b)}</small>`:''}`;
@@ -376,6 +392,10 @@ const C={
  comptes:[['Compte',r=>two(r.nom,r.type=='Banque'?(r.banque||'Banque'):'Caisse')],['Type',r=>badge(r.type)],['RIB',r=>esc(r.rib)],['Solde de départ',r=>dh(r.soldeInitial),1],['Solde actuel',r=>`<b>${sdh(solde(r.id))}</b>`,1]],
  mouvements:[['Date',r=>fd(r.date)],['Compte',r=>esc(nm('comptes',r.compte))],['Type',r=>two(r.type,r.libelle)],['Projet',r=>esc(nm('chantiers',r.chantier))],['Entrée',r=>r.sens=='Entrée'?`<span class="pos">${dh(r.montant)}</span>`:'',1],['Sortie',r=>r.sens!='Entrée'?`<span class="neg">${dh(r.montant)}</span>`:'',1]],
  paiements:[['Date',r=>fd(r.date)],['Facture',r=>{const f=by('factures',r.facture);return two(f?.numero||'—',nm('clients',f?.client))}],['Mode',r=>two(r.mode,[r.ref,r.echeance&&'échéance '+fd(r.echeance)].filter(Boolean).join(' · '))],['Compte',r=>esc(nm('comptes',r.compte))],['Montant',r=>dh(r.montant),1]],
+ articles:[['Article',r=>two(r.designation,[r.reference,r.categorie].filter(Boolean).join(' · '))],['Emplacement',r=>esc(r.emplacement||'Dépôt')],['Stock',r=>`<b class="${lowStk(r)?'neg':''}">${qf(stk(r.id))} ${esc(r.unite||'')}</b>`,1],['Minimum',r=>r.stockMin!==''&&r.stockMin!==undefined?qf(r.stockMin):'',1],['Valeur HT',r=>dh(Math.max(0,stk(r.id))*num(r.prix)),1],['État',r=>lowStk(r)?badge('Stock bas'):'']],
+ stockmvt:[['Date',r=>fd(r.date)],['Article',r=>two(nm('articles',r.article),r.type)],['Projet',r=>esc(nm('chantiers',r.chantier)||(r.fournisseur?'Fourn. '+r.fournisseur:''))],['Quantité',r=>{const g=sgn(r)*num(r.quantite);return`<b class="${g<0?'neg':'pos'}">${g>0?'+':''}${qf(g)} ${esc(by('articles',r.article)?.unite||'')}</b>`},1],['Valeur HT',r=>num(r.prix)?dh(num(r.quantite)*num(r.prix)):'',1]],
+ bulletins:[['Mois',r=>esc(moisL(r.mois))],['Salarié',r=>two(nm('salaries',r.salarie),[num(r.jours)?num(r.jours)+' j':'',num(r.heures)?num(r.heures)+' h':''].filter(Boolean).join(' · '))],['Brut',r=>dh(pcalc(r).brutT),1],['Retenues',r=>dh(pcalc(r).ret),1],['Net à payer',r=>`<b>${dh(pcalc(r).net)}</b>`,1],['Statut',r=>badge(r.statut)]],
+ documents:[['Document',r=>two(r.titre,r.type)],['Rattaché à',r=>two(nm('chantiers',r.chantier)||nm('clients',r.client)||'Universel',r.chantier&&r.client?nm('clients',r.client):'')],['Date',r=>fd(r.date)],['Expiration',r=>r.expiration?(r.expiration<today()?badge('Expiré '+fd(r.expiration)).replace('b ','b ba '):r.expiration<=addDays(today(),30)?`<b class="neg">${fd(r.expiration)}</b>`:fd(r.expiration)):''],['Fichier',r=>r.fname?`<button type="button" data-doc="${esc(r.id)}" style="min-height:34px;padding:4px 12px">${ic('doc')}Ouvrir</button><small>${sizeL(num(r.size))}</small>`:'<small>Aucun</small>']],
  fournisseurs:[['Fournisseur',r=>two(r.nom,r.categorie)],['Contact',r=>two(r.contact,r.tel)],['Achats HT',r=>dh(achF(r.nom).reduce((s,a)=>s+num(a.montant),0)),1],['Reste à payer HT',r=>{const v=achF(r.nom).filter(a=>a.paye!='Oui').reduce((s,a)=>s+num(a.montant),0);return v?`<b class="neg">${dh(v)}</b>`:dh(0)},1]]
 };
 C.chantiers[0]=['Projet',r=>two(r.nom,[r.code,nm('clients',r.client)].filter(Boolean).join(' · '))];
@@ -400,6 +420,7 @@ async function put(col,o){
  return o;
 }
 async function del(col,id){
+ if(col=='documents'){const d=by('documents',id);if(d&&d.fname)setTimeout(()=>{if(!by('documents',id))fileDel(id,d.chunks)},9000)}
  D[col]=D[col].filter(x=>x.id!=id);render();
  if(db){try{await db.doc(col+'/'+id).delete()}catch(e){toast('Échec de la suppression')}}else saveLocal();
 }
@@ -527,8 +548,13 @@ function list(c){
  if(q)rows=rows.filter(r=>(Object.values(r).join(' ')+' '+S[c].f.filter(f=>f[2]=='ref').map(f=>nm(f[3],r[f[0]])).join(' ')).toLowerCase().includes(q));
  const n=rows.length,more=n>300;if(more)rows=rows.slice(0,300);
  if(c=='chantiers')return projets(rows);
+ if(c=='documents')return docsView();
+ if(c=='articles'&&D.articles.length){const low=D.articles.filter(lowStk);rows.sort((a,b)=>lowStk(b)-lowStk(a))}
+ if(c=='bulletins'){const m=fv('bulletins','mois')||month;rows=rows.filter(b=>!fv('bulletins','mois')||b.mois==m)}
  let extra='';
  if(c=='comptes'&&D.comptes.length)extra=`<div class="kpis">${D.comptes.map(k=>kpi(k.type=='Banque'?'bank':'wallet',esc(k.nom),sdh(solde(k.id)),esc(k.type=='Banque'?(k.banque||'Banque'):'Caisse'),solde(k.id)<0?'hot':'')).join('')}${kpi('wallet','Total disponible',sdh(cash()),'toutes caisses et banques')}</div>`;
+ if(c=='articles')extra=`<div class="kpis">${kpi('box','Articles',D.articles.length,D.stockmvt.length+' mouvements')}${kpi('wallet','Valeur du stock HT',dh(D.articles.reduce((s,a)=>s+Math.max(0,stk(a.id))*num(a.prix),0)),'au prix moyen')}${kpi('warn','Articles en stock bas',D.articles.filter(lowStk).length,'sous le minimum',D.articles.some(lowStk)?'hot':'')}</div><div class="foot" style="margin:0 0 16px;border:0;padding:0"><button data-new="stockmvt" data-pre='{"type":"Entrée (achat / réception)"}'>+ Entrée en stock</button><button data-new="stockmvt" data-pre='{"type":"Sortie vers chantier"}'>+ Sortie vers chantier</button></div>`;
+ if(c=='bulletins'){const m=fv('bulletins','mois')||month,bs=D.bulletins.filter(b=>b.mois==m),P=bs.map(pcalc);extra=`<div class="panel"><h2>${ic('fac')} Paie du mois</h2><div class="flt"><label><span>Mois</span><input type="month" id="genm" data-f="mois" value="${esc(m)}"></label><div><button class="pri" id="genb" style="width:100%">Préparer les bulletins de ${esc(moisL(m))}</button></div></div><p class="note">Crée un bulletin « Brouillon » pour chaque salarié actif, avec les heures pointées du mois. Vérifiez puis passez-les en « Validé » ou « Payé ».</p></div><div class="kpis">${kpi('rh','Bulletins',bs.length,moisL(m))}${kpi('fac','Total brut',dh(P.reduce((s,p)=>s+p.brutT,0)))}${kpi('pay','Total net à payer',dh(P.reduce((s,p)=>s+p.net,0)),bs.filter(b=>b.statut=='Payé').length+' payé(s)','good')}${kpi('bank','Coût employeur',dh(P.reduce((s,p)=>s+p.cout,0)),'charges patronales '+dh(P.reduce((s,p)=>s+p.pat,0)))}</div>`}
  if(c=='paiements'){const m=D.paiements.filter(p=>String(p.date).startsWith(month));extra=`<p class="sub" style="margin-bottom:14px">Ce mois-ci : ${dh(m.reduce((s,p)=>s+num(p.montant),0))} encaissés en ${m.length} paiement${m.length>1?'s':''}.</p>`}
  if(c=='depenses'){const m=D.depenses.filter(p=>String(p.date).startsWith(month));extra=`<p class="sub" style="margin-bottom:14px">Ce mois-ci : ${dh(m.reduce((s,p)=>s+num(p.montant),0))} de dépenses.</p>`}
  if(c=='factures'){const due=D.factures.reduce((s,f)=>s+reste(f),0);extra=`<p class="sub" style="margin-bottom:14px">${dh(due)} restent à encaisser sur ${D.factures.filter(f=>reste(f)>0).length} factures.</p>`}
@@ -537,20 +563,22 @@ function list(c){
  return extra+`<div class="panel">${table(rows,c)}${more?`<p class="note">300 premières lignes sur ${n}. Affinez la recherche.</p>`:''}</div>`;
 }
 /* ---------- menu, icônes ---------- */
-const IC={dash:'M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z',proj:'M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6',gantt:'M4 5h9M8 12h11M6 19h7',res:'M4 19V5M4 19h16M8 15l3-4 3 2 5-6',bud:'M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6',dep:'M3 6h18v13H3zM3 10h18M7 15h4',jr:'M6 3h10l3 3v15H6zM9 9h7M9 13h7M9 17h4',bank:'M3 10l9-6 9 6M5 10v8M10 10v8M14 10v8M19 10v8M3 21h18',tr:'M4 7h14l-3-3M20 17H6l3 3',mv:'M12 5v14M5 12h14',cli:'M16 20v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1M9.5 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M21 20v-1a4 4 0 0 0-3-3.9M16 4.1a3.5 3.5 0 0 1 0 6.8',rent:'M3 17l6-6 4 4 8-8M15 7h6v6',doc:'M7 3h7l5 5v13H7zM14 3v5h5',fac:'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6',pay:'M2 6h20v12H2zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6',four:'M2 7h12v10H2zM14 10h4l3 3v4h-7M6 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4M17 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4',ach:'M3 4h2l2.5 11h11L21 7H6.2M9 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2M18 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2',st:'M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.5-.5-.5-2.5z',rh:'M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1',clock:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M12 7v5l3 2',mass:'M5 20V10M11 20V4M17 20v-7M2 20h20',mat:'M2 17V8h10v9M12 11h4l4 3v3h-1.5M2 17h2.5M8.5 17h6M6.5 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4M16.5 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4',set:'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6a7 7 0 0 0 0 2.4l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2',search:'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14M21 21l-4.3-4.3',bell:'M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10.3 20a2 2 0 0 0 3.4 0',menu:'M4 6h16M4 12h16M4 18h16',refresh:'M21 12a9 9 0 1 1-2.6-6.4M21 4v5h-5',out:'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9',pin:'M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11M12 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4',cal:'M4 5h16v16H4zM4 10h16M9 3v4M15 3v4',user:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M5 21a7 7 0 0 1 14 0',warn:'M12 3l10 18H2zM12 10v5M12 18h0',chev:'M6 9l6 6 6-6',wallet:'M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 7V6a2 2 0 0 1 2-2h11M16 14h1',hist:'M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 3'};
+const IC={box:'M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8',folder:'M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',dash:'M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z',proj:'M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6',gantt:'M4 5h9M8 12h11M6 19h7',res:'M4 19V5M4 19h16M8 15l3-4 3 2 5-6',bud:'M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6',dep:'M3 6h18v13H3zM3 10h18M7 15h4',jr:'M6 3h10l3 3v15H6zM9 9h7M9 13h7M9 17h4',bank:'M3 10l9-6 9 6M5 10v8M10 10v8M14 10v8M19 10v8M3 21h18',tr:'M4 7h14l-3-3M20 17H6l3 3',mv:'M12 5v14M5 12h14',cli:'M16 20v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1M9.5 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M21 20v-1a4 4 0 0 0-3-3.9M16 4.1a3.5 3.5 0 0 1 0 6.8',rent:'M3 17l6-6 4 4 8-8M15 7h6v6',doc:'M7 3h7l5 5v13H7zM14 3v5h5',fac:'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6',pay:'M2 6h20v12H2zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6',four:'M2 7h12v10H2zM14 10h4l3 3v4h-7M6 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4M17 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4',ach:'M3 4h2l2.5 11h11L21 7H6.2M9 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2M18 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2',st:'M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.5-.5-.5-2.5z',rh:'M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1',clock:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M12 7v5l3 2',mass:'M5 20V10M11 20V4M17 20v-7M2 20h20',mat:'M2 17V8h10v9M12 11h4l4 3v3h-1.5M2 17h2.5M8.5 17h6M6.5 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4M16.5 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4',set:'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6a7 7 0 0 0 0 2.4l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2',search:'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14M21 21l-4.3-4.3',bell:'M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10.3 20a2 2 0 0 0 3.4 0',menu:'M4 6h16M4 12h16M4 18h16',refresh:'M21 12a9 9 0 1 1-2.6-6.4M21 4v5h-5',out:'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9',pin:'M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11M12 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4',cal:'M4 5h16v16H4zM4 10h16M9 3v4M15 3v4',user:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M5 21a7 7 0 0 1 14 0',warn:'M12 3l10 18H2zM12 10v5M12 18h0',chev:'M6 9l6 6 6-6',wallet:'M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 7V6a2 2 0 0 1 2-2h11M16 14h1',hist:'M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 3'};
 const ic=(k,c='i')=>`<svg class="${c}" viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[k]||''}"/></svg>`;
 const NAV=[
  ['',[['tableau','Tableau de bord','dash'],['chantiers','Projets','proj'],['gantt','Planification Gantt','gantt'],['resultat','Compte de résultat projet','res'],['budgets','Suivi budgets','bud'],['depenses','Dépenses','dep'],['journal','Journal de chantier','jr']]],
  ['Trésorerie',[['comptes','Comptes caisse & banque','bank'],['tresorerie','Journal de trésorerie','tr'],['mouvements','Opérations caisse & banque','wallet']]],
  ['Suivi client & ventes',[['clients','Clients','cli'],['rentabilite','Rentabilité clients','rent'],['devis','Devis','doc'],['factures','Factures','fac'],['paiements','Paiements clients','pay']]],
  ['Achats & fournisseurs',[['fournisseurs','Fournisseurs','four'],['achats','Achats & matériaux','ach']]],
+ ['Stock',[['articles','Articles & stock','box'],['stockmvt','Mouvements de stock','tr']]],
  ['Sous-traitance',[['soustraitants','Sous-traitants','st']]],
- ['RH & main-d’œuvre',[['salaries','Personnel','rh'],['heures','Pointage','clock'],['masse','Masse salariale','mass']]],
+ ['RH & main-d’œuvre',[['salaries','Personnel','rh'],['heures','Pointage','clock'],['masse','Masse salariale','mass'],['bulletins','Bulletins de paie','fac']]],
  ['Machines & équipements',[['materiel','Parc machines & véhicules','mat']]],
+ ['Gestion documentaire',[['documents','Documents','folder']]],
  ['',[['parametres','Paramètres','set']]]
 ];
 const VT={},VS={};NAV.forEach(([s,its])=>its.forEach(([k,t])=>{VT[k]=t;VS[k]=s}));
-const SUB={tableau:'Vue d’ensemble de vos projets',chantiers:'Gérez vos projets de construction et d’aménagement',gantt:'Vue chronologique des tâches de chaque projet',resultat:'Résultats par projet : chiffre d’affaires, charges et marge (lecture seule)',budgets:'Comparaison en temps réel entre budgets prévus et dépenses réelles',depenses:'Transport, loyer, carburant, location et autres frais',journal:'Travaux réalisés, météo et effectif, jour par jour',comptes:'Vos caisses et comptes bancaires, avec le solde à jour',tresorerie:'Tous les mouvements de caisse et de banque, avec le solde après chaque opération',mouvements:'Règlements fournisseurs, salaires, apports, virements…',clients:'Votre portefeuille clients',rentabilite:'Chiffre d’affaires, encaissements et marge par client',devis:'Devis envoyés, acceptés ou refusés',factures:'Facturation et suivi des encaissements',paiements:'Encaissements clients : virements, chèques, effets, espèces',fournisseurs:'Vos fournisseurs et leurs achats',achats:'Achats de matériaux et fournitures par projet',soustraitants:'Contrats, règlements et assurances des sous-traitants',salaries:'Votre équipe et les coûts horaires',heures:'Heures travaillées par salarié et par projet',masse:'Heures et coût de la main-d’œuvre par mois',materiel:'Engins, véhicules, coffrages et outillage : emplacement et entretien',parametres:'Informations de la société, espace partagé et sauvegardes'};
+const SUB={tableau:'Vue d’ensemble de vos projets',chantiers:'Gérez vos projets de construction et d’aménagement',gantt:'Vue chronologique des tâches de chaque projet',resultat:'Résultats par projet : chiffre d’affaires, charges et marge (lecture seule)',budgets:'Comparaison en temps réel entre budgets prévus et dépenses réelles',depenses:'Transport, loyer, carburant, location et autres frais',journal:'Travaux réalisés, météo et effectif, jour par jour',comptes:'Vos caisses et comptes bancaires, avec le solde à jour',tresorerie:'Tous les mouvements de caisse et de banque, avec le solde après chaque opération',mouvements:'Règlements fournisseurs, salaires, apports, virements…',clients:'Votre portefeuille clients',rentabilite:'Chiffre d’affaires, encaissements et marge par client',devis:'Devis envoyés, acceptés ou refusés',factures:'Facturation et suivi des encaissements',paiements:'Encaissements clients : virements, chèques, effets, espèces',fournisseurs:'Vos fournisseurs et leurs achats',achats:'Achats de matériaux et fournitures par projet',soustraitants:'Contrats, règlements et assurances des sous-traitants',salaries:'Votre équipe et les coûts horaires',heures:'Heures travaillées par salarié et par projet',masse:'Heures et coût de la main-d’œuvre par mois',materiel:'Engins, véhicules, coffrages et outillage : emplacement et entretien',parametres:'Informations de la société, paie, espace partagé et sauvegardes',articles:'Matériaux en dépôt : quantités, valeur et alertes de stock bas',stockmvt:'Entrées, sorties vers les chantiers, retours et inventaires',bulletins:'Bulletins mensuels : CNSS, AMO, IR et net à payer, avec PDF',documents:'Contrats, plans, permis, PV, attestations et photos, par projet ou par client'};
 let navOpen={};try{navOpen=JSON.parse(localStorage.getItem('ffc-nav')||'{}')}catch(e){}
 function buildNav(){
  $('#nav').innerHTML=NAV.map(([s,its],i)=>`<div class="ns${s&&navOpen[s]===false?' cl':''}" data-s="${esc(s)}">${s?`<button type="button" aria-expanded="${navOpen[s]!==false}">${esc(s)}${ic('chev')}</button>`:''}${its.map(([k,t,i])=>`<a class="it" href="#${k}" data-v="${k}">${ic(i)}<span>${esc(t)}</span><em></em></a>`).join('')}</div>`).join('');
@@ -568,6 +596,7 @@ function treso(){
  const E=[];
  D.paiements.forEach(p=>{if(!p.compte)return;const f=by('factures',p.facture);E.push({date:p.date,compte:p.compte,sens:'Entrée',type:'Paiement client · '+(p.mode||''),ref:[f?.numero,p.ref].filter(Boolean).join(' · '),desc:nm('clients',f?.client),m:num(p.montant),orig:'Paiements clients',open:'paiements:'+p.id})});
  D.depenses.forEach(d=>{if(!d.compte)return;E.push({date:d.date,compte:d.compte,sens:'Sortie',type:d.categorie,ref:d.ref,desc:[d.libelle,nm('chantiers',d.chantier)].filter(Boolean).join(' · '),m:num(d.montant),orig:'Dépenses',open:'depenses:'+d.id})});
+ D.bulletins.forEach(b=>{if(b.statut!='Payé'||!b.compte)return;E.push({date:b.datePaie||b.mois+'-28',compte:b.compte,sens:'Sortie',type:'Salaires',ref:'Paie '+moisL(b.mois),desc:nm('salaries',b.salarie),m:pcalc(b).net,orig:'Paie',open:'bulletins:'+b.id})});
  D.mouvements.forEach(o=>E.push({date:o.date,compte:o.compte,sens:o.sens,type:o.type,ref:o.ref,desc:[o.libelle,nm('chantiers',o.chantier)].filter(Boolean).join(' · '),m:num(o.montant),orig:'Opérations',open:'mouvements:'+o.id}));
  E.sort((a,b)=>String(a.date).localeCompare(String(b.date)));
  const bal={};D.comptes.forEach(c=>bal[c.id]=num(c.soldeInitial));
@@ -622,6 +651,8 @@ function alerts(){
  D.materiel.filter(m=>m.entretien&&m.entretien<=addDays(t,15)).forEach(m=>al.push([m.entretien<t?'ba':'wa',`Entretien : ${m.nom}`,`${m.entretien<t?'En retard depuis le':'Prévu le'} ${fd(m.entretien)}`,'materiel:'+m.id]));
  D.soustraitants.filter(s=>s.assurance&&s.assurance<=addDays(t,30)).forEach(s=>al.push([s.assurance<t?'ba':'wa',`Assurance de ${s.nom}`,`${s.assurance<t?'Expirée le':'Expire le'} ${fd(s.assurance)}`,'soustraitants:'+s.id]));
  D.paiements.filter(p=>(p.mode=='Chèque'||p.mode=='Effet')&&p.echeance&&p.echeance>=t&&p.echeance<=addDays(t,7)).forEach(p=>al.push(['wa',`${p.mode} à encaisser`,`${dh(p.montant)} · échéance le ${fd(p.echeance)}`,'paiements:'+p.id]));
+ D.articles.filter(lowStk).forEach(a=>al.push(['wa',`Stock bas : ${a.designation}`,`${qf(stk(a.id))} ${a.unite||''} restant (minimum ${qf(a.stockMin)})`,'articles:'+a.id]));
+ D.documents.filter(d=>d.expiration&&d.expiration<=addDays(t,30)).forEach(d=>al.push([d.expiration<t?'ba':'wa',`Document ${d.expiration<t?'expiré':'à renouveler'} : ${d.titre}`,`${nm('chantiers',d.chantier)||nm('clients',d.client)||d.type} · ${d.expiration<t?'expiré le':'expire le'} ${fd(d.expiration)}`,'documents:'+d.id]));
  D.devis.filter(d=>d.statut=='Envoyé'&&d.date&&d.date<=addDays(t,-21)).forEach(d=>al.push(['wa',`Devis ${d.numero} sans réponse`,`${nm('clients',d.client)} · envoyé le ${fd(d.date)} · ${dh(ttc(d))} TTC`,'devis:'+d.id]));
  return al;
 }
@@ -733,7 +764,7 @@ function tresorerie(){
  const E=TR().E.filter(e=>(!fv(v,'cpt')||e.compte==fv(v,'cpt'))&&(!fv(v,'sens')||e.sens==fv(v,'sens'))&&(!fv(v,'orig')||e.orig==fv(v,'orig'))&&inR(e.date,v)).reverse();
  const ein=E.filter(e=>e.sens=='Entrée').reduce((s,e)=>s+e.m,0),eout=E.filter(e=>e.sens!='Entrée').reduce((s,e)=>s+e.m,0);
  return head(v,`<button data-new="mouvements">+ Opération</button><button class="pri" data-new="paiements">+ Paiement client</button>`)+
- fpanel(fsel(v,'cpt','Compte',optC('comptes'))+fsel(v,'sens','Sens',optL(['Entrée','Sortie']))+fsel(v,'orig','Origine',optL(['Paiements clients','Dépenses','Opérations']))+fdate(v,'du','Du')+fdate(v,'au','Au'))+
+ fpanel(fsel(v,'cpt','Compte',optC('comptes'))+fsel(v,'sens','Sens',optL(['Entrée','Sortie']))+fsel(v,'orig','Origine',optL(['Paiements clients','Dépenses','Paie','Opérations']))+fdate(v,'du','Du')+fdate(v,'au','Au'))+
  `<div class="kpis">${kpi('tr','Entrées',dh(ein),E.filter(e=>e.sens=='Entrée').length+' mouvements','good')}${kpi('dep','Sorties',dh(eout),E.filter(e=>e.sens!='Entrée').length+' mouvements','hot')}${kpi('wallet','Solde des mouvements',sdh(ein-eout),'sur la période filtrée')}${kpi('bank','Trésorerie disponible',D.comptes.length?sdh(cash()):'—',D.comptes.map(c=>esc(c.nom)+' '+dh(solde(c.id))).join(' · ')||'<a href="#comptes">Créer un compte</a>')}</div>
  <div class="panel"><h2>${ic('hist')} Mouvements (${E.length})</h2>${E.length?`<div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Compte</th><th>Type</th><th>Référence</th><th>Description</th><th class="n">Entrée</th><th class="n">Sortie</th><th class="n">Solde après</th><th>Origine</th></tr></thead><tbody>${E.slice(0,500).map(e=>`<tr data-open="${esc(e.open)}"><td>${fd(e.date)}</td><td>${esc(nm('comptes',e.compte)||'—')}</td><td>${esc(e.type||'')}</td><td>${esc(e.ref||'')}</td><td>${esc(e.desc||'')}</td><td class="n pos">${e.sens=='Entrée'?dh(e.m):''}</td><td class="n neg">${e.sens!='Entrée'?dh(e.m):''}</td><td class="n"><b>${sdh(e.solde)}</b></td><td><span class="b">${esc(e.orig)}</span></td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">Aucun mouvement. Les paiements clients et les dépenses rattachés à un compte apparaissent ici automatiquement.</p>'}
  <p class="note">Sources : paiements clients et dépenses (quand un compte est choisi), et opérations caisse & banque (règlements fournisseurs, salaires, apports…).</p></div>`;
@@ -798,6 +829,8 @@ function detail(id){
  ${sec('Factures','factures',sorted('factures',fa),C.factures.filter(x=>x[0]!='Client'))}
  ${sec('Devis','devis',sorted('devis',D.devis.filter(d=>d.chantier==id)),C.devis.filter(x=>x[0]!='Client'))}
  ${sec('Achats','achats',sorted('achats',D.achats.filter(a=>a.chantier==id)),C.achats.filter(x=>x[0]!='Chantier'))}
+ ${sec('Sorties de stock','stockmvt',sorted('stockmvt',D.stockmvt.filter(a=>a.chantier==id)),C.stockmvt.filter(x=>x[0]!='Projet'))}
+ ${sec('Documents','documents',sorted('documents',D.documents.filter(a=>a.chantier==id)),C.documents.filter(x=>x[0]!='Rattaché à'))}
  ${sec('Dépenses','depenses',sorted('depenses',D.depenses.filter(a=>a.chantier==id)),C.depenses.filter(x=>x[0]!='Projet'))}
  ${sec('Sous-traitants','soustraitants',sorted('soustraitants',D.soustraitants.filter(a=>a.chantier==id)),C.soustraitants.filter(x=>x[0]!='Chantier'))}
  ${sec('Matériel sur place','materiel',sorted('materiel',D.materiel.filter(a=>a.chantier==id)),C.materiel.filter(x=>x[0]!='Emplacement'))}
@@ -808,6 +841,7 @@ function settings(){
  return head('parametres')+`
  <div class="panel"><div class="sec"><h2>${esc(CFG.nom||SOCNOM)}</h2><button id="soc">Modifier</button></div>
  <div class="kv">${SOC.map(([k,l])=>`<span>${l}</span><div>${esc(k=='tva'?tva()+' %':CFG[k]||'—')}</div>`).join('')}</div></div>
+ <div class="panel"><div class="sec"><h2>Taux de paie</h2><button id="paie">Modifier</button></div><p class="note" style="margin:0 0 10px">Barème IR 2025-2026 et taux CNSS/AMO en vigueur, utilisés pour les bulletins. À ajuster si la loi de finances change ; faites valider vos premiers bulletins par votre comptable.</p><div class="kv">${PAIE.map(([k,l])=>`<span>${l}</span><div>${esc(String(PR()[k]).replace('.',','))}</div>`).join('')}</div></div>
  ${cloud?`<div class="panel"><h2>Espace partagé</h2><p>Connecté en tant que <b>${esc(USER?.email||'')}</b>. Les données sont enregistrées en ligne et visibles sur tous les téléphones connectés à l’espace FFC Building. Sans réseau, l’application continue de fonctionner et envoie les modifications au retour de la connexion.</p>
  ${localData()&&!localStorage.getItem('ffc-migre')?`<p class="note">Ce téléphone contient aussi des données enregistrées avant le partage (${COLS.reduce((s,c)=>s+(localData()[c]||[]).length,0)} fiches).</p>`:''}
  <div class="foot">${localData()&&!localStorage.getItem('ffc-migre')?'<button class="pri" id="mig">Envoyer les données de ce téléphone dans l’espace partagé</button>':''}<button id="out">Se déconnecter</button></div></div>`:''}
@@ -831,6 +865,9 @@ function fieldHtml([k,l,t,o],v){
  else if(t=='sel')i=`<select id="${id}">${o.map(x=>`<option${x==v?' selected':''}>${esc(x)}</option>`).join('')}</select>`;
  else if(t=='ref')i=`<select id="${id}"><option value="">—</option>${sorted(o).map(r=>`<option value="${esc(r.id)}"${r.id==v?' selected':''}>${esc(r[S[o].name])}</option>`).join('')}</select>`;
  else if(t=='sug')i=`<input id="${id}" list="dl-${k}" value="${esc(v)}" autocomplete="off"><datalist id="dl-${k}">${sorted(o).map(r=>`<option value="${esc(r[S[o].name])}">`).join('')}</datalist>`;
+ else if(t=='month')i=`<input id="${id}" type="month" value="${esc(v)}">`;
+ else if(t=='psum')return`<div class="wide" id="psum">${psumHtml(cur?.o||{})}</div>`;
+ else if(t=='file')return`<label class="wide"><span>${esc(l)}</span><input id="${id}" type="file" accept="image/*,application/pdf,.doc,.docx,.xls,.xlsx,.dwg,.zip">${cur?.o?.fname?`<small class="note">Fichier actuel : ${esc(cur.o.fname)} (${sizeL(num(cur.o.size))}). Choisissez un autre fichier pour le remplacer.</small>`:'<small class="note">Photo, PDF, Word, Excel… Les photos sont réduites automatiquement. 6 Mo maximum pour les autres fichiers.</small>'}</label>`;
  else if(t=='num')i=`<input id="${id}" inputmode="decimal" value="${v===undefined||v===null?'':esc(v)}">`;
  else i=`<input id="${id}" type="${t=='date'?'date':'text'}" value="${esc(v)}">`;
  return`<label class="${t=='area'?'wide':''}"><span>${esc(l)}</span>${i}</label>`;
@@ -844,7 +881,7 @@ function lineTotals(){
 function readLines(){return[...dlg.querySelectorAll('#lb tr')].map(tr=>({d:tr.querySelector('.ld').value.trim(),q:num(tr.querySelector('.lq').value),u:tr.querySelector('.lu').value.trim(),p:num(tr.querySelector('.lp').value)})).filter(l=>l.d||l.q||l.p)}
 function collect(fields,base){
  const o={...base};
- fields.forEach(([k,,t])=>{if(t=='lines')o[k]=readLines();else{const v=$('#f-'+k).value;o[k]=t=='num'?(v.trim()===''?'':num(v)):v.trim()}});
+ fields.forEach(([k,,t])=>{if(t=='psum'||t=='file')return;if(t=='lines')o[k]=readLines();else{const v=$('#f-'+k).value;o[k]=t=='num'?(v.trim()===''?'':num(v)):v.trim()}});
  return o;
 }
 function nextNum(col,p,key='numero'){const y=today().slice(0,4),re=new RegExp('^'+p+'-'+y+'-(\\d+)$');let m=0;D[col].forEach(r=>{const x=re.exec(r[key]||'');if(x)m=Math.max(m,+x[1])});return`${p}-${y}-${String(m+1).padStart(3,'0')}`}
@@ -857,6 +894,9 @@ function defaults(col){
  if(col=='taches'){o.debut=t;o.fin=addDays(t,7);o.avancement=0}
  if(['depenses','mouvements','paiements'].includes(col)&&D.comptes.length==1)o.compte=D.comptes[0].id;
  if(col=='comptes')o.dateInitial=t;
+ if(col=='bulletins'){o.mois=month;o.anc='Automatique'}
+ if(col=='stockmvt')o.quantite='';
+ if(col=='documents')o.type='Autre';
  if(col=='heures')o.heures=8;
  return o;
 }
@@ -864,8 +904,8 @@ let cur=null;
 function openForm(col,o,pre){
  const isNew=!o;o=o?{...o}:{...defaults(col),...(pre||{})};
  if(!S[col].f.some(f=>f[0]=='client'))delete o.client;
- cur={col,o,isNew};
- const x=col=='devis'?`<button type="button" id="pdf">PDF</button><button type="button" id="apv">Aperçu</button><button type="button" id="tofac">Transformer en facture</button>${o.chantier?'':'<button type="button" id="toch">Créer le chantier</button>'}`:col=='factures'?`<button type="button" id="pdf">PDF</button><button type="button" id="apv">Aperçu</button>${isNew?'':'<button type="button" id="topay">+ Paiement reçu</button>'}`:col=='chantiers'&&!isNew?'<button type="button" data-goc>Ouvrir la fiche</button>':'';
+ cur={col,o,isNew};if(col=='bulletins'&&isNew&&o.salarie&&!o.base)Object.assign(o,prefill(o.salarie,o.mois));
+ const x=col=='devis'?`<button type="button" id="pdf">PDF</button><button type="button" id="apv">Aperçu</button><button type="button" id="tofac">Transformer en facture</button>${o.chantier?'':'<button type="button" id="toch">Créer le chantier</button>'}`:col=='factures'?`<button type="button" id="pdf">PDF</button><button type="button" id="apv">Aperçu</button>${isNew?'':'<button type="button" id="topay">+ Paiement reçu</button>'}`:col=='chantiers'&&!isNew?'<button type="button" data-goc>Ouvrir la fiche</button>':col=='bulletins'?'<button type="button" id="bpdf">PDF du bulletin</button>':col=='documents'&&o.fname?'<button type="button" id="dopen">Ouvrir le fichier</button>':'';
  dlg.innerHTML=`<form id="frm" novalidate><h2>${isNew?(col=='devis'?'Nouveau devis':'Ajouter : '+S[col].n):esc(o[S[col].name]||S[col].n)}</h2><div class="fg">${S[col].f.map(f=>fieldHtml(f,o[f[0]])).join('')}</div><p class="note" id="err"></p><div class="foot"><button class="pri" type="submit">Enregistrer</button><button type="button" id="cx">Annuler</button>${x}${isNew?'':'<button type="button" class="del sp" id="rm">Supprimer</button>'}</div></form>`;
  dlg.showModal();
  if(col=='devis'||col=='factures')loadLibs().catch(()=>{});
@@ -880,6 +920,10 @@ function validate(col,o){
  if(col=='depenses'&&!num(o.montant))return'Indiquez le montant.';
  if(col=='mouvements'&&(!o.compte||!num(o.montant)))return'Choisissez le compte et indiquez le montant.';
  if(col=='paiements'&&(!o.facture||!num(o.montant)))return'Choisissez la facture et indiquez le montant.';
+ if(col=='bulletins'&&(!o.salarie||!o.mois))return'Choisissez le salarié et le mois.';
+ if(col=='bulletins'&&D.bulletins.some(b=>b.id!=o.id&&b.salarie==o.salarie&&b.mois==o.mois))return'Un bulletin existe déjà pour ce salarié et ce mois.';
+ if(col=='stockmvt'&&(!o.article||!num(o.quantite)))return'Choisissez l’article et indiquez la quantité.';
+ if(col=='stockmvt'&&o.type=='Sortie vers chantier'&&!o.chantier)return'Choisissez le projet qui reçoit le matériel.';
  if(col=='taches'&&o.debut&&o.fin&&o.fin<o.debut)return'La date de fin doit être après la date de début.';
  return'';
 }
@@ -887,11 +931,25 @@ dlg.addEventListener('submit',async e=>{
  e.preventDefault();
  if(cur.col=='_soc'){const o=collect(SOC,CFG);dlg.close();await putCfg(o);toast('Informations enregistrées');return}
  if(cur.col=='_quick'){await saveQuick();return}
+ if(cur.col=='_paie'){const o={};PAIE.forEach(([k])=>{const v=$('#f-'+k).value.trim();if(v!=='')o[k]=num(v)});dlg.close();await putCfg({...CFG,paie:o});toast('Taux de paie enregistrés');return}
  const o=collect(S[cur.col].f,cur.o),er=validate(cur.col,o);
  if(er){$('#err').textContent=er;$('#err').style.color='var(--ba)';return}
+ if(cur.col=='bulletins'){if(o.statut=='Payé'&&!o.datePaie)o.datePaie=today();o.calc=paie(o)}
+ if(cur.col=='stockmvt'&&o.type=='Entrée (achat / réception)'&&num(o.prix)){const a=by('articles',o.article);if(a&&!num(a.prix))put('articles',{...a,prix:num(o.prix)})}
+ if(cur.col=='documents'){const fi=$('#f-file')?.files?.[0];
+  if(!fi&&!o.fname&&!o.notes){$('#err').textContent='Joignez un fichier ou une photo.';$('#err').style.color='var(--ba)';return}
+  if(fi){const btn=dlg.querySelector('button[type=submit]');btn.disabled=true;btn.textContent='Envoi du fichier…';
+   try{if(!o.id)o.id=uid();const r=await readFile(fi);const old=cur.isNew?0:o.chunks;const n=await fileSave(o.id,r.b64);if(old>n)for(let i=n;i<old;i++)try{db&&await db.doc('fichiers/'+o.id+'_'+i).delete()}catch(x){}
+    Object.assign(o,{fname:r.fname,mime:r.mime,size:Math.round(r.b64.length*3/4),chunks:n});if(!o.titre)o.titre=r.fname.replace(/\.\w+$/,'')}
+   catch(x){btn.disabled=false;btn.textContent='Enregistrer';$('#err').textContent=x.message=='trop'?'Fichier trop lourd (6 Mo maximum). Pour un PDF, compressez-le ou photographiez les pages.':'Lecture du fichier impossible.';$('#err').style.color='var(--ba)';return}}}
  dlg.close();await put(cur.col,o);toast('Enregistré');
 });
-dlg.addEventListener('input',e=>{if(e.target.closest('#lb')||e.target.id=='f-rg')lineTotals()});
+dlg.addEventListener('input',e=>{if(e.target.closest('#lb')||e.target.id=='f-rg')lineTotals();if(cur?.col=='bulletins')bulUpd(e)});
+dlg.addEventListener('change',e=>{if(cur?.col=='bulletins')bulUpd(e);if(cur?.col=='documents'&&e.target.id=='f-file'&&!$('#f-titre').value.trim()&&e.target.files[0])$('#f-titre').value=e.target.files[0].name.replace(/\.\w+$/,'')});
+function bulUpd(e){
+ if((e.target.id=='f-salarie'||e.target.id=='f-mois')&&e.type=='change'){const p=prefill($('#f-salarie').value,$('#f-mois').value);if(p.base!==undefined){$('#f-base').value=p.base||'';$('#f-heures').value=p.heures||'';$('#f-jours').value=p.jours||''}}
+ const o=collect(S.bulletins.f,cur.o);$('#psum').innerHTML=psumHtml(o);
+}
 dlg.addEventListener('click',async e=>{
  const t=e.target;
  if(t.id=='cx'){dlg.close();return}
@@ -913,6 +971,8 @@ dlg.addEventListener('click',async e=>{
   const d=collect(S.devis.f,cur.o);if(!d.client){$('#err').textContent='Choisissez d’abord le client.';return}
   const c=await put('chantiers',{...defaults('chantiers'),statut:'À venir',nom:d.objet||('Chantier '+nm('clients',d.client)),client:d.client,montant:Math.round(ht(d)),coutPrevu:''});
   d.chantier=c.id;d.statut='Accepté';await put('devis',d);dlg.close();toast('Chantier créé');location.hash='c-'+c.id;return}
+ if(t.id=='bpdf'){exportBul(collect(S.bulletins.f,cur.o),t);return}
+ if(t.id=='dopen'){openDoc(cur.o,t);return}
  if(t.id=='topay'){const f=collect(S.factures.f,cur.o);dlg.close();openForm('paiements',null,{facture:f.id,montant:Math.round(reste(f)*100)/100,mode:f.mode||'Virement'});return}
  if(t.id=='qall'){const v=$('#qv').value;dlg.querySelectorAll('.qh').forEach(i=>i.value=v);return}
 });
@@ -938,7 +998,7 @@ async function saveQuick(){
 /* aperçu devis / facture */
 let pvArgs=null;
 function apercu(col,o){
- pvArgs=[col,o];loadLibs().catch(()=>{});
+ pvArgs=[col,o];$('#pvpdf').textContent='Télécharger le PDF';$('#pvpdf').onclick=e=>{if(pvArgs)exportPdf(pvArgs[0],pvArgs[1],e.currentTarget)};loadLibs().catch(()=>{});
  const c=CFG,cl=by('clients',o.client)||{},s=ht(o),T=s*(1+tva()/100),rg=num(o.rg);
  $('#pvb').innerHTML=`<div class="doc"><div class="top"><div><img class="dl" alt="" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(LOGO)}"><b style="font-size:18px">${esc(c.nom||SOCNOM)}</b><br>${esc(c.activite||'')}<br>${esc(c.adresse||'')} ${esc(c.ville||'')}<br>${esc(c.tel||'')} ${esc(c.email||'')}</div>
  <div><h3>${col=='devis'?'Devis':'Facture'} ${esc(o.numero)}</h3>Date : ${fd(o.date)}${col=='factures'&&o.echeance?`<br>Échéance : ${fd(o.echeance)}`:''}<br><br><b>${esc(cl.nom||'')}</b><br>${esc(cl.adresse||'')} ${esc(cl.ville||'')}${cl.ice?`<br>ICE : ${esc(cl.ice)}`:''}</div></div>
@@ -1023,15 +1083,140 @@ async function exportPdf(col,o,btn){
   await loadLibs();await rasterLogo();
   const blob=pdfDoc(col,o).output('blob');
   const name=((col=='devis'?'Devis ':'Facture ')+(o.numero||'')+' '+nm('clients',o.client)).replace(/[\\/:*?"<>|]/g,'-').replace(/\s+/g,' ').trim()+'.pdf';
-  if(!window.claude?.use){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);return}
-  const dl=await window.claude.use('downloads');
-  if(!dl){toast('Le téléchargement n’est pas disponible ici.');return}
-  await dl.save({filename:name,data:blob});toast('PDF enregistré');
+  await saveBlob(blob,name);
  }catch(e){
   const k=e&&e.code;
   if(k=='declined')return;
   toast(k=='rate_limited'?'Un téléchargement est déjà en attente.':k=='host_unavailable'?'Ouvrez l’application dans un navigateur pour télécharger le PDF.':e&&e.message=='load'?'Module PDF injoignable, vérifiez la connexion.':'Export PDF impossible'+(k?' ('+k+')':''));
  }finally{if(btn){btn.disabled=false;btn.textContent=lbl}}
+}
+
+/* ---------- stock ---------- */
+const QIN=['Entrée (achat / réception)','Retour de chantier'];
+const sgn=m=>QIN.includes(m.type)?1:m.type=='Sortie vers chantier'?-1:1;
+const stk=id=>{const a=by('articles',id);return num(a?.stockInitial)+D.stockmvt.filter(m=>m.article==id).reduce((s,m)=>s+sgn(m)*num(m.quantite),0)};
+const lowStk=a=>a.stockMin!==''&&a.stockMin!==undefined&&num(a.stockMin)>0&&stk(a.id)<=num(a.stockMin);
+const qf=v=>(Math.round(num(v)*100)/100).toLocaleString('fr-FR');
+
+/* ---------- paie (barème marocain) ---------- */
+const PDEF={cnss:4.48,ipe:0.19,plaf:6000,amo:2.26,pCnss:8.98,pIpe:0.38,pAf:6.4,pTfp:1.6,pAmo:4.11,fp1:35,fpSeuil:6500,fp2:25,fpMax:2916.67,famille:41.67};
+const PAIE=[['cnss','CNSS salarié : prestations sociales (%)'],['ipe','CNSS salarié : perte d’emploi (%)'],['plaf','Plafond mensuel CNSS (DH)'],['amo','AMO salarié (%)'],['pCnss','CNSS patronal : prestations sociales (%)'],['pIpe','CNSS patronal : perte d’emploi (%)'],['pAf','Allocations familiales, patronal (%)'],['pTfp','Taxe de formation professionnelle (%)'],['pAmo','AMO patronal, participation incluse (%)'],['fp1','Frais professionnels, taux réduit (%)'],['fpSeuil','Seuil du taux réduit, brut imposable mensuel (DH)'],['fp2','Frais professionnels au-delà du seuil (%)'],['fpMax','Plafond mensuel des frais professionnels (DH)'],['famille','Déduction IR par personne à charge, mensuelle (DH)']];
+const PR=()=>{const r={...PDEF};Object.entries(CFG.paie||{}).forEach(([k,v])=>{if(v!==''&&v!==null&&v!==undefined)r[k]=num(v)});return r};
+const IRB=[[3333.33,0,0],[5000,10,333.33],[6666.67,20,833.33],[8333.33,30,1500],[15000,34,1833.33],[Infinity,37,2283.33]];
+function ancPct(s,mois){if(!s||!s.embauche||!mois)return 0;const[y,m]=mois.split('-').map(Number),[ey,em,ed]=s.embauche.split('-').map(Number);let a=y-ey-((m<em)?1:0);return a>=25?25:a>=20?20:a>=12?15:a>=5?10:a>=2?5:0}
+function paie(b){
+ const s=by('salaries',b.salarie)||{},r=PR();
+ const base=num(b.base),ap=b.anc=='Aucune'?0:ancPct(s,b.mois),pa=base*ap/100;
+ const brut=base+pa+num(b.hsup)+num(b.primes),brutT=brut+num(b.indem);
+ const pl=Math.min(brut,r.plaf),cnss=pl*r.cnss/100,ipe=pl*r.ipe/100,amo=brut*r.amo/100;
+ const fp=Math.min(brut*(brut<=r.fpSeuil?r.fp1:r.fp2)/100,r.fpMax);
+ const sni=Math.max(0,brut-cnss-ipe-amo-fp),tr=IRB.find(x=>sni<=x[0]);
+ const pers=Math.min(6,(String(s.situation||'').startsWith('Marié')?1:0)+num(s.enfants));
+ const ir=Math.max(0,sni*tr[1]/100-tr[2]-(tr[1]?pers*r.famille:0));
+ const ret=cnss+ipe+amo+ir+num(b.avance)+num(b.retenues);
+ const pat=pl*(r.pCnss+r.pIpe)/100+brut*(r.pAf+r.pTfp+r.pAmo)/100;
+ const R2=v=>Math.round(v*100)/100;
+ return{base:R2(base),ap,pa:R2(pa),brut:R2(brut),brutT:R2(brutT),pl:R2(pl),cnss:R2(cnss),ipe:R2(ipe),amo:R2(amo),fp:R2(fp),sni:R2(sni),taux:tr[1],ir:R2(ir),pers,ret:R2(ret),net:R2(brutT-ret),pat:R2(pat),cout:R2(brutT+pat),r};
+}
+const pcalc=b=>b.calc&&b.statut!='Brouillon'?b.calc:paie(b);
+const pf=v=>String(v).replace('.',',')+' %';
+const moisL=m=>{if(!m)return'';const[y,mm]=m.split('-');return MOIS[+mm-1]+' '+y};
+function prefill(salId,mois){
+ const s=by('salaries',salId);if(!s||!mois)return{};
+ const hs=D.heures.filter(h=>h.salarie==salId&&String(h.date).startsWith(mois)),h=hs.reduce((a,x)=>a+num(x.heures),0),j=new Set(hs.map(x=>x.date)).size;
+ const base=s.typePaie=='Horaire'?Math.round(h*num(s.tauxBrut)*100)/100:num(s.salaireBase);
+ return{heures:h,jours:j||(s.typePaie=='Horaire'?0:26),base};
+}
+function psumHtml(b){const p=paie(b);return`<div class="panel" style="margin:0;background:var(--soft);box-shadow:none"><div class="kv" style="grid-template-columns:minmax(0,1fr) auto"><span>Brut imposable${p.ap?` (dont ancienneté ${p.ap} %)`:''}</span><b>${nf(p.brut)} DH</b><span>CNSS ${pf(p.r.cnss)} + perte d’emploi ${pf(p.r.ipe)} (base ${nf(p.pl)})</span><b>− ${nf(p.cnss+p.ipe)}</b><span>AMO ${pf(p.r.amo)}</span><b>− ${nf(p.amo)}</b><span>IR (net imposable ${nf(p.sni)}, taux ${pf(p.taux)}, ${p.pers} pers. à charge)</span><b>− ${nf(p.ir)}</b>${num(b.avance)||num(b.retenues)?`<span>Avance et autres retenues</span><b>− ${nf(num(b.avance)+num(b.retenues))}</b>`:''}${num(b.indem)?`<span>Indemnités non imposables</span><b>+ ${nf(b.indem)}</b>`:''}<span style="color:var(--ink);font-weight:800">Net à payer</span><b style="font-size:18px">${nf(p.net)} DH</b><span>Coût total employeur</span><b>${nf(p.cout)} DH</b></div></div>`}
+function bulPdf(b){
+ const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'}),c=CFG,s=by('salaries',b.salarie)||{},p=pcalc(b);
+ const W=210,M=15,BR=[245,183,0],INK=[17,17,17],GR=[105,100,92];const cl$=v=>String(v??'').replace(/[  ]/g,' ');
+ doc.setFillColor(...BR);doc.rect(0,0,W,4,'F');
+ if(logoPng)doc.addImage(logoPng,'PNG',M,9,15*LOGO_R,15);
+ doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(...GR);
+ let y=30;[c.nom||SOCNOM,[c.adresse,c.ville].filter(Boolean).join(', '),[c.cnss&&'CNSS employeur '+c.cnss,c.ice&&'ICE '+c.ice].filter(Boolean).join(' · ')].filter(Boolean).forEach(l=>{doc.text(cl$(l),M,y,{maxWidth:95});y+=4.3});
+ doc.setTextColor(...INK);doc.setFont('helvetica','bold');doc.setFontSize(18);doc.text('BULLETIN DE PAIE',W-M,19,{align:'right'});
+ doc.setFontSize(10);doc.setFont('helvetica','normal');doc.text('Période : '+moisL(b.mois),W-M,26,{align:'right'});if(b.datePaie)doc.text('Payé le '+fd(b.datePaie)+(b.mode?' par '+b.mode.toLowerCase():''),W-M,31,{align:'right'});
+ const bx=112,b0=36;doc.setDrawColor(221,216,209);doc.roundedRect(bx,b0,W-M-bx,34,2,2);
+ doc.setFont('helvetica','bold');doc.setFontSize(11);doc.text(cl$(s.nom||''),bx+4,b0+7);doc.setFont('helvetica','normal');doc.setFontSize(9);
+ [[s.poste,'Poste'],[s.cin,'CIN'],[s.cnss,'N° CNSS'],[s.embauche&&fd(s.embauche),'Embauche'],[(s.situation||'')+(num(s.enfants)?' · '+num(s.enfants)+' enfant(s)':''),'Situation']].filter(x=>x[0]).forEach(([v,l],i)=>doc.text(cl$(l+' : '+v),bx+4,b0+13+i*4.4));
+ y=Math.max(y,b0+34)+8;
+ const nfz=v=>num(v)?nf(v):'';
+ const body=[['Salaire de base',[b.jours&&num(b.jours)+' j',b.heures&&num(b.heures)+' h'].filter(Boolean).join(' / '),'',nf(p.base),'']];
+ if(p.pa)body.push(['Prime d’ancienneté',nf(p.base),pf(p.ap),nf(p.pa),'']);
+ if(num(b.hsup))body.push(['Heures supplémentaires','','',nf(b.hsup),'']);
+ if(num(b.primes))body.push(['Primes','','',nf(b.primes),'']);
+ body.push([{content:'Salaire brut imposable',styles:{fontStyle:'bold'}},'','',{content:nf(p.brut),styles:{fontStyle:'bold'}},'']);
+ body.push(['CNSS : prestations sociales',nf(p.pl),pf(p.r.cnss),'',nf(p.cnss)],['CNSS : perte d’emploi',nf(p.pl),pf(p.r.ipe),'',nf(p.ipe)],['AMO',nf(p.brut),pf(p.r.amo),'',nf(p.amo)],['Impôt sur le revenu (IR)',nf(p.sni),pf(p.taux),'',nfz(p.ir)||'0,00']);
+ if(num(b.indem))body.push(['Indemnités non imposables (transport, panier)','','',nf(b.indem),'']);
+ if(num(b.avance))body.push(['Avance sur salaire','','','',nf(b.avance)]);
+ if(num(b.retenues))body.push(['Autres retenues','','','',nf(b.retenues)]);
+ body.push([{content:'Totaux',styles:{fontStyle:'bold'}},'','',{content:nf(p.brutT),styles:{fontStyle:'bold'}},{content:nf(p.ret),styles:{fontStyle:'bold'}}]);
+ doc.autoTable({startY:y,margin:{left:M,right:M},head:[['Rubrique','Base','Taux','Gains (DH)','Retenues (DH)']],body,
+  styles:{font:'helvetica',fontSize:9.5,cellPadding:2.4,textColor:INK,lineColor:[221,216,209],lineWidth:{bottom:.2}},headStyles:{fillColor:INK,textColor:255,fontStyle:'bold'},
+  columnStyles:{1:{halign:'right',cellWidth:28},2:{halign:'right',cellWidth:18},3:{halign:'right',cellWidth:30},4:{halign:'right',cellWidth:30}},
+  didParseCell:d=>{if(d.section=='head'&&d.column.index>0)d.cell.styles.halign='right'}});
+ y=doc.lastAutoTable.finalY+8;
+ doc.setFillColor(...BR);doc.rect(112,y-5,W-M-112,8,'F');doc.setFont('helvetica','bold');doc.setFontSize(11);doc.text('Net à payer',115,y);doc.text(nf(p.net)+' DH',W-M-3,y,{align:'right'});
+ y+=10;doc.setFont('helvetica','normal');doc.setFontSize(9);const ph=doc.splitTextToSize('Arrêté le présent bulletin à la somme nette de : '+amountWords(p.net)+'.',W-2*M);doc.text(ph,M,y);y+=ph.length*4.4+6;
+ doc.setTextColor(...GR);doc.setFontSize(8.5);
+ [`Frais professionnels déduits : ${nf(p.fp)} DH · Salaire net imposable : ${nf(p.sni)} DH · Personnes à charge : ${p.pers}`,`Charges patronales : ${nf(p.pat)} DH · Coût total employeur : ${nf(p.cout)} DH`].forEach(l=>{doc.text(cl$(l),M,y);y+=4.5});
+ y+=6;doc.setDrawColor(190,184,176);doc.rect(M,y,80,24);doc.rect(W-M-80,y,80,24);doc.text('Signature et cachet de l’employeur',M+3,y+5);doc.text('Signature du salarié',W-M-77,y+5);
+ doc.setFontSize(7.5);doc.text('Bulletin établi par l’application FFC Building. Taux appliqués à vérifier avec votre comptable. À conserver sans limitation de durée.',M,287);
+ return doc;
+}
+async function saveBlob(blob,name){
+ name=name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w .()-]/g,'-');
+ if(!window.claude?.use){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),8000);return}
+ const dl=await window.claude.use('downloads');if(!dl){toast('Le téléchargement n’est pas disponible ici.');return}await dl.save({filename:name,data:blob});toast('Fichier enregistré');
+}
+async function exportBul(b,btn){
+ if(!b.salarie||!b.mois){toast('Choisissez le salarié et le mois.');return}
+ const lbl=btn?btn.textContent:'';if(btn){btn.disabled=true;btn.textContent='Préparation…'}
+ try{await loadLibs();await rasterLogo();await saveBlob(bulPdf(b).output('blob'),('Bulletin '+b.mois+' '+nm('salaries',b.salarie)).replace(/[\\/:*?"<>|]/g,'-')+'.pdf')}
+ catch(e){if(e?.code!='declined')toast(e&&e.message=='load'?'Module PDF injoignable, vérifiez la connexion.':'Export PDF impossible')}
+ finally{if(btn){btn.disabled=false;btn.textContent=lbl}}
+}
+async function genBul(){
+ const m=$('#genm')?.value||month;let n=0;
+ for(const s of sorted('salaries').filter(s=>s.actif!='Non')){if(D.bulletins.some(b=>b.salarie==s.id&&b.mois==m))continue;const b={salarie:s.id,mois:m,anc:'Automatique',statut:'Brouillon',...prefill(s.id,m)};await put('bulletins',b);n++}
+ toast(n?n+' bulletin'+(n>1?'s':'')+' créé'+(n>1?'s':'')+' pour '+moisL(m):'Tous les bulletins de '+moisL(m)+' existent déjà');
+}
+
+/* ---------- gestion documentaire ---------- */
+const CHK=700000;
+let idbP=null;
+const idb=()=>idbP||(idbP=new Promise((ok,ko)=>{const r=indexedDB.open('ffc-fichiers',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)}));
+const idbDo=async(mode,fn)=>{const d=await idb();return new Promise((ok,ko)=>{const t=d.transaction('f',mode),q=fn(t.objectStore('f'));t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>ko(t.error)})};
+async function fileSave(id,b64){const n=Math.max(1,Math.ceil(b64.length/CHK));if(db){for(let i=0;i<n;i++)await db.doc('fichiers/'+id+'_'+i).set({d:b64.slice(i*CHK,(i+1)*CHK),i,n})}else await idbDo('readwrite',s=>s.put(b64,id));return n}
+async function fileLoad(id,n){if(db){let s='';for(let i=0;i<(n||1);i++){const x=await db.doc('fichiers/'+id+'_'+i).get();if(!x.exists)throw new Error('absent');s+=x.data().d||''}return s}const v=await idbDo('readonly',s=>s.get(id));if(!v)throw new Error('absent');return v}
+async function fileDel(id,n){try{if(db){for(let i=0;i<(n||1);i++)await db.doc('fichiers/'+id+'_'+i).delete()}else await idbDo('readwrite',s=>s.delete(id))}catch(e){}}
+const b64of=buf=>{const u=new Uint8Array(buf);let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)};
+function shrink(file){return new Promise(ok=>{const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{const k=Math.min(1,1800/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(u);ok(cv.toDataURL('image/jpeg',.82).split(',')[1])};im.onerror=()=>{URL.revokeObjectURL(u);ok(null)};im.src=u})}
+async function readFile(file){
+ if(/^image\/(jpeg|png|webp|heic|heif)/.test(file.type)){const j=await shrink(file);if(j)return{b64:j,mime:'image/jpeg',fname:file.name.replace(/\.\w+$/,'')+'.jpg'}}
+ if(file.size>6e6)throw new Error('trop');
+ return{b64:b64of(await file.arrayBuffer()),mime:file.type||'application/octet-stream',fname:file.name};
+}
+const sizeL=n=>n>=1e6?(n/1e6).toLocaleString('fr-FR',{maximumFractionDigits:1})+' Mo':Math.max(1,Math.round(n/1e3))+' Ko';
+async function openDoc(d,btn){
+ if(!d.fname){toast('Aucun fichier joint à ce document.');return}
+ const lbl=btn?.textContent;if(btn){btn.disabled=true;btn.textContent='Ouverture…'}
+ try{const b64=await fileLoad(d.id,d.chunks);const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const blob=new Blob([u],{type:d.mime});
+  if(String(d.mime).startsWith('image/')){const url=URL.createObjectURL(blob);$('#pvb').innerHTML=`<h2>${esc(d.titre)}</h2><img src="${url}" alt="${esc(d.titre)}" style="max-width:100%;border-radius:10px;display:block">`;pvArgs=null;$('#pvpdf').textContent='Télécharger';$('#pvpdf').onclick=()=>saveBlob(blob,d.fname);$('#pv').showModal()}
+  else await saveBlob(blob,d.fname)}
+ catch(e){toast(e.message=='absent'?'Fichier introuvable (pas encore synchronisé ou supprimé).':'Ouverture impossible')}
+ finally{if(btn){btn.disabled=false;btn.textContent=lbl}}
+}
+function docsView(){
+ const v='documents';
+ let rows=sorted('documents').filter(d=>(!fv(v,'ch')||d.chantier==fv(v,'ch'))&&(!fv(v,'cl')||d.client==fv(v,'cl'))&&(!fv(v,'ty')||d.type==fv(v,'ty'))&&(!fv(v,'port')||(fv(v,'port')=='p'?d.chantier:fv(v,'port')=='c'?d.client&&!d.chantier:!d.chantier&&!d.client)));
+ const q=(Q[v]||'').toLowerCase().trim();if(q)rows=rows.filter(d=>[d.titre,d.type,d.notes,d.fname,nm('chantiers',d.chantier),nm('clients',d.client)].join(' ').toLowerCase().includes(q));
+ const t=today(),exp=D.documents.filter(d=>d.expiration&&d.expiration<=addDays(t,30));
+ const tot=D.documents.reduce((s,d)=>s+num(d.size),0);
+ return`<div class="kpis">${kpi('doc','Documents',D.documents.length,sizeL(tot)+' au total')}${kpi('proj','Documents projets',D.documents.filter(d=>d.chantier).length)}${kpi('cli','Documents clients',D.documents.filter(d=>d.client&&!d.chantier).length)}${kpi('warn','Expirés ou à renouveler',exp.length,'dans les 30 jours',exp.length?'hot':'')}</div>`+
+ fpanel(fsel(v,'port','Portée',[['p','Documents projets'],['c','Documents clients'],['u','Documents universels']])+fsel(v,'ch','Projet',optC('chantiers'))+fsel(v,'cl','Client',optC('clients'))+fsel(v,'ty','Type de document',optL(DTYPES)))+
+ `<div class="panel">${table(rows,'documents')}</div>`;
 }
 
 /* ---------- événements ---------- */
@@ -1048,6 +1233,9 @@ document.addEventListener('click',async e=>{
  {const sb=e.target.closest('.ns>button');if(sb){const ns=sb.parentElement,k=ns.dataset.s,cl=!ns.classList.contains('cl');ns.classList.toggle('cl',cl);sb.setAttribute('aria-expanded',!cl);navOpen[k]=!cl;try{localStorage.setItem('ffc-nav',JSON.stringify(navOpen))}catch(x){}return}}
  if(e.target.closest('#refresh')){const b=e.target.closest('#refresh');b.textContent='Actualisation…';try{const r=await navigator.serviceWorker?.getRegistration();await r?.update()}catch(x){}location.reload();return}
  if(e.target.closest('#bell')&&view()=='tableau'){e.preventDefault();$('#alertes')?.scrollIntoView({behavior:'smooth'});return}
+ {const dd=e.target.closest('[data-doc]');if(dd){const d=by('documents',dd.dataset.doc);if(d)openDoc(d,dd);return}}
+ if(e.target.closest('#genb')){const b=e.target.closest('#genb');b.disabled=true;await genBul();return}
+ if(e.target.closest('#paie')){cur={col:'_paie'};const r=PR();dlg.innerHTML=`<form novalidate><h2>Taux de paie</h2><p class="note" style="margin:-8px 0 14px">Laissez une case vide pour revenir au taux par défaut.</p><div class="fg">${PAIE.map(([k,l])=>fieldHtml([k,l,'num'],(CFG.paie||{})[k]??'')).join('')}</div><div class="foot"><button class="pri" type="submit">Enregistrer</button><button type="button" id="cx">Annuler</button></div></form>`;PAIE.forEach(([k])=>$('#f-'+k).placeholder=String(PDEF[k]).replace('.',','));dlg.showModal();return}
  {const g=e.target.closest('[data-gch]');if(g){F.gantt={ch:g.dataset.gch};location.hash='gantt';return}}
  {const fb=e.target.closest('[data-fb]');if(fb){const[v,k,...val]=fb.dataset.fb.split(':');F[v]={...(F[v]||{}),[k]:val.join(':')};render();return}}
  const el=e.target.closest('[data-new],[data-open],[data-go],#quick,#soc,#clr,#exp,#dlbk,#rsbk,#mig,#out,#out2');if(!el)return;
