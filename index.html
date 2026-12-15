@@ -35,12 +35,25 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .ns{margin-top:10px}
 .ns>button{all:unset;box-sizing:border-box;display:flex;width:100%;align-items:center;justify-content:space-between;cursor:pointer;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#7d766e;padding:8px 10px 6px}
 .ns>button:hover{color:#bdb5ab}.ns>button:focus-visible{outline:2px solid var(--br)}
-.ns>button svg{width:14px;height:14px;transition:transform .15s}.ns.cl>button svg{transform:rotate(-90deg)}.ns.cl .it{display:none}
+.ns>button svg{width:14px;height:14px;transition:transform .15s}.ns.cl>button svg{transform:rotate(-90deg)}.ns.cl .it,#nav .ns.cl a.it{display:none}
 #nav a{display:flex;align-items:center;gap:10px;color:#d6d0c8;text-decoration:none;padding:8px 10px;border-radius:9px;font-size:14px;font-weight:500;min-height:38px;margin:1px 0}
 #nav a:hover{background:#1f1f1f;color:#fff}
 #nav a.on{background:var(--br);color:#111;font-weight:700}
 #nav a em{margin-left:auto;font-style:normal;font-size:12px;color:#7d766e}#nav a.on em{color:#111;opacity:.7}
 #nav a[hidden]{display:none}
+.lines.np th:nth-child(4),.lines.np td:nth-child(4),.lines.np th:nth-child(5),.lines.np td:nth-child(5),.lines.np #ltot{display:none}
+.abs table{border-collapse:separate;border-spacing:0;font-size:12px;width:max-content;min-width:100%}
+.abs th,.abs td{padding:0;min-width:24px;height:30px;text-align:center;border-bottom:1px solid var(--ln);text-transform:none;letter-spacing:0;border-radius:0}
+.abs thead th{background:var(--soft);font-weight:600;height:26px}
+.abs .nm{position:sticky;left:0;z-index:1;background:var(--card,#fff);text-align:left;padding:0 10px;min-width:150px;max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.abs thead .nm{background:var(--soft);z-index:2}
+.abs .su{background:repeating-linear-gradient(45deg,transparent 0 4px,color-mix(in srgb,var(--mut) 14%,transparent) 4px 6px)}
+.abs .td{box-shadow:inset 1px 0 var(--br),inset -1px 0 var(--br)}
+.abs td[data-open]{cursor:pointer}
+.abs i,.lg i{display:block;width:18px;height:18px;border-radius:5px;margin:auto}
+.lg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--mut);margin:12px 0 0}.lg span{display:flex;align-items:center;gap:6px}.lg i{width:14px;height:14px;margin:0}
+.c1{background:#257de0}.c2{background:#f47230}.c3{background:#00b894}.c4{background:#f2a600}
+i.dm{opacity:.45;outline:2px dashed currentColor;outline-offset:-2px}
 .sb-bot{border-top:1px solid #262626;padding:10px 10px max(12px,env(safe-area-inset-bottom));display:grid;gap:2px}
 .me{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:#1a1a1a;margin-bottom:4px}
 .av{width:34px;height:34px;border-radius:50%;background:var(--br);color:#111;font-weight:800;display:grid;place-items:center;font-size:13px;flex:none}
@@ -275,6 +288,7 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const MOIS=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
 
 const ST_CH=['À venir','En cours','Suspendu','Terminé'];
+const CTYPES=['Congé payé','Maladie','Accident du travail','Événement familial (payé)','Jour férié / chômé payé','Absence autorisée non payée','Absence non justifiée','Congé sans solde'];
 const DTYPES=['Contrat','Plan','Permis de construire','Devis / facture fournisseur','PV de réception','Attestation / assurance','Photo de chantier','Document administratif','Document du personnel','Autre'];
 const S={
  chantiers:{t:'Projets',n:'projet',name:'nom',sort:['nom',1],f:[
@@ -298,7 +312,7 @@ const S={
  salaries:{t:'Personnel',n:'salarié',name:'nom',sort:['nom',1],f:[
   ['nom','Nom et prénom','text'],['poste','Poste','sel',['Chef de chantier','Maçon','Coffreur','Ferrailleur','Électricien','Plombier','Peintre','Carreleur','Manœuvre','Conducteur d’engins','Administratif']],
   ['tel','Téléphone','text'],['taux','Coût horaire chargé, pour les coûts de chantier (DH)','num'],['cin','CIN','text'],['cnss','N° CNSS','text'],['embauche','Date d’embauche','date'],['actif','Actif','sel',['Oui','Non']],
-  ['typePaie','Type de paie','sel',['Mensuel','Horaire']],['salaireBase','Salaire de base mensuel brut (DH)','num'],['tauxBrut','Taux horaire brut, paie horaire (DH)','num'],['situation','Situation familiale','sel',['Célibataire','Marié(e)','Divorcé(e)','Veuf(ve)']],['enfants','Enfants à charge','num'],['rib','RIB (virement du salaire)','text']]},
+  ['typePaie','Type de paie','sel',['Mensuel','Horaire']],['salaireBase','Salaire de base mensuel brut (DH)','num'],['tauxBrut','Taux horaire brut, paie horaire (DH)','num'],['situation','Situation familiale','sel',['Célibataire','Marié(e)','Divorcé(e)','Veuf(ve)']],['enfants','Enfants à charge','num'],['rib','RIB (virement du salaire)','text'],['reliquat','Reliquat de congés payés au 1er janvier (jours)','num']]},
  heures:{t:'Heures',n:'pointage',sort:['date',-1],f:[
   ['date','Date','date'],['salarie','Salarié','ref','salaries'],['chantier','Chantier','ref','chantiers'],['heures','Heures','num'],['tache','Tâche','text']]},
  achats:{t:'Achats & matériaux',n:'achat',sort:['date',-1],f:[
@@ -339,6 +353,15 @@ const S={
   ['date','Date','date'],['expiration','Date d’expiration (facultatif)','date'],['file','Fichier ou photo','file'],['notes','Notes','area']]},
  ecritures:{t:'Écritures manuelles',n:'écriture',name:'libelle',sort:['date',-1],f:[
   ['date','Date','date'],['journal','Journal','sel',['OD','BQ','CA','VT','AC','PA']],['piece','N° de pièce','text'],['libelle','Libellé de l’écriture','text'],['lignes','Lignes','ecr']]},
+ conges:{t:'Congés & absences',n:'absence',sort:['du',-1],f:[
+  ['salarie','Salarié','ref','salaries'],['type','Type','sel',CTYPES],['du','Du','date'],['au','Au (inclus)','date'],
+  ['jours','Jours ouvrables (laisser vide : calcul automatique, dimanches exclus)','num'],['statut','Statut','sel',['Validé','Demandé','Refusé']],['motif','Motif / justificatif','text']]},
+ commandes:{t:'Bons de commande',n:'bon de commande',name:'numero',sort:['date',-1],f:[
+  ['numero','Numéro','text'],['date','Date','date'],['fournisseur','Fournisseur','sug','fournisseurs'],['chantier','Projet','ref','chantiers'],
+  ['objet','Objet','text'],['livraison','Livraison souhaitée le','date'],['lieu','Lieu de livraison','text'],['statut','Statut','sel',['Brouillon','Envoyé','Livré partiellement','Livré','Annulé']],['lignes','Lignes','lines']]},
+ livraisons:{t:'Bons de livraison',n:'bon de livraison',name:'numero',sort:['date',-1],f:[
+  ['numero','Numéro','text'],['date','Date','date'],['client','Client','ref','clients'],['chantier','Projet','ref','chantiers'],
+  ['objet','Objet','text'],['lieu','Lieu de livraison','text'],['statut','Statut','sel',['Préparé','Livré','Signé par le client']],['lignes','Articles livrés','qlines']]},
  fournisseurs:{t:'Fournisseurs',n:'fournisseur',name:'nom',sort:['nom',1],f:[
   ['nom','Raison sociale','text'],['categorie','Catégorie','sel',['Matériaux','Quincaillerie','Location','Transport','Services','Autre']],['contact','Contact','text'],['tel','Téléphone','text'],
   ['email','E-mail','text'],['adresse','Adresse','text'],['ice','ICE','text'],['rib','RIB','text']]}
@@ -371,7 +394,7 @@ function cost(id){
  return{mo,ach,st,dep,tot:mo+ach+st+dep};
 }
 const facCh=id=>D.factures.filter(f=>f.chantier==id);
-const STC={'Terminé':'ok','Payée':'ok','Accepté':'ok','Oui':'ok','Bon':'ok','En cours':'in','Envoyé':'wa','En attente':'wa','Partielle':'wa','À réviser':'wa','Non':'wa','En retard':'ba','Refusé':'ba','En panne':'ba','Suspendu':'ba','Validée':'ok','Bloquée':'ba','À venir':'wa','Entrée':'ok','Sortie':'ba','Caisse':'wa','Banque':'in','Brouillon':'wa','Validé':'in','Payé':'ok','Stock bas':'ba'};
+const STC={'Terminé':'ok','Payée':'ok','Accepté':'ok','Oui':'ok','Bon':'ok','En cours':'in','Envoyé':'wa','En attente':'wa','Partielle':'wa','À réviser':'wa','Non':'wa','En retard':'ba','Refusé':'ba','En panne':'ba','Suspendu':'ba','Validée':'ok','Bloquée':'ba','À venir':'wa','Entrée':'ok','Sortie':'ba','Caisse':'wa','Banque':'in','Brouillon':'wa','Validé':'in','Payé':'ok','Stock bas':'ba','Demandé':'wa','Livré':'ok','Livré partiellement':'wa','Annulé':'ba','Préparé':'wa','Signé par le client':'ok'};
 const badge=t=>t?`<span class="b ${STC[t]||''}">${esc(t)}</span>`:'';
 const pc=(v,red)=>{v=Math.max(0,num(v));return`<div class="pc"><div class="bar${red?' r':''}"><i style="width:${Math.min(100,v)}%"></i></div><span>${Math.round(v)} %</span></div>`};
 const two=(a,b)=>`${esc(a)}${b?`<small>${esc(b)}</small>`:''}`;
@@ -399,6 +422,9 @@ const C={
  bulletins:[['Mois',r=>esc(moisL(r.mois))],['Salarié',r=>two(nm('salaries',r.salarie),[num(r.jours)?num(r.jours)+' j':'',num(r.heures)?num(r.heures)+' h':''].filter(Boolean).join(' · '))],['Brut',r=>dh(pcalc(r).brutT),1],['Retenues',r=>dh(pcalc(r).ret),1],['Net à payer',r=>`<b>${dh(pcalc(r).net)}</b>`,1],['Statut',r=>badge(r.statut)]],
  documents:[['Document',r=>two(r.titre,r.type)],['Rattaché à',r=>two(nm('chantiers',r.chantier)||nm('clients',r.client)||'Universel',r.chantier&&r.client?nm('clients',r.client):'')],['Date',r=>fd(r.date)],['Expiration',r=>r.expiration?(r.expiration<today()?badge('Expiré '+fd(r.expiration)).replace('b ','b ba '):r.expiration<=addDays(today(),30)?`<b class="neg">${fd(r.expiration)}</b>`:fd(r.expiration)):''],['Fichier',r=>r.fname?`<button type="button" data-doc="${esc(r.id)}" style="min-height:34px;padding:4px 12px">${ic('doc')}Ouvrir</button><small>${sizeL(num(r.size))}</small>`:'<small>Aucun</small>']],
  ecritures:[['Date',r=>fd(r.date)],['Journal',r=>`<span class="b">${esc(r.journal||'OD')}</span>`],['Écriture',r=>two(r.libelle,[r.piece,(r.lignes||[]).map(l=>l.c).join(', ')].filter(Boolean).join(' · '))],['Montant',r=>dh((r.lignes||[]).reduce((s,l)=>s+num(l.d),0)),1]],
+ conges:[['Salarié',r=>two(nm('salaries',r.salarie),r.type)],['Période',r=>two(fd(r.du)+(r.au&&r.au!=r.du?' → '+fd(r.au):''),r.motif)],['Jours',r=>qf(cJ(r))+' j',1],['Statut',r=>badge(r.statut)]],
+ commandes:[['N°',r=>two(r.numero,r.objet)],['Fournisseur',r=>esc(r.fournisseur)],['Projet',r=>esc(nm('chantiers',r.chantier))],['Date',r=>fd(r.date)],['Statut',r=>badge(r.statut)],['Total HT',r=>dh(ht(r)),1]],
+ livraisons:[['N°',r=>two(r.numero,r.objet)],['Client',r=>esc(nm('clients',r.client))],['Projet',r=>esc(nm('chantiers',r.chantier))],['Date',r=>fd(r.date)],['Articles',r=>(r.lignes||[]).length,1],['Statut',r=>badge(r.statut)]],
  fournisseurs:[['Fournisseur',r=>two(r.nom,r.categorie)],['Contact',r=>two(r.contact,r.tel)],['Achats HT',r=>dh(achF(r.nom).reduce((s,a)=>s+num(a.montant),0)),1],['Reste à payer HT',r=>{const v=achF(r.nom).filter(a=>a.paye!='Oui').reduce((s,a)=>s+num(a.montant),0);return v?`<b class="neg">${dh(v)}</b>`:dh(0)},1]]
 };
 C.chantiers[0]=['Projet',r=>two(r.nom,[r.code,nm('clients',r.client)].filter(Boolean).join(' · '))];
@@ -520,7 +546,7 @@ function connect(){
 
 /* ---------- vues ---------- */
 const main=$('#main');
-const CV={gantt,resultat,budgets,tresorerie,rentabilite,masse,journalc,grandlivre,balance,tva:tvaView,cpc,plancpt};
+const CV={cnss:cnssView,gantt,resultat,budgets,tresorerie,rentabilite,masse,journalc,grandlivre,balance,tva:tvaView,cpc,plancpt};
 const view=()=>{const h=decodeURIComponent(location.hash.slice(1));return h&&(S[h]||CV[h]||h=='tableau'||h=='parametres'||h.startsWith('c-'))?h:'tableau'};
 const Q={};
 let raf=0;
@@ -533,7 +559,7 @@ function draw(){
  const al=alerts().length;$('#bn').textContent=al||'';
  if(main.dataset.v!==v){
   main.dataset.v=v;
-  main.innerHTML=S[v]?`<div class="ph"><div><h1>${esc(VT[v]||S[v].t)}</h1><p class="sub">${esc(SUB[v]||'')}</p></div><div class="act"><input id="q" type="search" placeholder="${v=='chantiers'?'Rechercher par nom, code ou client…':'Rechercher…'}" aria-label="Rechercher" value="${esc(Q[v]||'')}">${v=='heures'?'<button id="quick">Saisie de la journée</button>':''}<button class="pri" data-new="${v}">+ ${({devis:'Nouveau devis',chantiers:'Nouveau projet',factures:'Nouvelle facture',paiements:'Nouveau paiement',taches:'Nouvelle tâche'})[v]||'Ajouter'}</button></div></div><div id="dyn"></div>`:'<div id="dyn"></div>';
+  main.innerHTML=S[v]?`<div class="ph"><div><h1>${esc(VT[v]||S[v].t)}</h1><p class="sub">${esc(SUB[v]||'')}</p></div><div class="act"><input id="q" type="search" placeholder="${v=='chantiers'?'Rechercher par nom, code ou client…':'Rechercher…'}" aria-label="Rechercher" value="${esc(Q[v]||'')}">${v=='heures'?'<button id="quick">Saisie de la journée</button>':''}<button class="pri" data-new="${v}">+ ${({conges:'Nouvelle absence',commandes:'Nouveau bon de commande',livraisons:'Nouveau bon de livraison',devis:'Nouveau devis',chantiers:'Nouveau projet',factures:'Nouvelle facture',paiements:'Nouveau paiement',taches:'Nouvelle tâche'})[v]||'Ajouter'}</button></div></div><div id="dyn"></div>`:'<div id="dyn"></div>';
   window.scrollTo(0,0);
   if(v!='tableau'&&v!='parametres'){try{localStorage.setItem('ffc-last',v)}catch(e){}}
  }
@@ -558,6 +584,9 @@ function list(c){
  if(c=='comptes'&&D.comptes.length)extra=`<div class="kpis">${D.comptes.map(k=>kpi(k.type=='Banque'?'bank':'wallet',esc(k.nom),sdh(solde(k.id)),esc(k.type=='Banque'?(k.banque||'Banque'):'Caisse'),solde(k.id)<0?'hot':'')).join('')}${kpi('wallet','Total disponible',sdh(cash()),'toutes caisses et banques')}</div>`;
  if(c=='articles')extra=`<div class="kpis">${kpi('box','Articles',D.articles.length,D.stockmvt.length+' mouvements')}${kpi('wallet','Valeur du stock HT',dh(D.articles.reduce((s,a)=>s+Math.max(0,stk(a.id))*num(a.prix),0)),'au prix moyen')}${kpi('warn','Articles en stock bas',D.articles.filter(lowStk).length,'sous le minimum',D.articles.some(lowStk)?'hot':'')}</div><div class="foot" style="margin:0 0 16px;border:0;padding:0"><button data-new="stockmvt" data-pre='{"type":"Entrée (achat / réception)"}'>+ Entrée en stock</button><button data-new="stockmvt" data-pre='{"type":"Sortie vers chantier"}'>+ Sortie vers chantier</button></div>`;
  if(c=='bulletins'){const m=fv('bulletins','mois')||month,bs=D.bulletins.filter(b=>b.mois==m),P=bs.map(pcalc);extra=`<div class="panel"><h2>${ic('fac')} Paie du mois</h2><div class="flt"><label><span>Mois</span><input type="month" id="genm" data-f="mois" value="${esc(m)}"></label><div><button class="pri" id="genb" style="width:100%">Préparer les bulletins de ${esc(moisL(m))}</button></div></div><p class="note">Crée un bulletin « Brouillon » pour chaque salarié actif, avec les heures pointées du mois. Vérifiez puis passez-les en « Validé » ou « Payé ».</p></div><div class="kpis">${kpi('rh','Bulletins',bs.length,moisL(m))}${kpi('fac','Total brut',dh(P.reduce((s,p)=>s+p.brutT,0)))}${kpi('pay','Total net à payer',dh(P.reduce((s,p)=>s+p.net,0)),bs.filter(b=>b.statut=='Payé').length+' payé(s)','good')}${kpi('bank','Coût employeur',dh(P.reduce((s,p)=>s+p.cout,0)),'charges patronales '+dh(P.reduce((s,p)=>s+p.pat,0)))}</div>`}
+ if(c=='conges')extra=congesExtra();
+ if(c=='commandes'){const a=D.commandes.filter(x=>x.statut=='Envoyé'||x.statut=='Livré partiellement');extra=`<p class="sub" style="margin-bottom:14px">${a.length} commande${a.length>1?'s':''} en attente de livraison, pour ${dh(a.reduce((s,x)=>s+ht(x),0))} HT.</p>`}
+ if(c=='livraisons'){const a=D.livraisons.filter(x=>x.statut!='Signé par le client');extra=`<p class="sub" style="margin-bottom:14px">${a.length} bon${a.length>1?'s':''} pas encore signé${a.length>1?'s':''} par le client.</p>`}
  if(c=='paiements'){const m=D.paiements.filter(p=>String(p.date).startsWith(month));extra=`<p class="sub" style="margin-bottom:14px">Ce mois-ci : ${dh(m.reduce((s,p)=>s+num(p.montant),0))} encaissés en ${m.length} paiement${m.length>1?'s':''}.</p>`}
  if(c=='depenses'){const m=D.depenses.filter(p=>String(p.date).startsWith(month));extra=`<p class="sub" style="margin-bottom:14px">Ce mois-ci : ${dh(m.reduce((s,p)=>s+num(p.montant),0))} de dépenses.</p>`}
  if(c=='factures'){const due=D.factures.reduce((s,f)=>s+reste(f),0);extra=`<p class="sub" style="margin-bottom:14px">${dh(due)} restent à encaisser sur ${D.factures.filter(f=>reste(f)>0).length} factures.</p>`}
@@ -566,23 +595,23 @@ function list(c){
  return extra+`<div class="panel">${table(rows,c)}${more?`<p class="note">300 premières lignes sur ${n}. Affinez la recherche.</p>`:''}</div>`;
 }
 /* ---------- menu, icônes ---------- */
-const IC={book:'M4 4a2 2 0 0 1 2-2h14v18H6a2 2 0 0 0-2 2zM4 22V4M8 7h8M8 11h8',list:'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01',scale:'M12 3v18M7 21h10M5 7h14M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0z',pct:'M19 5L5 19M7 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4M17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4',pen:'M4 20h4L19 9l-4-4L4 16zM14 6l4 4',box:'M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8',folder:'M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',dash:'M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z',proj:'M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6',gantt:'M4 5h9M8 12h11M6 19h7',res:'M4 19V5M4 19h16M8 15l3-4 3 2 5-6',bud:'M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6',dep:'M3 6h18v13H3zM3 10h18M7 15h4',jr:'M6 3h10l3 3v15H6zM9 9h7M9 13h7M9 17h4',bank:'M3 10l9-6 9 6M5 10v8M10 10v8M14 10v8M19 10v8M3 21h18',tr:'M4 7h14l-3-3M20 17H6l3 3',mv:'M12 5v14M5 12h14',cli:'M16 20v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1M9.5 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M21 20v-1a4 4 0 0 0-3-3.9M16 4.1a3.5 3.5 0 0 1 0 6.8',rent:'M3 17l6-6 4 4 8-8M15 7h6v6',doc:'M7 3h7l5 5v13H7zM14 3v5h5',fac:'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6',pay:'M2 6h20v12H2zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6',four:'M2 7h12v10H2zM14 10h4l3 3v4h-7M6 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4M17 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4',ach:'M3 4h2l2.5 11h11L21 7H6.2M9 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2M18 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2',st:'M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.5-.5-.5-2.5z',rh:'M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1',clock:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M12 7v5l3 2',mass:'M5 20V10M11 20V4M17 20v-7M2 20h20',mat:'M2 17V8h10v9M12 11h4l4 3v3h-1.5M2 17h2.5M8.5 17h6M6.5 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4M16.5 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4',set:'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6a7 7 0 0 0 0 2.4l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2',search:'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14M21 21l-4.3-4.3',bell:'M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10.3 20a2 2 0 0 0 3.4 0',menu:'M4 6h16M4 12h16M4 18h16',refresh:'M21 12a9 9 0 1 1-2.6-6.4M21 4v5h-5',out:'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9',pin:'M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11M12 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4',cal:'M4 5h16v16H4zM4 10h16M9 3v4M15 3v4',user:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M5 21a7 7 0 0 1 14 0',warn:'M12 3l10 18H2zM12 10v5M12 18h0',chev:'M6 9l6 6 6-6',wallet:'M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 7V6a2 2 0 0 1 2-2h11M16 14h1',hist:'M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 3'};
+const IC={truck:'M2 6h12v10H2zM14 9h4l3 3v4h-7M6 19a2 2 0 1 0 0-.01M17 19a2 2 0 1 0 0-.01',clip:'M9 3h6v3H9zM7 4.5H5V21h14V4.5h-2M8.5 11h7M8.5 15h7M8.5 18h4',shield:'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4',book:'M4 4a2 2 0 0 1 2-2h14v18H6a2 2 0 0 0-2 2zM4 22V4M8 7h8M8 11h8',list:'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01',scale:'M12 3v18M7 21h10M5 7h14M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0z',pct:'M19 5L5 19M7 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4M17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4',pen:'M4 20h4L19 9l-4-4L4 16zM14 6l4 4',box:'M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8',folder:'M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',dash:'M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z',proj:'M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6',gantt:'M4 5h9M8 12h11M6 19h7',res:'M4 19V5M4 19h16M8 15l3-4 3 2 5-6',bud:'M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6',dep:'M3 6h18v13H3zM3 10h18M7 15h4',jr:'M6 3h10l3 3v15H6zM9 9h7M9 13h7M9 17h4',bank:'M3 10l9-6 9 6M5 10v8M10 10v8M14 10v8M19 10v8M3 21h18',tr:'M4 7h14l-3-3M20 17H6l3 3',mv:'M12 5v14M5 12h14',cli:'M16 20v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1M9.5 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M21 20v-1a4 4 0 0 0-3-3.9M16 4.1a3.5 3.5 0 0 1 0 6.8',rent:'M3 17l6-6 4 4 8-8M15 7h6v6',doc:'M7 3h7l5 5v13H7zM14 3v5h5',fac:'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6',pay:'M2 6h20v12H2zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6',four:'M2 7h12v10H2zM14 10h4l3 3v4h-7M6 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4M17 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4',ach:'M3 4h2l2.5 11h11L21 7H6.2M9 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2M18 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2',st:'M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.5-.5-.5-2.5z',rh:'M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1',clock:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M12 7v5l3 2',mass:'M5 20V10M11 20V4M17 20v-7M2 20h20',mat:'M2 17V8h10v9M12 11h4l4 3v3h-1.5M2 17h2.5M8.5 17h6M6.5 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4M16.5 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4',set:'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6a7 7 0 0 0 0 2.4l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2',search:'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14M21 21l-4.3-4.3',bell:'M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10.3 20a2 2 0 0 0 3.4 0',menu:'M4 6h16M4 12h16M4 18h16',refresh:'M21 12a9 9 0 1 1-2.6-6.4M21 4v5h-5',out:'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9',pin:'M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11M12 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4',cal:'M4 5h16v16H4zM4 10h16M9 3v4M15 3v4',user:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M5 21a7 7 0 0 1 14 0',warn:'M12 3l10 18H2zM12 10v5M12 18h0',chev:'M6 9l6 6 6-6',wallet:'M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 7V6a2 2 0 0 1 2-2h11M16 14h1',hist:'M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 3'};
 const ic=(k,c='i')=>`<svg class="${c}" viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[k]||''}"/></svg>`;
 const NAV=[
  ['',[['tableau','Tableau de bord','dash'],['chantiers','Projets','proj'],['gantt','Planification Gantt','gantt'],['resultat','Compte de résultat projet','res'],['budgets','Suivi budgets','bud'],['depenses','Dépenses','dep'],['journal','Journal de chantier','jr']]],
  ['Trésorerie',[['comptes','Comptes caisse & banque','bank'],['tresorerie','Journal de trésorerie','tr'],['mouvements','Opérations caisse & banque','wallet']]],
  ['Comptabilité',[['journalc','Journal comptable','book'],['grandlivre','Grand livre','list'],['balance','Balance','scale'],['tva','Déclaration de TVA','pct'],['cpc','Compte de produits et charges','res'],['ecritures','Écritures manuelles','pen'],['plancpt','Plan comptable','set']]],
- ['Suivi client & ventes',[['clients','Clients','cli'],['rentabilite','Rentabilité clients','rent'],['devis','Devis','doc'],['factures','Factures','fac'],['paiements','Paiements clients','pay']]],
- ['Achats & fournisseurs',[['fournisseurs','Fournisseurs','four'],['achats','Achats & matériaux','ach']]],
+ ['Suivi client & ventes',[['clients','Clients','cli'],['rentabilite','Rentabilité clients','rent'],['devis','Devis','doc'],['livraisons','Bons de livraison','truck'],['factures','Factures','fac'],['paiements','Paiements clients','pay']]],
+ ['Achats & fournisseurs',[['fournisseurs','Fournisseurs','four'],['commandes','Bons de commande','clip'],['achats','Achats & matériaux','ach']]],
  ['Stock',[['articles','Articles & stock','box'],['stockmvt','Mouvements de stock','tr']]],
  ['Sous-traitance',[['soustraitants','Sous-traitants','st']]],
- ['RH & main-d’œuvre',[['salaries','Personnel','rh'],['heures','Pointage','clock'],['masse','Masse salariale','mass'],['bulletins','Bulletins de paie','fac']]],
+ ['RH & main-d’œuvre',[['salaries','Personnel','rh'],['heures','Pointage','clock'],['masse','Masse salariale','mass'],['bulletins','Bulletins de paie','fac'],['conges','Congés & absences','cal'],['cnss','Bordereau CNSS','shield']]],
  ['Machines & équipements',[['materiel','Parc machines & véhicules','mat']]],
  ['Gestion documentaire',[['documents','Documents','folder']]],
  ['',[['parametres','Paramètres','set']]]
 ];
 const VT={},VS={};NAV.forEach(([s,its])=>its.forEach(([k,t])=>{VT[k]=t;VS[k]=s}));
-const SUB={tableau:'Vue d’ensemble de vos projets',chantiers:'Gérez vos projets de construction et d’aménagement',gantt:'Vue chronologique des tâches de chaque projet',resultat:'Résultats par projet : chiffre d’affaires, charges et marge (lecture seule)',budgets:'Comparaison en temps réel entre budgets prévus et dépenses réelles',depenses:'Transport, loyer, carburant, location et autres frais',journal:'Travaux réalisés, météo et effectif, jour par jour',comptes:'Vos caisses et comptes bancaires, avec le solde à jour',tresorerie:'Tous les mouvements de caisse et de banque, avec le solde après chaque opération',mouvements:'Règlements fournisseurs, salaires, apports, virements…',clients:'Votre portefeuille clients',rentabilite:'Chiffre d’affaires, encaissements et marge par client',devis:'Devis envoyés, acceptés ou refusés',factures:'Facturation et suivi des encaissements',paiements:'Encaissements clients : virements, chèques, effets, espèces',fournisseurs:'Vos fournisseurs et leurs achats',achats:'Achats de matériaux et fournitures par projet',soustraitants:'Contrats, règlements et assurances des sous-traitants',salaries:'Votre équipe et les coûts horaires',heures:'Heures travaillées par salarié et par projet',masse:'Heures et coût de la main-d’œuvre par mois',materiel:'Engins, véhicules, coffrages et outillage : emplacement et entretien',parametres:'Informations de la société, paie, espace partagé et sauvegardes',articles:'Matériaux en dépôt : quantités, valeur et alertes de stock bas',stockmvt:'Entrées, sorties vers les chantiers, retours et inventaires',bulletins:'Bulletins mensuels : CNSS, AMO, IR et net à payer, avec PDF',journalc:'Toutes les écritures comptables, générées automatiquement depuis vos opérations',grandlivre:'Le détail des mouvements de chaque compte, avec le solde',balance:'Totaux et soldes de tous les comptes, par classe du plan comptable',tva:'TVA collectée, TVA déductible et montant à déclarer',cpc:'Produits, charges et résultat de l’exercice',ecritures:'Écritures saisies à la main : ouverture, amortissements, régularisations…',plancpt:'Numéros de compte utilisés et réglages de TVA',documents:'Contrats, plans, permis, PV, attestations et photos, par projet ou par client'};
+const SUB={tableau:'Vue d’ensemble de vos projets',chantiers:'Gérez vos projets de construction et d’aménagement',gantt:'Vue chronologique des tâches de chaque projet',resultat:'Résultats par projet : chiffre d’affaires, charges et marge (lecture seule)',budgets:'Comparaison en temps réel entre budgets prévus et dépenses réelles',depenses:'Transport, loyer, carburant, location et autres frais',journal:'Travaux réalisés, météo et effectif, jour par jour',comptes:'Vos caisses et comptes bancaires, avec le solde à jour',tresorerie:'Tous les mouvements de caisse et de banque, avec le solde après chaque opération',mouvements:'Règlements fournisseurs, salaires, apports, virements…',clients:'Votre portefeuille clients',rentabilite:'Chiffre d’affaires, encaissements et marge par client',devis:'Devis envoyés, acceptés ou refusés',factures:'Facturation et suivi des encaissements',paiements:'Encaissements clients : virements, chèques, effets, espèces',fournisseurs:'Vos fournisseurs et leurs achats',achats:'Achats de matériaux et fournitures par projet',soustraitants:'Contrats, règlements et assurances des sous-traitants',salaries:'Votre équipe et les coûts horaires',heures:'Heures travaillées par salarié et par projet',masse:'Heures et coût de la main-d’œuvre par mois',materiel:'Engins, véhicules, coffrages et outillage : emplacement et entretien',parametres:'Informations de la société, paie, espace partagé et sauvegardes',articles:'Matériaux en dépôt : quantités, valeur et alertes de stock bas',stockmvt:'Entrées, sorties vers les chantiers, retours et inventaires',bulletins:'Bulletins mensuels : CNSS, AMO, IR et net à payer, avec PDF',journalc:'Toutes les écritures comptables, générées automatiquement depuis vos opérations',grandlivre:'Le détail des mouvements de chaque compte, avec le solde',balance:'Totaux et soldes de tous les comptes, par classe du plan comptable',tva:'TVA collectée, TVA déductible et montant à déclarer',cpc:'Produits, charges et résultat de l’exercice',ecritures:'Écritures saisies à la main : ouverture, amortissements, régularisations…',plancpt:'Numéros de compte utilisés et réglages de TVA',conges:'Congés payés, maladies et absences : planning du mois et soldes par salarié',cnss:'Préparation de la déclaration mensuelle CNSS à partir des bulletins de paie',commandes:'Commandes de matériaux aux fournisseurs, avec PDF',livraisons:'Bons de livraison à faire signer par le client, avec PDF',documents:'Contrats, plans, permis, PV, attestations et photos, par projet ou par client'};
 let navOpen={};try{navOpen=JSON.parse(localStorage.getItem('ffc-nav')||'{}')}catch(e){}
 function buildNav(){
  $('#nav').innerHTML=NAV.map(([s,its],i)=>`<div class="ns${s&&navOpen[s]===false?' cl':''}" data-s="${esc(s)}">${s?`<button type="button" aria-expanded="${navOpen[s]!==false}">${esc(s)}${ic('chev')}</button>`:''}${its.map(([k,t,i])=>`<a class="it" href="#${k}" data-v="${k}">${ic(i)}<span>${esc(t)}</span><em></em></a>`).join('')}</div>`).join('');
@@ -657,6 +686,9 @@ function alerts(){
  D.paiements.filter(p=>(p.mode=='Chèque'||p.mode=='Effet')&&p.echeance&&p.echeance>=t&&p.echeance<=addDays(t,7)).forEach(p=>al.push(['wa',`${p.mode} à encaisser`,`${dh(p.montant)} · échéance le ${fd(p.echeance)}`,'paiements:'+p.id]));
  D.articles.filter(lowStk).forEach(a=>al.push(['wa',`Stock bas : ${a.designation}`,`${qf(stk(a.id))} ${a.unite||''} restant (minimum ${qf(a.stockMin)})`,'articles:'+a.id]));
  D.documents.filter(d=>d.expiration&&d.expiration<=addDays(t,30)).forEach(d=>al.push([d.expiration<t?'ba':'wa',`Document ${d.expiration<t?'expiré':'à renouveler'} : ${d.titre}`,`${nm('chantiers',d.chantier)||nm('clients',d.client)||d.type} · ${d.expiration<t?'expiré le':'expire le'} ${fd(d.expiration)}`,'documents:'+d.id]));
+ D.conges.filter(c=>c.statut=='Demandé').forEach(c=>al.push(['wa',`Demande de congé : ${nm('salaries',c.salarie)}`,`${c.type} · du ${fd(c.du)} au ${fd(c.au||c.du)}`,'conges:'+c.id]));
+ {const pm=prevM(month),d=+t.slice(8,10);if(D.bulletins.some(b=>b.mois==pm)&&!(CFG.cnssDecl||{})[pm]&&d<=12)al.push([d>10?'ba':'wa',`Déclaration CNSS de ${moisL(pm)}`,`${d>10?'Échéance dépassée':'À faire avant le 10'} · ${dh(cnssData(pm).tot)} à verser`,'go:cnss'])}
+ D.commandes.filter(c=>(c.statut=='Envoyé'||c.statut=='Livré partiellement')&&c.livraison&&c.livraison<t).forEach(c=>al.push(['wa',`Commande ${c.numero} non livrée`,`${c.fournisseur||''} · livraison prévue le ${fd(c.livraison)}`,'commandes:'+c.id]));
  D.devis.filter(d=>d.statut=='Envoyé'&&d.date&&d.date<=addDays(t,-21)).forEach(d=>al.push(['wa',`Devis ${d.numero} sans réponse`,`${nm('clients',d.client)} · envoyé le ${fd(d.date)} · ${dh(ttc(d))} TTC`,'devis:'+d.id]));
  return al;
 }
@@ -858,13 +890,14 @@ function settings(){
 
 /* ---------- formulaires ---------- */
 const dlg=$('#dlg');
-function linesHtml(ls){
+function linesHtml(ls,np){
  const row=l=>`<tr><td><input class="ld" value="${esc(l.d)}" aria-label="Désignation"></td><td><input class="lq" inputmode="decimal" value="${esc(l.q)}" aria-label="Quantité"></td><td><input class="lu" value="${esc(l.u)}" aria-label="Unité"></td><td><input class="lp" inputmode="decimal" value="${esc(l.p)}" aria-label="Prix unitaire HT"></td><td class="lt"></td><td><button type="button" class="lx" aria-label="Supprimer la ligne">×</button></td></tr>`;
- return`<div class="wide lines"><div class="scroll"><table><thead><tr><th>Désignation</th><th style="width:80px">Qté</th><th style="width:70px">Unité</th><th style="width:110px">PU HT</th><th class="n">Total HT</th><th></th></tr></thead><tbody id="lb">${(ls&&ls.length?ls:[{}]).map(row).join('')}</tbody></table></div><button type="button" id="addl">+ Ligne</button><div class="tot" id="ltot"></div><template id="lrow">${row({})}</template></div>`;
+ return`<div class="wide lines${np?' np':''}"><div class="scroll"><table><thead><tr><th>Désignation</th><th style="width:80px">Qté</th><th style="width:70px">Unité</th><th style="width:110px">PU HT</th><th class="n">Total HT</th><th></th></tr></thead><tbody id="lb">${(ls&&ls.length?ls:[{}]).map(row).join('')}</tbody></table></div><button type="button" id="addl">+ Ligne</button><div class="tot" id="ltot"></div><template id="lrow">${row({})}</template></div>`;
 }
 function fieldHtml([k,l,t,o],v){
  const id='f-'+k;let i;
  if(t=='lines')return linesHtml(v);
+ if(t=='qlines')return linesHtml(v,1);
  if(t=='area')i=`<textarea id="${id}" rows="3">${esc(v)}</textarea>`;
  else if(t=='sel')i=`<select id="${id}">${o.map(x=>`<option${x==v?' selected':''}>${esc(x)}</option>`).join('')}</select>`;
  else if(t=='ref')i=`<select id="${id}"><option value="">—</option>${sorted(o).map(r=>`<option value="${esc(r.id)}"${r.id==v?' selected':''}>${esc(r[S[o].name])}</option>`).join('')}</select>`;
@@ -886,7 +919,7 @@ function lineTotals(){
 function readLines(){return[...dlg.querySelectorAll('#lb tr')].map(tr=>({d:tr.querySelector('.ld').value.trim(),q:num(tr.querySelector('.lq').value),u:tr.querySelector('.lu').value.trim(),p:num(tr.querySelector('.lp').value)})).filter(l=>l.d||l.q||l.p)}
 function collect(fields,base){
  const o={...base};
- fields.forEach(([k,,t])=>{if(t=='psum'||t=='file')return;if(t=='ecr'){o[k]=readE();return}if(t=='lines')o[k]=readLines();else{const v=$('#f-'+k).value;o[k]=t=='num'?(v.trim()===''?'':num(v)):v.trim()}});
+ fields.forEach(([k,,t])=>{if(t=='psum'||t=='file')return;if(t=='ecr'){o[k]=readE();return}if(t=='lines'||t=='qlines')o[k]=readLines();else{const v=$('#f-'+k).value;o[k]=t=='num'?(v.trim()===''?'':num(v)):v.trim()}});
  return o;
 }
 function nextNum(col,p,key='numero'){const y=today().slice(0,4),re=new RegExp('^'+p+'-'+y+'-(\\d+)$');let m=0;D[col].forEach(r=>{const x=re.exec(r[key]||'');if(x)m=Math.max(m,+x[1])});return`${p}-${y}-${String(m+1).padStart(3,'0')}`}
@@ -905,6 +938,9 @@ function defaults(col){
  if(col=='achats')o.tvaA=20;
  if(col=='ecritures')o.journal='OD';
  if(col=='heures')o.heures=8;
+ if(col=='commandes')o.numero=nextNum('commandes','BC');
+ if(col=='livraisons')o.numero=nextNum('livraisons','BL');
+ if(col=='conges'){o.du=t;o.au=t}
  return o;
 }
 let cur=null;
@@ -912,10 +948,10 @@ function openForm(col,o,pre){
  const isNew=!o;o=o?{...o}:{...defaults(col),...(pre||{})};
  if(!S[col].f.some(f=>f[0]=='client'))delete o.client;
  cur={col,o,isNew};if(col=='bulletins'&&isNew&&o.salarie&&!o.base)Object.assign(o,prefill(o.salarie,o.mois));
- const x=col=='devis'?`<button type="button" id="pdf">PDF</button><button type="button" id="apv">Aperçu</button><button type="button" id="tofac">Transformer en facture</button>${o.chantier?'':'<button type="button" id="toch">Créer le chantier</button>'}`:col=='factures'?`<button type="button" id="pdf">PDF</button><button type="button" id="apv">Aperçu</button>${isNew?'':'<button type="button" id="topay">+ Paiement reçu</button>'}`:col=='chantiers'&&!isNew?'<button type="button" data-goc>Ouvrir la fiche</button>':col=='bulletins'?'<button type="button" id="bpdf">PDF du bulletin</button>':col=='documents'&&o.fname?'<button type="button" id="dopen">Ouvrir le fichier</button>':'';
+ const x=col=='commandes'?`<button type="button" id="pdf">PDF</button><button type="button" id="toach">Enregistrer comme achat</button>`:col=='livraisons'?`<button type="button" id="pdf">PDF</button><button type="button" id="bltofac">Transformer en facture</button>`:col=='devis'?`<button type="button" id="pdf">PDF</button><button type="button" id="apv">Aperçu</button><button type="button" id="tofac">Transformer en facture</button>${o.chantier?'':'<button type="button" id="toch">Créer le chantier</button>'}`:col=='factures'?`<button type="button" id="pdf">PDF</button><button type="button" id="apv">Aperçu</button>${isNew?'':'<button type="button" id="topay">+ Paiement reçu</button>'}<button type="button" id="tobl">Bon de livraison</button>`:col=='chantiers'&&!isNew?'<button type="button" data-goc>Ouvrir la fiche</button>':col=='bulletins'?'<button type="button" id="bpdf">PDF du bulletin</button>':col=='documents'&&o.fname?'<button type="button" id="dopen">Ouvrir le fichier</button>':'';
  dlg.innerHTML=`<form id="frm" novalidate><h2>${isNew?(col=='devis'?'Nouveau devis':'Ajouter : '+S[col].n):esc(o[S[col].name]||S[col].n)}</h2><div class="fg">${S[col].f.map(f=>fieldHtml(f,o[f[0]])).join('')}</div><p class="note" id="err"></p><div class="foot"><button class="pri" type="submit">Enregistrer</button><button type="button" id="cx">Annuler</button>${x}${isNew?'':'<button type="button" class="del sp" id="rm">Supprimer</button>'}</div></form>`;
  dlg.showModal();
- if(col=='devis'||col=='factures')loadLibs().catch(()=>{});
+ if(['devis','factures','commandes','livraisons'].includes(col))loadLibs().catch(()=>{});
  if(dlg.querySelector('#lb'))lineTotals();
  if(dlg.querySelector('#eb'))eTot();
  const f=dlg.querySelector('input,select');if(f&&isNew)f.focus();
@@ -929,6 +965,10 @@ function validate(col,o){
  if(col=='mouvements'&&(!o.compte||!num(o.montant)))return'Choisissez le compte et indiquez le montant.';
  if(col=='paiements'&&(!o.facture||!num(o.montant)))return'Choisissez la facture et indiquez le montant.';
  if(col=='ecritures'){const L=o.lignes||[],d=L.reduce((s,l)=>s+num(l.d),0),k=L.reduce((s,l)=>s+num(l.k),0);if(L.length<2)return'Une écriture comporte au moins deux lignes.';if(L.some(l=>!l.c))return'Indiquez le numéro de compte sur chaque ligne.';if(L.some(l=>l.d&&l.k))return'Une ligne est soit au débit, soit au crédit.';if(!d||Math.abs(d-k)>.005)return'L’écriture doit être équilibrée : total débit = total crédit.'}
+ if(col=='conges'&&(!o.salarie||!o.du))return'Choisissez le salarié et la date de début.';
+ if(col=='conges'&&o.au&&o.au<o.du)return'La date de fin doit être après la date de début.';
+ if(col=='commandes'&&!o.fournisseur)return'Indiquez le fournisseur.';
+ if(col=='livraisons'&&!o.client)return'Choisissez le client.';
  if(col=='bulletins'&&(!o.salarie||!o.mois))return'Choisissez le salarié et le mois.';
  if(col=='bulletins'&&D.bulletins.some(b=>b.id!=o.id&&b.salarie==o.salarie&&b.mois==o.mois))return'Un bulletin existe déjà pour ce salarié et ce mois.';
  if(col=='stockmvt'&&(!o.article||!num(o.quantite)))return'Choisissez l’article et indiquez la quantité.';
@@ -957,7 +997,7 @@ dlg.addEventListener('submit',async e=>{
 dlg.addEventListener('input',e=>{if(e.target.closest('#lb')||e.target.id=='f-rg')lineTotals();if(cur?.col=='bulletins')bulUpd(e);if(e.target.closest('#eb'))eTot()});
 dlg.addEventListener('change',e=>{if(cur?.col=='bulletins')bulUpd(e);if(cur?.col=='documents'&&e.target.id=='f-file'&&!$('#f-titre').value.trim()&&e.target.files[0])$('#f-titre').value=e.target.files[0].name.replace(/\.\w+$/,'')});
 function bulUpd(e){
- if((e.target.id=='f-salarie'||e.target.id=='f-mois')&&e.type=='change'){const p=prefill($('#f-salarie').value,$('#f-mois').value);if(p.base!==undefined){$('#f-base').value=p.base||'';$('#f-heures').value=p.heures||'';$('#f-jours').value=p.jours||''}}
+ if((e.target.id=='f-salarie'||e.target.id=='f-mois')&&e.type=='change'){const p=prefill($('#f-salarie').value,$('#f-mois').value);if(p.base!==undefined){cur.o.absNP=p.absNP;$('#f-base').value=p.base||'';$('#f-heures').value=p.heures||'';$('#f-jours').value=p.jours||''}}
  const o=collect(S.bulletins.f,cur.o);$('#psum').innerHTML=psumHtml(o);
 }
 dlg.addEventListener('click',async e=>{
@@ -981,6 +1021,15 @@ dlg.addEventListener('click',async e=>{
   const d=collect(S.devis.f,cur.o);if(!d.client){$('#err').textContent='Choisissez d’abord le client.';return}
   const c=await put('chantiers',{...defaults('chantiers'),statut:'À venir',nom:d.objet||('Chantier '+nm('clients',d.client)),client:d.client,montant:Math.round(ht(d)),coutPrevu:''});
   d.chantier=c.id;d.statut='Accepté';await put('devis',d);dlg.close();toast('Chantier créé');location.hash='c-'+c.id;return}
+ if(t.id=='toach'){
+  const d=collect(S.commandes.f,cur.o),er=validate('commandes',d);if(er||!d.lignes.length){$('#err').textContent=er||'Ajoutez au moins une ligne.';$('#err').style.color='var(--ba)';return}
+  const ex=D.achats.find(a=>a.commande&&a.commande==d.id);if(ex){dlg.close();toast('Cet achat est déjà enregistré');openForm('achats',ex);return}
+  if(d.statut=='Brouillon'||d.statut=='Envoyé')d.statut='Livré';const c=await put('commandes',d);
+  dlg.close();openForm('achats',null,{fournisseur:c.fournisseur,chantier:c.chantier,objet:[c.objet,c.numero].filter(Boolean).join(' · '),montant:Math.round(ht(c)*100)/100,tvaA:tva(),commande:c.id});return}
+ if(t.id=='bltofac'){
+  const d=collect(S.livraisons.f,cur.o),er=validate('livraisons',d);if(er||!d.lignes.length){$('#err').textContent=er||'Ajoutez au moins une ligne.';$('#err').style.color='var(--ba)';return}
+  const c=await put('livraisons',d);dlg.close();openForm('factures',null,{...defaults('factures'),client:c.client,chantier:c.chantier,objet:[c.objet,c.numero&&'BL '+c.numero].filter(Boolean).join(' · '),lignes:c.lignes.map(l=>({...l})),livraison:c.id});return}
+ if(t.id=='tobl'){const f=collect(S.factures.f,cur.o);dlg.close();openForm('livraisons',null,{client:f.client,chantier:f.chantier,objet:f.objet,lignes:(f.lignes||[]).map(l=>({...l})),facture:f.id});return}
  if(t.id=='adde'){$('#eb').append($('#erow').content.cloneNode(true));eTot();$('#eb tr:last-child .ec').focus();return}
  if(t.classList.contains('ex')){t.closest('tr').remove();if(dlg.querySelectorAll('#eb tr').length<2)$('#eb').append($('#erow').content.cloneNode(true));eTot();return}
  if(t.id=='bpdf'){exportBul(collect(S.bulletins.f,cur.o),t);return}
@@ -1033,7 +1082,7 @@ function w99(n){if(n<20)return U[n];const t=Math.floor(n/10),u=n%10;if(t==7||t==
 function w999(n){const c=Math.floor(n/100),r=n%100;let s='';if(c)s=(c==1?'cent':U[c]+' cent'+(r?'':'s'))+(r?' ':'');return s+(r||!c?w99(r):'')}
 function words(n){n=Math.floor(n);if(!n)return'zéro';const o=[];for(const[v,w]of[[1e9,'milliard'],[1e6,'million'],[1e3,'mille']]){const q=Math.floor(n/v);if(q){o.push(v==1e3?(q==1?'mille':w999(q).replace(/(cent|vingt)s$/,'$1')+' mille'):w999(q)+' '+w+(q>1?'s':''));n%=v}}if(n)o.push(w999(n));return o.join(' ')}
 function amountWords(v){const t=Math.round(num(v)*100),d=Math.floor(t/100),c=t%100,s=words(d)+' dirham'+(d>1?'s':'')+(c?' et '+words(c)+' centime'+(c>1?'s':''):'');return s[0].toUpperCase()+s.slice(1)}
-const phrase=(col,v)=>`${col=='factures'?'Arrêtée la présente facture':'Arrêté le présent devis'} à la somme de : ${amountWords(v)} TTC.`;
+const phrase=(col,v)=>col=='livraisons'?'Le client reconnaît avoir reçu les articles ci-dessus, conformes et en bon état.':`${col=='factures'?'Arrêtée la présente facture':col=='commandes'?'Arrêté le présent bon de commande':'Arrêté le présent devis'} à la somme de : ${amountWords(v)} TTC.`;
 const LOGO_R=288/80;let logoPng=null;
 function rasterLogo(){return new Promise(ok=>{if(logoPng)return ok();const i=new Image();i.onload=()=>{try{const cv=document.createElement('canvas');cv.width=1152;cv.height=320;cv.getContext('2d').drawImage(i,0,0,cv.width,cv.height);logoPng=cv.toDataURL('image/png')}catch(e){}ok()};i.onerror=()=>ok();i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(LOGO)})}
 let libs=null;
@@ -1045,7 +1094,8 @@ function loadLibs(){
 }
 function pdfDoc(col,o){
  const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'});
- const c=CFG,cl=by('clients',o.client)||{},s=ht(o),T=s*(1+tva()/100),rg=num(o.rg),isF=col=='factures';
+ const isC=col=='commandes',isL=col=='livraisons';
+ const c=CFG,cl=(isC?D.fournisseurs.find(f=>f.nom==o.fournisseur)||{nom:o.fournisseur}:by('clients',o.client))||{},s=ht(o),T=s*(1+tva()/100),rg=num(o.rg),isF=col=='factures';
  const W=210,M=15,BR=[245,183,0],INK=[17,17,17],GR=[105,100,92];
  const cl$=v=>String(v??'').replace(/[\u202f\u00a0]/g,' ');
  doc.setFillColor(...BR);doc.rect(0,0,W,4,'F');
@@ -1054,27 +1104,27 @@ function pdfDoc(col,o){
  else{doc.setTextColor(...INK);doc.setFont('helvetica','bold');doc.setFontSize(15);doc.text(cl$(c.nom||SOCNOM),M,18)}
  doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(...GR);
  let y=30;[c.activite,[c.adresse,c.ville].filter(Boolean).join(', '),[c.tel&&'Tél. '+c.tel,c.email].filter(Boolean).join(' · ')].filter(Boolean).forEach(l=>{doc.text(cl$(l),M,y,{maxWidth:95});y+=4.5});
- doc.setTextColor(...INK);doc.setFont('helvetica','bold');doc.setFontSize(24);doc.text(isF?'FACTURE':'DEVIS',W-M,20,{align:'right'});{const tw=doc.getTextWidth(isF?'FACTURE':'DEVIS');doc.setFillColor(...BR);doc.rect(W-M-tw,21.5,tw,1.6,'F')}
+ doc.setTextColor(...INK);doc.setFont('helvetica','bold');const TT=isF?'FACTURE':isC?'BON DE COMMANDE':isL?'BON DE LIVRAISON':'DEVIS';doc.setFontSize(isC||isL?18:24);doc.text(TT,W-M,20,{align:'right'});{const tw=doc.getTextWidth(TT);doc.setFillColor(...BR);doc.rect(W-M-tw,21.5,tw,1.6,'F')}
  doc.setTextColor(...INK);doc.setFontSize(10);doc.setFont('helvetica','normal');
- const meta=[['N°',o.numero],['Date',fd(o.date)]];if(isF&&o.echeance)meta.push(['Échéance',fd(o.echeance)]);if(!isF)meta.push(['Validité','30 jours']);
+ const meta=[['N°',o.numero],['Date',fd(o.date)]];if(isF&&o.echeance)meta.push(['Échéance',fd(o.echeance)]);if(col=='devis')meta.push(['Validité','30 jours']);if(isC&&o.livraison)meta.push(['Livraison souhaitée',fd(o.livraison)]);
  meta.forEach(([k,v],i)=>doc.text(k+' : '+cl$(v),W-M,27+i*5,{align:'right'}));
  const bx=112,b0=46,bw=W-M-bx;
  const L=[cl.nom||'—',cl.adresse,cl.ville,cl.ice&&'ICE : '+cl.ice,cl.tel&&'Tél. '+cl.tel].filter(Boolean).map(cl$);
  const bh=11+L.length*5;
  doc.setDrawColor(210,205,198);doc.setFillColor(246,244,241);doc.roundedRect(bx,b0,bw,bh,2,2,'FD');
- doc.setFontSize(8.5);doc.setTextColor(...GR);doc.text('Client',bx+4,b0+5.5);
+ doc.setFontSize(8.5);doc.setTextColor(...GR);doc.text(isC?'Fournisseur':'Client',bx+4,b0+5.5);
  doc.setTextColor(...INK);doc.setFontSize(10);L.forEach((l,i)=>{doc.setFont('helvetica',i?'normal':'bold');doc.text(l,bx+4,b0+11+i*5,{maxWidth:bw-8})});
  y=Math.max(y,b0+bh)+9;
- const ob=[o.objet,o.chantier&&('Chantier : '+nm('chantiers',o.chantier))].filter(Boolean).join(' · ');
+ const ob=[o.objet,o.chantier&&('Chantier : '+nm('chantiers',o.chantier)),o.lieu&&('Lieu de livraison : '+o.lieu)].filter(Boolean).join(' · ');
  if(ob){doc.setFont('helvetica','bold');doc.text('Objet :',M,y);doc.setFont('helvetica','normal');const t=doc.splitTextToSize(cl$(ob),W-2*M-15);doc.text(t,M+15,y);y+=t.length*5+4}
- doc.autoTable({startY:y,margin:{left:M,right:M,bottom:22},head:[['Désignation','Qté','Unité','PU HT (DH)','Total HT (DH)']],
-  body:(o.lignes||[]).map(l=>[cl$(l.d),nf(l.q).replace(/,00$/,''),cl$(l.u),nf(l.p),nf(num(l.q)*num(l.p))]),
+ doc.autoTable({startY:y,margin:{left:M,right:M,bottom:22},head:[isL?['Désignation','Quantité','Unité']:['Désignation','Qté','Unité','PU HT (DH)','Total HT (DH)']],
+  body:(o.lignes||[]).map(l=>isL?[cl$(l.d),nf(l.q).replace(/,00$/,''),cl$(l.u)]:[cl$(l.d),nf(l.q).replace(/,00$/,''),cl$(l.u),nf(l.p),nf(num(l.q)*num(l.p))]),
   styles:{font:'helvetica',fontSize:9.5,cellPadding:2.4,textColor:INK,lineColor:[221,216,209],lineWidth:{bottom:.2}},
   headStyles:{fillColor:INK,textColor:255,fontStyle:'bold'},alternateRowStyles:{fillColor:[247,245,242]},
-  columnStyles:{1:{halign:'right',cellWidth:16},2:{cellWidth:17},3:{halign:'right',cellWidth:29},4:{halign:'right',cellWidth:31}},
+  columnStyles:isL?{1:{halign:'right',cellWidth:26},2:{cellWidth:28}}:{1:{halign:'right',cellWidth:16},2:{cellWidth:17},3:{halign:'right',cellWidth:29},4:{halign:'right',cellWidth:31}},
   didParseCell:d=>{if(d.section=='head'&&(d.column.index==1||d.column.index>2))d.cell.styles.halign='right'}});
  y=doc.lastAutoTable.finalY+8;
- const rows=[['Total HT',nf(s)],['TVA '+tva()+' %',nf(T-s)],['Total TTC',nf(T),rg?INK:BR]];
+ const rows=isL?[]:[['Total HT',nf(s)],['TVA '+tva()+' %',nf(T-s)],['Total TTC',nf(T),rg?INK:BR]];
  if(rg){rows.push(['Retenue de garantie '+rg+' %','- '+nf(T*rg/100)]);rows.push(['Net à payer',nf(T*(1-rg/100)),BR])}
  if(y+rows.length*7+45>277){doc.addPage();y=20}
  const tx=112;
@@ -1082,7 +1132,9 @@ function pdfDoc(col,o){
  y+=5;doc.setTextColor(...INK);doc.setFont('helvetica','normal');doc.setFontSize(9.5);
  const ph=doc.splitTextToSize(phrase(col,rg?T*(1-rg/100):T),W-2*M);doc.text(ph,M,y);y+=ph.length*4.6+5;
  if(isF){if(o.mode){const t=doc.splitTextToSize(cl$('Mode de règlement : '+o.mode+(c.rib?' · RIB : '+c.rib:'')),W-2*M);doc.text(t,M,y)}}
- else{doc.setDrawColor(190,184,176);doc.rect(W-M-80,y,80,28);doc.setFontSize(8.5);doc.setTextColor(...GR);doc.text('Bon pour accord : date, signature et cachet du client',W-M-77,y+5)}
+ else if(col=='devis'){doc.setDrawColor(190,184,176);doc.rect(W-M-80,y,80,28);doc.setFontSize(8.5);doc.setTextColor(...GR);doc.text('Bon pour accord : date, signature et cachet du client',W-M-77,y+5)}
+ else if(isC){doc.setFontSize(8.5);doc.setTextColor(...GR);doc.text(doc.splitTextToSize('Merci de rappeler le numéro de ce bon de commande sur votre bon de livraison et votre facture.',85),M,y+5);doc.setDrawColor(190,184,176);doc.rect(W-M-80,y,80,28);doc.text('Cachet et signature de '+cl$(c.nom||SOCNOM),W-M-77,y+5)}
+ else{doc.setDrawColor(190,184,176);doc.rect(M,y,80,30);doc.rect(W-M-80,y,80,30);doc.setFontSize(8.5);doc.setTextColor(...GR);doc.text('Livré par : nom et signature',M+3,y+5);doc.text(doc.splitTextToSize('Reçu par le client : nom, date, signature et cachet',74),W-M-77,y+5)}
  const legal=[c.ice&&'ICE '+c.ice,c.rc&&'RC '+c.rc,c.if&&'IF '+c.if,c.patente&&'Patente '+c.patente,c.cnss&&'CNSS '+c.cnss].filter(Boolean).join(' · ');
  const n=doc.getNumberOfPages();
  for(let i=1;i<=n;i++){doc.setPage(i);doc.setDrawColor(221,216,209);doc.line(M,283,W-M,283);doc.setFontSize(8);doc.setTextColor(...GR);doc.text(cl$([c.nom||SOCNOM,legal].filter(Boolean).join(' · ')),M,288,{maxWidth:W-2*M-22});doc.text('Page '+i+' / '+n,W-M,288,{align:'right'})}
@@ -1094,7 +1146,7 @@ async function exportPdf(col,o,btn){
  try{
   await loadLibs();await rasterLogo();
   const blob=pdfDoc(col,o).output('blob');
-  const name=((col=='devis'?'Devis ':'Facture ')+(o.numero||'')+' '+nm('clients',o.client)).replace(/[\\/:*?"<>|]/g,'-').replace(/\s+/g,' ').trim()+'.pdf';
+  const name=(({devis:'Devis ',factures:'Facture ',commandes:'Bon de commande ',livraisons:'Bon de livraison '})[col]+(o.numero||'')+' '+(col=='commandes'?o.fournisseur||'':nm('clients',o.client))).replace(/[\\/:*?"<>|]/g,'-').replace(/\s+/g,' ').trim()+'.pdf';
   await saveBlob(blob,name);
  }catch(e){
   const k=e&&e.code;
@@ -1137,8 +1189,9 @@ const moisL=m=>{if(!m)return'';const[y,mm]=m.split('-');return MOIS[+mm-1]+' '+y
 function prefill(salId,mois){
  const s=by('salaries',salId);if(!s||!mois)return{};
  const hs=D.heures.filter(h=>h.salarie==salId&&String(h.date).startsWith(mois)),h=hs.reduce((a,x)=>a+num(x.heures),0),j=new Set(hs.map(x=>x.date)).size;
- const base=s.typePaie=='Horaire'?Math.round(h*num(s.tauxBrut)*100)/100:num(s.salaireBase);
- return{heures:h,jours:j||(s.typePaie=='Horaire'?0:26),base};
+ const ab=s.typePaie=='Horaire'?0:Math.min(26,absM(salId,mois));
+ const base=s.typePaie=='Horaire'?Math.round(h*num(s.tauxBrut)*100)/100:Math.round(num(s.salaireBase)*(26-ab)/26*100)/100;
+ return{heures:h,jours:s.typePaie=='Horaire'?j:26-ab,base,absNP:ab};
 }
 function psumHtml(b){const p=paie(b);return`<div class="panel" style="margin:0;background:var(--soft);box-shadow:none"><div class="kv" style="grid-template-columns:minmax(0,1fr) auto"><span>Brut imposable${p.ap?` (dont ancienneté ${p.ap} %)`:''}</span><b>${nf(p.brut)} DH</b><span>CNSS ${pf(p.r.cnss)} + perte d’emploi ${pf(p.r.ipe)} (base ${nf(p.pl)})</span><b>− ${nf(p.cnss+p.ipe)}</b><span>AMO ${pf(p.r.amo)}</span><b>− ${nf(p.amo)}</b><span>IR (net imposable ${nf(p.sni)}, taux ${pf(p.taux)}, ${p.pers} pers. à charge)</span><b>− ${nf(p.ir)}</b>${num(b.avance)||num(b.retenues)?`<span>Avance et autres retenues</span><b>− ${nf(num(b.avance)+num(b.retenues))}</b>`:''}${num(b.indem)?`<span>Indemnités non imposables</span><b>+ ${nf(b.indem)}</b>`:''}<span style="color:var(--ink);font-weight:800">Net à payer</span><b style="font-size:18px">${nf(p.net)} DH</b><span>Coût total employeur</span><b>${nf(p.cout)} DH</b></div></div>`}
 function bulPdf(b){
@@ -1155,7 +1208,7 @@ function bulPdf(b){
  [[s.poste,'Poste'],[s.cin,'CIN'],[s.cnss,'N° CNSS'],[s.embauche&&fd(s.embauche),'Embauche'],[(s.situation||'')+(num(s.enfants)?' · '+num(s.enfants)+' enfant(s)':''),'Situation']].filter(x=>x[0]).forEach(([v,l],i)=>doc.text(cl$(l+' : '+v),bx+4,b0+13+i*4.4));
  y=Math.max(y,b0+34)+8;
  const nfz=v=>num(v)?nf(v):'';
- const body=[['Salaire de base',[b.jours&&num(b.jours)+' j',b.heures&&num(b.heures)+' h'].filter(Boolean).join(' / '),'',nf(p.base),'']];
+ const body=[[num(b.absNP)?'Salaire de base (absence : '+num(b.absNP)+' j)':'Salaire de base',[b.jours&&num(b.jours)+' j',b.heures&&num(b.heures)+' h'].filter(Boolean).join(' / '),'',nf(p.base),'']];
  if(p.pa)body.push(['Prime d’ancienneté',nf(p.base),pf(p.ap),nf(p.pa),'']);
  if(num(b.hsup))body.push(['Heures supplémentaires','','',nf(b.hsup),'']);
  if(num(b.primes))body.push(['Primes','','',nf(b.primes),'']);
@@ -1350,6 +1403,127 @@ function lignesHtml(ls){
 const readE=()=>[...dlg.querySelectorAll('#eb tr')].map(tr=>({c:tr.querySelector('.ec').value.trim(),l:tr.querySelector('.el').value.trim(),d:num(tr.querySelector('.ed').value),k:num(tr.querySelector('.ek').value)})).filter(l=>l.c||l.d||l.k);
 function eTot(){const L=readE(),d=L.reduce((s,l)=>s+l.d,0),k=L.reduce((s,l)=>s+l.k,0);$('#etot').innerHTML=`Débit ${nf(d)} · Crédit ${nf(k)}<br><b style="color:${Math.abs(d-k)<.005&&d>0?'var(--ok)':'var(--ba)'}">${Math.abs(d-k)<.005&&d>0?'Écriture équilibrée':'Écart '+nf(d-k)}</b>`}
 
+/* ---------- congés & absences ---------- */
+const UNP=['Absence autorisée non payée','Absence non justifiée','Congé sans solde'];
+const CCOL=t=>t=='Congé payé'?'c1':t=='Maladie'||t=='Accident du travail'?'c2':UNP.includes(t)?'c4':'c3';
+function jOuv(a,b){
+ if(!a)return 0;b=b||a;if(b<a)return 0;
+ let n=0;const d=new Date(a+'T12:00:00'),e=new Date(b+'T12:00:00');
+ while(d<=e){if(d.getDay()!=0)n++;d.setDate(d.getDate()+1)}
+ return n;
+}
+const cJ=c=>c.jours!==''&&c.jours!==undefined&&c.jours!==null?num(c.jours):jOuv(c.du,c.au);
+const mEnd=m=>{const[y,mm]=m.split('-').map(Number);return m+'-'+String(new Date(y,mm,0).getDate()).padStart(2,'0')};
+function cInM(c,m){
+ const a=m+'-01',b=mEnd(m),du=c.du,au=c.au||c.du;if(!du||au<a||du>b)return 0;
+ if(du>=a&&au<=b)return cJ(c);
+ return jOuv(du<a?a:du,au>b?b:au);
+}
+function absM(salId,m){return D.conges.filter(c=>c.salarie==salId&&c.statut=='Validé'&&UNP.includes(c.type)).reduce((s,c)=>s+cInM(c,m),0)}
+function droitCP(s,y){
+ if(!s.embauche)return 18;
+ const ans=Number(y)-Number(s.embauche.slice(0,4));
+ return Math.min(30,18+1.5*Math.floor(Math.max(0,ans)/5));
+}
+function soldeCP(s,y){
+ const t=today(),cy=t.slice(0,4);
+ const d=droitCP(s,y);
+ let m1=1;if(s.embauche&&s.embauche.slice(0,4)==y)m1=+s.embauche.slice(5,7);
+ if(s.embauche&&s.embauche.slice(0,4)>y)return{d,acq:0,pris:0,rel:0,sol:0};
+ const m2=y<cy?12:y==cy?+t.slice(5,7):0;
+ const mois=Math.max(0,m2-m1+1),acq=Math.round(d*mois/12*10)/10;
+ const pris=D.conges.filter(c=>c.salarie==s.id&&c.statut=='Validé'&&c.type=='Congé payé'&&String(c.du).startsWith(y)).reduce((a,c)=>a+cJ(c),0);
+ const rel=y==cy?num(s.reliquat):0;
+ return{d,acq,pris,rel,sol:Math.round((rel+acq-pris)*10)/10,mois};
+}
+function congesExtra(){
+ const v='conges',t=today(),y=t.slice(0,4),m=fv(v,'mois')||month;
+ const val=D.conges.filter(c=>c.statut=='Validé');
+ const auj=val.filter(c=>c.du<=t&&(c.au||c.du)>=t);
+ const dem=D.conges.filter(c=>c.statut=='Demandé');
+ const cp=val.filter(c=>c.type=='Congé payé'&&String(c.du).startsWith(y)).reduce((s,c)=>s+cJ(c),0);
+ const act=sorted('salaries').filter(s=>s.actif!='Non'||D.conges.some(c=>c.salarie==s.id&&cInM(c,m)));
+ const[yy,mm]=m.split('-').map(Number),nd=new Date(yy,mm,0).getDate();
+ const days=[...Array(nd)].map((_,i)=>{const d=m+'-'+String(i+1).padStart(2,'0');return{d,n:i+1,su:new Date(d+'T12:00:00').getDay()==0,td:d==t}});
+ const grid=act.length?`<div class="scroll abs"><table><thead><tr><th class="nm">Salarié</th>${days.map(x=>`<th class="${x.su?'su':''}${x.td?' td':''}">${x.n}</th>`).join('')}<th class="n">Jours</th></tr></thead><tbody>${act.map(s=>{
+  const cs=D.conges.filter(c=>c.salarie==s.id&&c.statut!='Refusé');let tot=0;
+  const cells=days.map(x=>{const c=cs.find(c=>c.du<=x.d&&(c.au||c.du)>=x.d);if(!c||x.su)return`<td class="${x.su?'su':''}${x.td?' td':''}"></td>`;if(c.statut=='Validé')tot++;return`<td class="${x.td?'td':''}" data-open="conges:${esc(c.id)}"><i class="${CCOL(c.type)}${c.statut=='Demandé'?' dm':''}" title="${esc(c.type+(c.statut=='Demandé'?' (demandé)':'')+' · '+fd(c.du)+(c.au&&c.au!=c.du?' au '+fd(c.au):''))}"></i></td>`}).join('');
+  return`<tr><td class="nm">${esc(s.nom)}</td>${cells}<td class="n">${tot||''}</td></tr>`}).join('')}</tbody></table></div>
+  <p class="lg"><span><i class="c1"></i>Congé payé</span><span><i class="c2"></i>Maladie / accident</span><span><i class="c3"></i>Événement familial, férié</span><span><i class="c4"></i>Absence non payée</span><span><i class="c1 dm"></i>Demande en attente</span></p>`:'<p class="note">Ajoutez d’abord votre personnel.</p>';
+ const sal=sorted('salaries').filter(s=>s.actif!='Non');
+ const sold=sal.length?`<div class="scroll"><table class="stack"><thead><tr><th>Salarié</th><th class="n">Droit annuel</th><th class="n">Reliquat</th><th class="n">Acquis ${y}</th><th class="n">Pris</th><th class="n">Solde</th></tr></thead><tbody>${sal.map(s=>{const k=soldeCP(s,y);return`<tr data-open="salaries:${esc(s.id)}"><td>${two(s.nom,s.embauche?'Embauché le '+fd(s.embauche):'Date d’embauche à renseigner')}</td><td class="n">${qf(k.d)} j</td><td class="n">${k.rel?qf(k.rel)+' j':''}</td><td class="n">${qf(k.acq)} j</td><td class="n">${qf(k.pris)} j</td><td class="n"><b style="color:${k.sol<0?'var(--ba)':'inherit'}">${qf(k.sol)} j</b></td></tr>`}).join('')}</tbody></table></div><p class="note">Code du travail : 1,5 jour ouvrable par mois de service (18 jours par an), plus 1,5 jour par période de 5 ans d’ancienneté, dans la limite de 30 jours. Le reliquat de l’année précédente se renseigne sur la fiche du salarié.</p>`:'';
+ return`<div class="kpis">${kpi('user','Absents aujourd’hui',auj.length,auj.map(c=>nm('salaries',c.salarie)).join(', ')||'tout le monde est là',auj.length?'hot':'')}${kpi('bell','Demandes en attente',dem.length,'à valider ou refuser',dem.length?'hot':'')}${kpi('cal','Congés payés pris en '+y,qf(cp)+' j','toute l’équipe')}${kpi('wallet','Absences non payées',qf(D.salaries.reduce((s,x)=>s+absM(x.id,m),0))+' j',moisL(m)+' · déduites de la paie')}</div>
+ <div class="panel"><h2>${ic('cal')} Planning des absences <label style="display:inline-flex;gap:8px;align-items:center;margin-left:auto;font-weight:400"><span style="color:var(--mut);font-size:13px">Mois</span><input type="month" data-f="mois" value="${esc(m)}" style="width:auto"></label></h2>${grid}</div>
+ <div class="panel"><h2>${ic('rh')} Soldes de congés payés ${y}</h2>${sold}</div>
+ <div class="foot" style="margin:0 0 16px;border:0;padding:0"><button data-new="conges" data-pre='{"type":"Maladie"}'>+ Arrêt maladie</button><button data-new="conges" data-pre='{"type":"Absence non justifiée"}'>+ Absence</button></div>
+ <h2 style="font-size:16px;margin:6px 0 10px">Toutes les absences</h2>`;
+}
+
+/* ---------- bordereau CNSS ---------- */
+const prevM=m=>{const[y,mm]=m.split('-').map(Number);const d=new Date(y,mm-2,1);return ymd(d).slice(0,7)};
+const nextM=m=>{const[y,mm]=m.split('-').map(Number);const d=new Date(y,mm,1);return ymd(d).slice(0,7)};
+function cnssM(){const ms=[...new Set(D.bulletins.map(b=>b.mois))].filter(x=>x&&x<=month).sort();return fv('cnss','mois')||ms.pop()||prevM(month)}
+function cnssData(m){
+ const L=D.bulletins.filter(b=>b.mois==m).map(b=>({b,s:by('salaries',b.salarie)||{},p:pcalc(b)})).sort((a,b)=>String(a.s.nom||'').localeCompare(String(b.s.nom||''),'fr'));
+ const R2=v=>Math.round(v*100)/100,sum=f=>R2(L.reduce((a,x)=>a+f(x),0));
+ const br=[
+  ['Prestations sociales (plafonnées)',sum(x=>x.p.pl),sum(x=>x.p.pl*x.p.r.cnss/100),sum(x=>x.p.pl*x.p.r.pCnss/100)],
+  ['Indemnité pour perte d’emploi (plafonnée)',sum(x=>x.p.pl),sum(x=>x.p.pl*x.p.r.ipe/100),sum(x=>x.p.pl*x.p.r.pIpe/100)],
+  ['Allocations familiales',sum(x=>x.p.brut),0,sum(x=>x.p.brut*x.p.r.pAf/100)],
+  ['Taxe de formation professionnelle',sum(x=>x.p.brut),0,sum(x=>x.p.brut*x.p.r.pTfp/100)],
+  ['Assurance maladie obligatoire (AMO)',sum(x=>x.p.brut),sum(x=>x.p.brut*x.p.r.amo/100),sum(x=>x.p.brut*x.p.r.pAmo/100)]];
+ const sal=R2(br.reduce((a,r)=>a+r[2],0)),pat=R2(br.reduce((a,r)=>a+r[3],0));
+ return{L,br,sal,pat,tot:R2(sal+pat),brut:sum(x=>x.p.brut),pl:sum(x=>x.p.pl),jours:L.reduce((a,x)=>a+(num(x.b.jours)||26),0)};
+}
+const cnssLim=m=>nextM(m)+'-10';
+function cnssView(){
+ const v='cnss',m=cnssM(),k=cnssData(m),lim=cnssLim(m),t=today(),dec=(CFG.cnssDecl||{})[m];
+ const br=k.L.filter(x=>x.b.statut=='Brouillon').length,sansN=k.L.filter(x=>!x.s.cnss).length;
+ const st=dec?['good','Déclarée le '+fd(dec)]:t>lim?['hot','En retard depuis le '+fd(addDays(lim,1))]:['','À déclarer avant le '+fd(lim)];
+ const warn=[!CFG.cnss&&'Le n° CNSS de l’employeur n’est pas renseigné (Paramètres › Informations de la société).',sansN&&sansN+' salarié'+(sansN>1?'s n’ont':' n’a')+' pas de n° CNSS sur sa fiche.',br&&br+' bulletin'+(br>1?'s sont':' est')+' encore en brouillon : vérifiez-les et passez-les en « Validé ».'].filter(Boolean);
+ return head(v,`<label style="display:flex;gap:8px;align-items:center"><span style="color:var(--mut);font-size:13px">Mois déclaré</span><input type="month" data-f="mois" value="${esc(m)}" style="width:auto"></label><button id="cnsscsv">Exporter (Excel)</button><button class="pri" id="cnsspdf">Bordereau PDF</button>`)+
+ `<div class="kpis">${kpi('rh','Salariés déclarés',k.L.length,qf(k.jours)+' jours déclarés')}${kpi('fac','Masse salariale brute',dh(k.brut),'plafonnée : '+dh(k.pl))}${kpi('bank','Total à verser à la CNSS',dh(k.tot),'salarial '+dh(k.sal)+' · patronal '+dh(k.pat),'good')}${kpi('cal','Échéance',fd(lim),st[1],st[0])}</div>
+ ${warn.length?`<div class="panel" style="border-left:4px solid var(--wa)">${warn.map(w=>`<p style="margin:4px 0">${ic('warn')} ${esc(w)}</p>`).join('')}</div>`:''}
+ ${k.L.length?`<div><div class="panel"><h2>${ic('rh')} Salariés · ${esc(moisL(m))}</h2><div class="scroll"><table class="stack"><thead><tr><th>Salarié</th><th>N° CNSS</th><th class="n">Jours</th><th class="n">Salaire brut</th><th class="n">Plafonné</th></tr></thead><tbody>${k.L.map(x=>`<tr data-open="bulletins:${esc(x.b.id)}"><td>${two(x.s.nom,x.s.cin?'CIN '+x.s.cin:'')}</td><td>${x.s.cnss?esc(x.s.cnss):'<span class="b ba">manquant</span>'}</td><td class="n">${num(x.b.jours)||26}</td><td class="n">${dh(x.p.brut)}</td><td class="n">${dh(x.p.pl)}</td></tr>`).join('')}</tbody><tfoot><tr><td>Total</td><td></td><td class="n">${qf(k.jours)}</td><td class="n">${dh(k.brut)}</td><td class="n">${dh(k.pl)}</td></tr></tfoot></table></div></div>
+ <div class="panel"><h2>${ic('bank')} Cotisations à verser</h2><div class="scroll"><table class="stack"><thead><tr><th>Branche</th><th class="n">Base</th><th class="n">Salarial</th><th class="n">Patronal</th><th class="n">Total</th></tr></thead><tbody>${k.br.map(r=>`<tr><td>${esc(r[0])}</td><td class="n">${dh(r[1])}</td><td class="n">${r[2]?dh(r[2]):'—'}</td><td class="n">${dh(r[3])}</td><td class="n">${dh(r[2]+r[3])}</td></tr>`).join('')}</tbody><tfoot><tr><td>Total à payer</td><td></td><td class="n">${dh(k.sal)}</td><td class="n">${dh(k.pat)}</td><td class="n">${dh(k.tot)}</td></tr></tfoot></table></div>
+ <div class="foot" style="border:0;padding:0;margin-top:14px">${dec?`<button id="cnssko">Annuler « déclarée »</button>`:`<button class="pri" id="cnssok">Marquer comme déclarée et payée</button>`}</div>
+ <p class="note">La déclaration officielle et le paiement se font sur le portail Damancom de la CNSS, avant le 10 du mois suivant. Ce bordereau sert à préparer et vérifier les montants.</p></div></div>`
+ :`<div class="panel"><p>Aucun bulletin de paie pour ${esc(moisL(m))}.</p><div class="foot" style="border:0;padding:0"><button class="pri" data-go="bulletins">Préparer les bulletins</button></div></div>`}`;
+}
+function cnssPdf(m){
+ const k=cnssData(m),doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'}),c=CFG;
+ const W=210,M=15,BR=[245,183,0],INK=[17,17,17],GR=[105,100,92];const cl$=v=>String(v??'').replace(/[  ]/g,' ');
+ doc.setFillColor(...BR);doc.rect(0,0,W,4,'F');
+ if(logoPng)doc.addImage(logoPng,'PNG',M,9,15*LOGO_R,15);
+ doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(...GR);
+ let y=30;[c.nom||SOCNOM,[c.adresse,c.ville].filter(Boolean).join(', '),[c.cnss&&'N° CNSS employeur : '+c.cnss,c.ice&&'ICE '+c.ice].filter(Boolean).join(' · ')].filter(Boolean).forEach(l=>{doc.text(cl$(l),M,y,{maxWidth:110});y+=4.3});
+ doc.setTextColor(...INK);doc.setFont('helvetica','bold');doc.setFontSize(16);doc.text('BORDEREAU CNSS',W-M,19,{align:'right'});
+ doc.setFontSize(10);doc.setFont('helvetica','normal');doc.text('Période : '+moisL(m),W-M,26,{align:'right'});doc.text('À déclarer avant le '+fd(cnssLim(m)),W-M,31,{align:'right'});
+ y+=6;
+ doc.autoTable({startY:y,margin:{left:M,right:M},head:[['N° CNSS','Nom et prénom','CIN','Jours','Salaire brut','Salaire plafonné']],
+  body:[...k.L.map(x=>[cl$(x.s.cnss||'—'),cl$(x.s.nom),cl$(x.s.cin||''),String(num(x.b.jours)||26),nf(x.p.brut),nf(x.p.pl)]),[{content:'Total : '+k.L.length+' salarié(s)',colSpan:3,styles:{fontStyle:'bold'}},{content:String(k.jours),styles:{fontStyle:'bold'}},{content:nf(k.brut),styles:{fontStyle:'bold'}},{content:nf(k.pl),styles:{fontStyle:'bold'}}]],
+  styles:{font:'helvetica',fontSize:9,cellPadding:2.2,textColor:INK,lineColor:[221,216,209],lineWidth:{bottom:.2}},headStyles:{fillColor:INK,textColor:255,fontStyle:'bold'},
+  columnStyles:{3:{halign:'right',cellWidth:14},4:{halign:'right',cellWidth:28},5:{halign:'right',cellWidth:30}},didParseCell:d=>{if(d.section=='head'&&d.column.index>2)d.cell.styles.halign='right'}});
+ y=doc.lastAutoTable.finalY+8;
+ doc.autoTable({startY:y,margin:{left:M,right:M},head:[['Cotisation','Base (DH)','Part salariale','Part patronale','Total (DH)']],
+  body:[...k.br.map(r=>[cl$(r[0]),nf(r[1]),r[2]?nf(r[2]):'-',nf(r[3]),nf(r[2]+r[3])]),[{content:'Total à verser à la CNSS',styles:{fontStyle:'bold'}},'',{content:nf(k.sal),styles:{fontStyle:'bold'}},{content:nf(k.pat),styles:{fontStyle:'bold'}},{content:nf(k.tot),styles:{fontStyle:'bold',fillColor:BR}}]],
+  styles:{font:'helvetica',fontSize:9,cellPadding:2.2,textColor:INK,lineColor:[221,216,209],lineWidth:{bottom:.2}},headStyles:{fillColor:INK,textColor:255,fontStyle:'bold'},
+  columnStyles:{1:{halign:'right',cellWidth:28},2:{halign:'right',cellWidth:26},3:{halign:'right',cellWidth:26},4:{halign:'right',cellWidth:28}},didParseCell:d=>{if(d.section=='head'&&d.column.index>0)d.cell.styles.halign='right'}});
+ y=doc.lastAutoTable.finalY+8;doc.setFontSize(9);doc.setTextColor(...INK);
+ const ph=doc.splitTextToSize('Arrêté le présent bordereau à la somme de : '+amountWords(k.tot)+'.',W-2*M);doc.text(ph,M,y);y+=ph.length*4.4+8;
+ if(y>250){doc.addPage();y=20}
+ doc.setDrawColor(190,184,176);doc.rect(W-M-80,y,80,24);doc.setFontSize(8.5);doc.setTextColor(...GR);doc.text('Cachet et signature de l’employeur',W-M-77,y+5);
+ doc.setFontSize(7.5);doc.text('Document de préparation établi par l’application FFC Building. Déclaration officielle et paiement sur le portail Damancom de la CNSS.',M,287);
+ return doc;
+}
+async function exportCnss(btn){
+ const m=cnssM();if(!cnssData(m).L.length){toast('Aucun bulletin pour ce mois.');return}
+ const lbl=btn.textContent;btn.disabled=true;btn.textContent='Préparation…';
+ try{await loadLibs();await rasterLogo();await saveBlob(cnssPdf(m).output('blob'),'Bordereau CNSS '+m+'.pdf')}
+ catch(e){if(e?.code!='declined')toast(e&&e.message=='load'?'Module PDF injoignable, vérifiez la connexion.':'Export PDF impossible')}
+ finally{btn.disabled=false;btn.textContent=lbl}
+}
+
 /* ---------- événements ---------- */
 let tmr;
 function toast(m,undo){
@@ -1365,6 +1539,9 @@ document.addEventListener('click',async e=>{
  if(e.target.closest('#refresh')){const b=e.target.closest('#refresh');b.textContent='Actualisation…';try{const r=await navigator.serviceWorker?.getRegistration();await r?.update()}catch(x){}location.reload();return}
  if(e.target.closest('#bell')&&view()=='tableau'){e.preventDefault();$('#alertes')?.scrollIntoView({behavior:'smooth'});return}
  {const bg=e.target.closest('[data-fbgo]');if(bg){F.grandlivre={...(F.grandlivre||{}),cpt:bg.dataset.fbgo,du:fv('balance','du'),au:fv('balance','au')};location.hash='grandlivre';return}}
+ if(e.target.closest('#cnsspdf')){exportCnss(e.target.closest('#cnsspdf'));return}
+ if(e.target.closest('#cnsscsv')){const m=cnssM(),k=cnssData(m);if(!k.L.length){toast('Aucun bulletin pour ce mois.');return}exportCsv('bordereau-cnss-'+m+'.csv',['N CNSS','Nom et prenom','CIN','Jours','Salaire brut','Salaire plafonne','CNSS salarie','AMO salarie','Total salarial'],k.L.map(x=>[x.s.cnss||'',x.s.nom||'',x.s.cin||'',num(x.b.jours)||26,x.p.brut,x.p.pl,x.p.cnss+x.p.ipe,x.p.amo,x.p.cnss+x.p.ipe+x.p.amo]).concat([['','TOTAL','',k.jours,k.brut,k.pl,'','',k.sal],['','Total patronal','','','','','','',k.pat],['','Total a verser','','','','','','',k.tot]]));return}
+ if(e.target.closest('#cnssok,#cnssko')){const m=cnssM(),o={...(CFG.cnssDecl||{})};if(e.target.closest('#cnssok'))o[m]=today();else delete o[m];await putCfg({...CFG,cnssDecl:o});toast(o[m]?'Déclaration de '+moisL(m)+' marquée comme faite':'Marque retirée');return}
  if(e.target.closest('#csv')){const v='journalc',L=cLines(v).filter(l=>!fv(v,'cpt')||l.c==fv(v,'cpt'));if(!L.length){toast('Aucune écriture à exporter.');return}exportCsv('journal-comptable-ffc-building-'+today()+'.csv',['Date','Journal','Piece','Compte','Intitule du compte','Libelle','Debit','Credit'],L.map(l=>[fd(l.date),l.jr,l.piece,l.c,albl(l.c),l.l||l.lib,l.d||'',l.k||'']));return}
  if(e.target.closest('#csvb')){const m={};cLines('balance').forEach(l=>{(m[l.c]=m[l.c]||{d:0,k:0});m[l.c].d+=l.d;m[l.c].k+=l.k});exportCsv('balance-ffc-building-'+today()+'.csv',['Compte','Intitule','Debit','Credit','Solde debiteur','Solde crediteur'],Object.keys(m).sort().map(c=>{const s=m[c].d-m[c].k;return[c,albl(c),m[c].d,m[c].k,s>0?s:'',s<0?-s:'']}));return}
  if(e.target.closest('#tvaset,#cptset')){cur={col:'_cpt'};dlg.innerHTML=`<form novalidate><h2>Réglages comptables</h2><div class="fg">${fieldHtml(['regTva','Régime de TVA','sel',['Encaissements','Débits']],CFG.regTva||'Encaissements')}${fieldHtml(['perTva','Périodicité de la déclaration','sel',['Mensuelle','Trimestrielle']],CFG.perTva||'Mensuelle')}</div><h2 style="margin-top:20px;font-size:17px">Numéros de compte</h2><div class="fg">${Object.keys(ACCD).filter(k=>k!='divers').map(k=>fieldHtml(['a_'+k,ACCR[k]+' · '+ACCD[k][1],'text'],A(k))).join('')}</div><div class="foot"><button class="pri" type="submit">Enregistrer</button><button type="button" id="cx">Annuler</button></div></form>`;dlg.showModal();return}
