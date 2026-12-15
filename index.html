@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FFC Building</title>
-<meta name="claude:search" content="Logiciel de gestion de FFC Building, entreprise du bâtiment : chantiers, devis, factures avec export PDF, clients, personnel, pointage des heures, achats, sous-traitants, matériel et journal de chantier. Un tableau de bord montre le chiffre d'affaires, les impayés, la marge de chaque chantier et des alertes. L'interface sobre en gris pierre et rouge brique rappelle un ERP ou un logiciel de suivi de chantier.">
+<meta name="claude:search" content="Logiciel de gestion de FFC Building, entreprise du bâtiment : projets, planification Gantt, budgets, trésorerie, chantiers, devis, factures avec export PDF, clients, personnel, pointage des heures, achats, sous-traitants, matériel et journal de chantier. Un tableau de bord montre le chiffre d'affaires, les impayés, la marge de chaque chantier et des alertes. L'interface sobre en gris pierre et rouge brique rappelle un ERP ou un logiciel de suivi de chantier.">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#111111">
+<meta name="theme-color" content="#121212">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -15,19 +15,199 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <style>@font-face{font-family:"Schibsted Grotesk";font-weight:400;font-display:swap;src:url(fonts/sg-400.woff2) format("woff2")}@font-face{font-family:"Schibsted Grotesk";font-weight:500;font-display:swap;src:url(fonts/sg-500.woff2) format("woff2")}@font-face{font-family:"Schibsted Grotesk";font-weight:700;font-display:swap;src:url(fonts/sg-700.woff2) format("woff2")}@font-face{font-family:"Schibsted Grotesk";font-weight:800;font-display:swap;src:url(fonts/sg-800.woff2) format("woff2")}</style>
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--pn:light-dark(#fff,#221f1c);--ink:light-dark(#151312,#eeeae5);--mut:light-dark(#6b645c,#a59d94);--ln:light-dark(#d8d3cb,#3a3530);--soft:light-dark(#f3f1ed,#2a2622);--br:#F5B700;--on:#111;--ok:light-dark(#2d6a37,#82c98f);--wa:light-dark(#8f5a00,#e4ad4a);--ba:light-dark(#b02a14,#ff7a62)}
+:root{color-scheme:light dark;--bg:light-dark(#f2f3f5,#131211);--pn:light-dark(#fff,#1f1d1b);--ink:light-dark(#16181d,#eeeae5);--mut:light-dark(#6b7079,#a59d94);--ln:light-dark(#e3e5e9,#33302c);--soft:light-dark(#f5f6f8,#292623);--br:#F5B700;--brs:light-dark(#fff6d6,#3a3016);--on:#111;--ok:light-dark(#1f7a35,#6fd08a);--wa:light-dark(#9a5b00,#f0b450);--ba:light-dark(#c42b1c,#ff7a62);--bl:light-dark(#2370cd,#5aa2f0);--sb:#121212;--sbw:264px;--sh:0 1px 2px rgb(16 24 40/.05),0 1px 3px rgb(16 24 40/.04)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
 button,input,select,textarea{font:inherit;color:inherit}
-header{background:#111;padding-top:max(10px,env(safe-area-inset-top));color:#f2eee9;display:flex;align-items:center;gap:14px;padding:10px max(16px,2vw);position:sticky;top:0;z-index:5}
-header .lg{height:36px;width:auto;flex:none;display:block}
-.hs{color:#bdb5ab;font-size:14px;border-left:1px solid #3a3530;padding-left:14px}
-@media(max-width:600px){.hs{display:none}}
+svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+/* ---- menu latéral ---- */
+.app{display:grid;grid-template-columns:var(--sbw) minmax(0,1fr);min-height:100%}
+#side{background:var(--sb);color:#cfcac3;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;height:100dvh;z-index:30;border-right:1px solid #000}
+.sb-top{padding:max(16px,env(safe-area-inset-top)) 16px 10px;display:grid;gap:12px}
+.sb-logo{display:block;padding:2px 4px}.sb-logo svg{height:40px;width:auto;display:block}
+.org{display:flex;align-items:center;gap:8px;font-size:13px;color:#a8a199;padding:0 4px}.org i{width:8px;height:8px;border-radius:50%;background:var(--br);flex:none}
+.sb-q{display:flex;align-items:center;gap:8px;background:#1d1d1d;border:1px solid #2c2c2c;border-radius:9px;padding:0 10px;color:#8a837a}
+.sb-q input{background:none;border:0;min-height:38px;padding:0;color:#eee;font-size:14px;width:100%;outline:none}
+.sb-q:focus-within{border-color:var(--br)}
+#nav{flex:1;overflow-y:auto;padding:4px 10px 12px;scrollbar-width:thin;scrollbar-color:#333 transparent}
+.ns{margin-top:10px}
+.ns>button{all:unset;box-sizing:border-box;display:flex;width:100%;align-items:center;justify-content:space-between;cursor:pointer;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#7d766e;padding:8px 10px 6px}
+.ns>button:hover{color:#bdb5ab}.ns>button:focus-visible{outline:2px solid var(--br)}
+.ns>button svg{width:14px;height:14px;transition:transform .15s}.ns.cl>button svg{transform:rotate(-90deg)}.ns.cl .it{display:none}
+#nav a{display:flex;align-items:center;gap:10px;color:#d6d0c8;text-decoration:none;padding:8px 10px;border-radius:9px;font-size:14px;font-weight:500;min-height:38px;margin:1px 0}
+#nav a:hover{background:#1f1f1f;color:#fff}
+#nav a.on{background:var(--br);color:#111;font-weight:700}
+#nav a em{margin-left:auto;font-style:normal;font-size:12px;color:#7d766e}#nav a.on em{color:#111;opacity:.7}
+#nav a[hidden]{display:none}
+.sb-bot{border-top:1px solid #262626;padding:10px 10px max(12px,env(safe-area-inset-bottom));display:grid;gap:2px}
+.me{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:#1a1a1a;margin-bottom:4px}
+.av{width:34px;height:34px;border-radius:50%;background:var(--br);color:#111;font-weight:800;display:grid;place-items:center;font-size:13px;flex:none}
+.me b{display:block;color:#fff;font-size:14px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.me small{display:block;color:#8f887f;font-size:12px;line-height:1.3;overflow:hidden;text-overflow:ellipsis}
+.sb-l{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;cursor:pointer;color:#a8a199;font-size:13px;padding:8px 10px;border-radius:8px;min-height:36px}
+.sb-l:hover{background:#1f1f1f;color:#fff}.sb-l:focus-visible{outline:2px solid var(--br)}
+.sb-l[hidden]{display:none}
+#inst{background:var(--br);color:#111;font-weight:700;justify-content:center;margin-bottom:4px}#inst:hover{background:#ffc928;color:#111}
+.scrim{display:none}
+/* ---- barre du haut ---- */
+.wrap{display:flex;flex-direction:column;min-width:0}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);padding:max(10px,env(safe-area-inset-top)) clamp(16px,2.6vw,32px) 10px;border-bottom:1px solid var(--ln)}
+#burger{display:none;min-height:40px;padding:6px 10px}
+.crumb{font-size:13px;color:var(--mut);display:flex;gap:6px;align-items:center;flex-wrap:wrap}.crumb a{color:var(--mut);text-decoration:none}.crumb a:hover{color:var(--ink)}.crumb b{color:var(--ink);font-weight:600}
+.top .sp{flex:1}
+.resume{font-size:13px;color:var(--mut);text-decoration:none;display:flex;align-items:center;gap:6px}.resume:hover{color:var(--ink)}
+.bell{position:relative;display:grid;place-items:center;width:40px;height:40px;border-radius:10px;border:1px solid var(--ln);background:var(--pn);color:var(--ink)}
+.bell i{position:absolute;top:-5px;right:-5px;min-width:19px;height:19px;padding:0 5px;border-radius:99px;background:var(--ba);color:#fff;font-size:11px;font-style:normal;font-weight:700;display:grid;place-items:center}.bell i:empty{display:none}
+main{padding:clamp(16px,2.6vw,32px);max-width:1440px;width:100%}
+@media(max-width:960px){
+ .app{grid-template-columns:minmax(0,1fr)}
+ #side{position:fixed;left:0;top:0;bottom:0;width:min(86vw,var(--sbw));transform:translateX(-100%);transition:transform .2s}
+ .nav-open #side{transform:none;box-shadow:0 0 40px rgb(0 0 0/.4)}
+ .nav-open .scrim{display:block;position:fixed;inset:0;background:rgb(0 0 0/.45);z-index:25}
+ #burger{display:flex}
+ .resume{display:none}
+}
+/* ---- contenu ---- */
+h1{font-size:clamp(24px,2.6vw,30px);line-height:1.15;margin:0;font-weight:800;letter-spacing:-.01em}
+h2{font-size:17px;margin:0 0 12px;font-weight:700;display:flex;align-items:center;gap:8px}
+.sub{color:var(--mut);margin:4px 0 0}
+.ph{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between;margin-bottom:20px}
+.ph .act{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.ph>div:first-child{flex:1 1 320px}.ph .act input[type=search]{width:280px}
+@media(max-width:640px){.ph .act{width:100%}.ph .act input[type=search]{width:100%}}
+.w1 td:first-child{min-width:210px}
+button{cursor:pointer;border:1px solid var(--ln);background:var(--pn);border-radius:9px;padding:8px 15px;min-height:42px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button:hover{border-color:var(--mut)}
+.pri{background:var(--br);border-color:var(--br);color:var(--on);font-weight:700}.pri:hover{filter:brightness(1.06);border-color:var(--br)}
+.del{color:var(--ba)}
+:focus-visible{outline:3px solid var(--br);outline-offset:2px}
+input,select,textarea{font-size:16px;border:1px solid var(--ln);background:var(--pn);border-radius:9px;padding:8px 11px;min-height:42px;width:100%}
+textarea{resize:vertical}
+.panel{background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:18px 20px;margin-bottom:18px;box-shadow:var(--sh)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-bottom:18px}
+.kpi{background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:16px 18px;box-shadow:var(--sh);display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:center}
+.kpi .ic{grid-row:span 3;width:42px;height:42px;border-radius:11px;background:var(--brs);color:light-dark(#8a6400,var(--br));display:grid;place-items:center;align-self:start}
+.kpi>span{color:var(--mut);font-size:13px}
+.kpi>b{font-size:clamp(20px,2vw,26px);font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums}
+.kpi>small{color:var(--mut);font-size:12px}
+.kpi.hot>b{color:var(--ba)}.kpi.good>b{color:var(--ok)}
+.kpi.hot .ic{background:color-mix(in srgb,var(--ba) 12%,transparent);color:var(--ba)}.kpi.good .ic{background:color-mix(in srgb,var(--ok) 12%,transparent);color:var(--ok)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px}
+.grid2>.panel{margin-bottom:18px}
+@media(max-width:1100px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-weight:700;color:var(--mut);font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:9px 10px;border-bottom:1px solid var(--ln);white-space:nowrap;background:var(--soft)}
+th:first-child{border-top-left-radius:8px}th:last-child{border-top-right-radius:8px}
+td{padding:10px;border-bottom:1px solid var(--ln);vertical-align:top}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tbody tr[data-open],tbody tr[data-go]{cursor:pointer}
+tbody tr[data-open]:hover,tbody tr[data-go]:hover{background:var(--soft)}
+tfoot td{font-weight:800;border-top:2px solid var(--ink);border-bottom:0}
+td small{display:block;color:var(--mut);font-size:12px}
+.neg{color:var(--ba)}.pos{color:var(--ok)}
+.b{display:inline-flex;align-items:center;gap:5px;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:600;background:var(--soft);color:var(--mut);white-space:nowrap}
+.b.ok{color:var(--ok);background:color-mix(in srgb,var(--ok) 13%,transparent)}
+.b.wa{color:var(--wa);background:color-mix(in srgb,var(--wa) 15%,transparent)}
+.b.ba{color:var(--ba);background:color-mix(in srgb,var(--ba) 13%,transparent)}
+.b.in{color:var(--bl);background:color-mix(in srgb,var(--bl) 13%,transparent)}
+.b.sol{color:#fff;background:var(--ba)}
+.bar{height:8px;background:var(--soft);border-radius:4px;overflow:hidden;min-width:70px;box-shadow:inset 0 0 0 1px var(--ln)}
+.bar i{display:block;height:100%;background:var(--br);border-radius:4px}
+.bar.r i{background:var(--ba)}
+.pc{display:flex;align-items:center;gap:8px}.pc .bar{flex:1}.pc span{font-size:12px;width:3.2em;text-align:right;font-variant-numeric:tabular-nums}
+.al{list-style:none;padding:0;margin:0}
+.al li{padding:11px 0;border-bottom:1px solid var(--ln);display:flex;gap:10px;cursor:pointer}
+.al li:last-child{border:0}
+.al li::before{content:"";flex:none;width:9px;height:9px;border-radius:50%;background:var(--wa);margin-top:7px}
+.al li.ba::before{background:var(--ba)}
+.al small{display:block;color:var(--mut);font-size:13px}
+/* graphiques */
+.chart{width:100%;height:auto;display:block;overflow:visible}
+.chart text{font-size:11px;fill:var(--mut)}
+.chart .vl{fill:var(--ink);font-weight:700}
+.chart .gl{stroke:var(--ln);stroke-width:1}
+.chart rect.bk{fill:var(--ink)}.chart rect.cur{fill:var(--br)}
+.chart g.bh:hover rect.bk,.chart g.bh:hover rect.cur{opacity:.8}
+.donut{display:grid;grid-template-columns:170px minmax(0,1fr);gap:18px;align-items:center}
+@media(max-width:480px){.donut{grid-template-columns:minmax(0,1fr)}.donut svg{max-width:200px;margin:auto}}
+.lgd{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:14px}
+.lgd li{display:grid;grid-template-columns:12px minmax(0,1fr);gap:4px 10px;align-items:center}.lgd li b{grid-column:2;font-size:15px}
+.lgd i{width:12px;height:12px;border-radius:3px}
+.lgd b{font-variant-numeric:tabular-nums}.lgd small{color:var(--mut);margin-left:6px;font-weight:400}
+/* projets */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.chips button{min-height:34px;padding:4px 14px;border-radius:99px;font-size:13px}
+.chips button.on{background:var(--ink);color:var(--pn);border-color:var(--ink)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.card{background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:16px 18px;box-shadow:var(--sh);cursor:pointer;display:flex;flex-direction:column;gap:10px;transition:border-color .15s,box-shadow .15s}
+.card:hover{border-color:var(--br);box-shadow:0 4px 14px rgb(16 24 40/.08)}
+.card .ct{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.card code{font:600 12px ui-monospace,monospace;color:var(--mut);background:var(--soft);padding:2px 7px;border-radius:6px}
+.card h3{margin:0;font-size:17px;line-height:1.25}
+.card .cl{color:var(--mut);font-size:14px;margin-top:-6px}
+.card .mt{display:flex;flex-wrap:wrap;gap:6px 14px;color:var(--mut);font-size:13px}.card .mt span{display:inline-flex;align-items:center;gap:5px}.card .mt svg{width:14px;height:14px}
+.card .am{font-size:19px;font-weight:800;font-variant-numeric:tabular-nums}
+.card .av2{display:flex;justify-content:space-between;font-size:13px;color:var(--mut)}
+.over{display:flex;align-items:center;gap:6px;color:var(--ba);background:color-mix(in srgb,var(--ba) 10%,transparent);border-radius:8px;padding:6px 10px;font-size:13px;font-weight:600}
+/* filtres */
+.flt{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;align-items:end}
+.flt label span{display:block;font-size:12px;color:var(--mut);margin-bottom:4px;font-weight:600}
+.seg{display:inline-flex;border:1px solid var(--ln);border-radius:9px;overflow:hidden;background:var(--pn)}
+.seg button{border:0;border-radius:0;min-height:38px}.seg button+button{border-left:1px solid var(--ln)}.seg button.on{background:var(--ink);color:var(--pn)}
+/* gantt */
+.gantt{overflow:auto;border:1px solid var(--ln);border-radius:10px;max-height:70vh}
+.gantt table{border-collapse:separate;border-spacing:0;font-size:12px;width:max-content;min-width:100%}
+.gantt th,.gantt td{padding:0;border-bottom:1px solid var(--ln);text-transform:none;letter-spacing:0;border-radius:0}
+.gantt thead th{position:sticky;top:0;z-index:2;background:var(--soft);text-align:center;font-weight:600;height:24px}
+.gantt thead tr:nth-child(2) th{top:24px}
+.gantt .tk{position:sticky;left:0;z-index:1;background:var(--pn);min-width:240px;max-width:240px;padding:7px 10px;border-right:1px solid var(--ln);text-align:left;cursor:pointer}
+.gantt thead .tk{z-index:3;background:var(--soft)}
+.gantt .tk b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gantt .tk small{color:var(--mut);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.gantt .dd{width:26px;min-width:26px;color:var(--mut);font-weight:500;font-size:11px}
+.gantt .we{background:color-mix(in srgb,var(--soft) 70%,transparent)}
+.gantt .td{background:color-mix(in srgb,var(--br) 18%,transparent)}
+.gantt .row{position:relative;height:44px}
+.gantt .gb{position:absolute;top:11px;height:22px;border-radius:6px;font-size:11px;font-weight:600;color:#fff;padding:0 8px;display:flex;align-items:center;white-space:nowrap;overflow:hidden;cursor:pointer;min-width:8px}
+.s-nd{background:#8a9099}.s-ec{background:#2370cd}.s-bl{background:#dc3c3d}.s-va{background:#1f8a36}
+.leg{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mut);margin:10px 0 14px}.leg span{display:inline-flex;align-items:center;gap:6px}.leg i{width:12px;height:12px;border-radius:3px}
+/* divers */
+.empty{color:var(--mut);padding:18px 0}
+.sec{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}.sec h2{margin:0}
+.sec button{min-height:36px;padding:5px 12px}
+.back{color:var(--mut);text-decoration:none;display:inline-block;margin-bottom:10px;min-height:32px}
+.note{font-size:13px;color:var(--mut);margin:8px 0 0}
+.costs .row{display:grid;grid-template-columns:9em minmax(0,1fr) 8em;gap:10px;align-items:center;padding:6px 0;font-size:14px}
+.costs .row b{text-align:right;font-weight:600}
+.costs .bar{height:12px}
+dialog{border:0;border-radius:14px;padding:0;background:var(--pn);color:var(--ink);width:min(780px,calc(100% - 24px));max-height:calc(100% - 24px);box-shadow:0 20px 60px rgb(0 0 0/.3)}
+dialog::backdrop{background:rgb(0 0 0/.45)}
+dialog form,.dlg{padding:22px}
+dialog h2{font-size:22px;margin-bottom:16px}
+.fg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px}
+.fg label span{display:block;font-size:13px;color:var(--mut);margin-bottom:4px;font-weight:600}
+.fg .wide{grid-column:1/-1}
+@media(max-width:560px){.fg{grid-template-columns:minmax(0,1fr)}}
+.foot{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px;padding-top:16px;border-top:1px solid var(--ln)}
+.foot .sp{margin-left:auto}
+.lines table{font-size:14px;min-width:560px}.lines td{padding:4px}.lines input{min-height:40px;padding:6px 8px}
+.lines th{background:none}
+.lines td.lt{white-space:nowrap;text-align:right;padding-top:12px}
+.lines .lx{min-height:40px;padding:4px 12px}
+.tot{text-align:right;margin-top:8px;line-height:1.7}.tot b{font-size:18px}
+.quick td{vertical-align:middle}.quick input{max-width:110px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#151312;color:#fff;padding:10px 12px 10px 18px;border-radius:10px;display:none;align-items:center;gap:14px;z-index:60;max-width:calc(100% - 24px)}
+#toast button{background:transparent;color:#F5B700;border-color:#555;min-height:38px}
+.doc{background:#fff;color:#151312;padding:28px;border:1px solid #ddd;font-size:14px}
 .doc .dl{height:48px;width:auto;display:block;margin-bottom:8px}
-#inst{margin-left:auto;background:#F5B700;border-color:#F5B700;color:#111;font-weight:700;min-height:38px;padding:6px 12px;flex:none}#inst:not([hidden])+#st{display:none}
-#st{margin-left:auto;font-size:13px;color:#bdb5ab;text-align:right}
+.doc .top{all:unset;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:24px}
+.doc h3{font-size:26px;margin:0 0 4px;color:#111;border-bottom:4px solid #F5B700;display:inline-block}
+.doc table th{color:#555;background:none;border-color:#151312}.doc td{border-color:#ddd}
+.doc .tot{margin-top:14px}
+.doc .ft{margin-top:28px;font-size:12px;color:#555;border-top:1px solid #ddd;padding-top:8px}
+.kv{display:grid;grid-template-columns:12em minmax(0,1fr);gap:6px 14px}.kv span{color:var(--mut)}
 #login{position:fixed;inset:0;z-index:50;background:#111;color:#f2eee9;display:grid;place-items:center;padding:24px;overflow:auto}
 #login[hidden]{display:none}
 #login form{width:100%;max-width:380px;display:grid;gap:14px}
@@ -41,102 +221,13 @@ header .lg{height:36px;width:auto;flex:none;display:block}
 #login button:disabled{opacity:.6}
 #login .err{color:#ff8b75;min-height:1.4em;font-size:14px;text-align:center}
 #login .lnk{background:none;color:#bdb5ab;text-decoration:underline;font-weight:400;font-size:14px;padding:4px}
-.app{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:calc(100% - 50px)}
-nav{background:var(--pn);border-right:1px solid var(--ln);padding:14px 10px;display:flex;flex-direction:column;gap:2px}
-nav a{color:var(--ink);text-decoration:none;padding:10px 12px;border-radius:6px;font-weight:500;min-height:44px;display:flex;align-items:center;justify-content:space-between}
-nav a:hover{background:var(--soft)}nav a.on{background:var(--br);color:var(--on);font-weight:700}
-nav a em{font-style:normal;font-size:13px;opacity:.75}
-nav hr{border:0;border-top:1px solid var(--ln);margin:8px 4px;width:auto}
-main{padding:clamp(16px,3vw,36px);max-width:1240px;width:100%}
-@media(max-width:860px){.app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;align-content:start}nav{align-items:center;flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--ln);padding:8px}nav a{flex:none}nav hr{display:none}nav a em{display:none}}
-h1{font-size:clamp(28px,4vw,44px);line-height:1.05;margin:0 0 6px;font-weight:800;letter-spacing:-.01em}
-h2{font-size:20px;margin:0 0 12px;font-weight:700}
-.sub{color:var(--mut);margin:0 0 22px}
-.head{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:18px}.head h1{margin:0;margin-right:auto}
-.head input{width:min(280px,100%)}
-button{cursor:pointer;border:1px solid var(--ln);background:var(--pn);border-radius:6px;padding:9px 16px;min-height:44px;font-weight:500}
-button:hover{border-color:var(--ink)}
-.pri{background:var(--br);border-color:var(--br);color:var(--on);font-weight:700}.pri:hover{filter:brightness(1.08);border-color:var(--br)}
-.del{color:var(--ba)}
-:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
-input,select,textarea{font-size:16px;border:1px solid var(--ln);background:var(--pn);border-radius:6px;padding:9px 11px;min-height:44px;width:100%}
-textarea{resize:vertical}
-.panel{background:var(--pn);border:1px solid var(--ln);border-radius:8px;padding:18px;margin-bottom:18px}
-.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:1px;background:var(--ln);border:1px solid var(--ln);border-radius:8px;overflow:hidden;margin-bottom:18px}
-.figs div{background:var(--pn);padding:16px 18px}
-.figs span{display:block;color:var(--mut);font-size:14px}
-.figs b{display:block;font-size:clamp(22px,2.6vw,30px);font-weight:800;line-height:1.15;margin-top:4px}
-.figs small{color:var(--mut);font-size:13px}
-.figs .hot b{color:var(--ba)}
-.grid2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:18px}
-@media(max-width:1000px){.grid2{grid-template-columns:minmax(0,1fr)}}
-.scroll{overflow-x:auto}
-table{width:100%;border-collapse:collapse;font-size:15px}
-th{text-align:left;font-weight:500;color:var(--mut);font-size:13px;padding:8px 10px;border-bottom:2px solid var(--ink)}
-td{padding:10px;border-bottom:1px solid var(--ln);vertical-align:top}
-td.n,th.n{text-align:right;white-space:nowrap}
-tbody tr[data-open],tbody tr[data-go]{cursor:pointer}
-tbody tr[data-open]:hover,tbody tr[data-go]:hover{background:var(--soft)}
-td small{display:block;color:var(--mut);font-size:13px}
-.b{display:inline-block;padding:2px 9px;border-radius:99px;font-size:13px;font-weight:500;background:var(--soft);white-space:nowrap}
-.b.ok{color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
-.b.wa{color:var(--wa);background:color-mix(in srgb,var(--wa) 16%,transparent)}
-.b.ba{color:var(--ba);background:color-mix(in srgb,var(--ba) 14%,transparent)}
-.b.in{color:var(--pn);background:var(--ink)}
-.bar{height:8px;background:var(--soft);border-radius:4px;overflow:hidden;min-width:70px}
-.bar i{display:block;height:100%;background:var(--ink)}
-.bar.r i{background:var(--ba)}
-.pc{display:flex;align-items:center;gap:8px}.pc .bar{flex:1}.pc span{font-size:13px;width:3em;text-align:right}
-.al{list-style:none;padding:0;margin:0}
-.al li{padding:11px 0;border-bottom:1px solid var(--ln);display:flex;gap:10px;cursor:pointer}
-.al li:last-child{border:0}
-.al li::before{content:"";flex:none;width:9px;height:9px;border-radius:50%;background:var(--wa);margin-top:8px}
-.al li.ba::before{background:var(--ba)}
-.al small{display:block;color:var(--mut);font-size:13px}
-.cols{display:flex;align-items:flex-end;gap:10px;height:190px;padding-top:10px}
-.cols div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px;font-size:13px}
-.cols i{display:block;width:100%;max-width:56px;background:var(--ink);border-radius:3px 3px 0 0;min-height:2px}
-.cols div:last-child i{background:var(--br);box-shadow:inset 0 0 0 1px #0002}
-.cols span{color:var(--mut)}
-.costs .row{display:grid;grid-template-columns:8.5em minmax(0,1fr) 8em;gap:10px;align-items:center;padding:6px 0;font-size:15px}
-.costs .row b{text-align:right;font-weight:500}
-.costs .bar{height:14px}
-.empty{color:var(--mut);padding:18px 0}
-.sec{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}.sec h2{margin:0}
-.sec button{min-height:38px;padding:6px 12px}
-.back{color:var(--mut);text-decoration:none;display:inline-block;margin-bottom:10px;min-height:32px}
-.note{font-size:13px;color:var(--mut);margin:8px 0 0}
-dialog{border:0;border-radius:10px;padding:0;background:var(--pn);color:var(--ink);width:min(760px,calc(100% - 24px));max-height:calc(100% - 24px)}
-dialog::backdrop{background:rgb(0 0 0/.45)}
-dialog form,.dlg{padding:20px}
-dialog h2{font-size:24px;margin-bottom:16px}
-.fg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px}
-.fg label span{display:block;font-size:14px;color:var(--mut);margin-bottom:4px}
-.fg .wide{grid-column:1/-1}
-@media(max-width:560px){.fg{grid-template-columns:minmax(0,1fr)}}
-.foot{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px;padding-top:16px;border-top:1px solid var(--ln)}
-.foot .sp{margin-left:auto}
-.lines table{font-size:15px;min-width:560px}.lines td{padding:4px}.lines input{min-height:40px;padding:6px 8px}
-.lines td.lt{white-space:nowrap;text-align:right;padding-top:12px}
-.lines .lx{min-height:40px;padding:4px 12px}
-.tot{text-align:right;margin-top:8px;line-height:1.7}.tot b{font-size:18px}
-.quick td{vertical-align:middle}.quick input{max-width:110px}
-#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#151312;color:#fff;padding:10px 12px 10px 18px;border-radius:8px;display:none;align-items:center;gap:14px;z-index:20;max-width:calc(100% - 24px)}
-#toast button{background:transparent;color:#F5B700;border-color:#555;min-height:38px}
-.doc{background:#fff;color:#151312;padding:28px;border:1px solid #ddd;font-size:14px}
-.doc .top{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:24px}
-.doc h3{font-size:26px;margin:0 0 4px;color:#111;border-bottom:4px solid #F5B700;display:inline-block}
-.doc table th{color:#555;border-color:#151312}.doc td{border-color:#ddd}
-.doc .tot{margin-top:14px}
-.doc .ft{margin-top:28px;font-size:12px;color:#555;border-top:1px solid #ddd;padding-top:8px}
-.kv{display:grid;grid-template-columns:12em minmax(0,1fr);gap:6px 14px}.kv span{color:var(--mut)}
-@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--ln)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-size:13px}.stack td:empty{display:none}.stack td.n{text-align:start}.kv{grid-template-columns:minmax(0,1fr)}.costs .row{grid-template-columns:6.5em minmax(0,1fr) 7em}}
-@media(prefers-reduced-motion:no-preference){nav a,button{transition:background .15s,border-color .15s}}
+@media(max-width:640px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--ln)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-size:12px}.stack td:empty{display:none}.stack td.n{text-align:start}.stack tfoot td{padding-inline-start:0}.kv{grid-template-columns:minmax(0,1fr)}.costs .row{grid-template-columns:6.5em minmax(0,1fr) 7em}}
+@media(prefers-reduced-motion:no-preference){#nav a,button{transition:background .15s,border-color .15s}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
-<header><svg class="lg" role="img" aria-label="FFC Building" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 288 80"><polygon points="36.00,4.00 67.18,22.00 67.18,58.00 36.00,76.00 4.82,58.00 4.82,22.00" fill="#262626"/><circle cx="36" cy="40" r="24.5" fill="none" stroke="#F5B700" stroke-width="3.6"/><circle cx="36" cy="40" r="19.2" fill="none" stroke="#F5B700" stroke-width="1" stroke-dasharray="2.2 2.4" opacity=".7"/><path d="M25.99 47.60L22.23 47.60L22.23 30.59L29.58 30.59L29.58 33.13L25.99 33.13L25.99 37.41L29.12 37.41L29.12 40.04L25.99 40.04M35.11 47.60L31.35 47.60L31.35 30.59L38.70 30.59L38.70 33.13L35.11 33.13L35.11 37.41L38.24 37.41L38.24 40.04L35.11 40.04M45.33 47.85Q43.40 47.85 42.28 47.15Q41.16 46.45 40.69 45.17Q40.23 43.90 40.23 42.18L40.23 36.05Q40.23 34.29 40.69 33.02Q41.16 31.75 42.28 31.05Q43.40 30.36 45.33 30.36Q47.22 30.36 48.29 30.98Q49.35 31.60 49.79 32.71Q50.23 33.82 50.23 35.27L50.23 36.74L46.55 36.74L46.55 35.04Q46.55 34.54 46.50 34.08Q46.45 33.61 46.20 33.31Q45.94 33.01 45.33 33.01Q44.75 33.01 44.46 33.32Q44.18 33.63 44.11 34.11Q44.03 34.58 44.03 35.11L44.03 43.11Q44.03 43.67 44.13 44.15Q44.22 44.62 44.51 44.90Q44.79 45.19 45.33 45.19Q45.92 45.19 46.17 44.88Q46.43 44.58 46.49 44.09Q46.55 43.61 46.55 43.11L46.55 41.32L50.23 41.32L50.23 42.79Q50.23 44.24 49.80 45.38Q49.37 46.53 48.31 47.19Q47.25 47.85 45.33 47.85" fill="#F5B700"/><path d="M95.08 52L88.28 52L88.28 21.22L101.58 21.22L101.58 25.82L95.08 25.82L95.08 33.57L100.74 33.57L100.74 38.32L95.08 38.32M111.57 52L104.77 52L104.77 21.22L118.07 21.22L118.07 25.82L111.57 25.82L111.57 33.57L117.24 33.57L117.24 38.32L111.57 38.32M130.08 52.46Q126.58 52.46 124.55 51.18Q122.52 49.91 121.68 47.61Q120.85 45.31 120.85 42.20L120.85 31.10Q120.85 27.91 121.68 25.61Q122.52 23.31 124.55 22.06Q126.58 20.80 130.08 20.80Q133.50 20.80 135.42 21.92Q137.34 23.04 138.14 25.06Q138.93 27.07 138.93 29.69L138.93 32.35L132.28 32.35L132.28 29.28Q132.28 28.36 132.19 27.53Q132.09 26.69 131.64 26.14Q131.18 25.59 130.08 25.59Q129.02 25.59 128.50 26.16Q127.99 26.73 127.86 27.59Q127.72 28.44 127.72 29.39L127.72 43.87Q127.72 44.89 127.90 45.75Q128.07 46.60 128.58 47.12Q129.09 47.63 130.08 47.63Q131.14 47.63 131.60 47.08Q132.06 46.53 132.17 45.65Q132.28 44.78 132.28 43.87L132.28 40.64L138.93 40.64L138.93 43.30Q138.93 45.92 138.16 47.99Q137.38 50.06 135.46 51.26Q133.54 52.46 130.08 52.46" fill="#FFFFFF"/><path d="M160.71 52L152.50 52L152.50 21.22L159.57 21.22Q161.66 21.22 163.20 21.68Q164.74 22.13 165.76 23.08Q166.79 24.03 167.28 25.50Q167.78 26.96 167.78 28.93Q167.78 30.83 167.30 32.22Q166.83 33.61 165.86 34.41Q164.89 35.20 163.37 35.43Q165.23 35.85 166.37 36.86Q167.51 37.86 168.06 39.44Q168.61 41.02 168.61 43.22Q168.61 45.20 168.16 46.83Q167.70 48.47 166.73 49.61Q165.76 50.75 164.26 51.37Q162.76 52 160.71 52M156.79 37.33L156.79 48.92L159.68 48.92Q162.57 48.92 163.54 47.57Q164.51 46.22 164.51 43.22Q164.51 41.28 164 39.97Q163.48 38.66 162.36 38Q161.24 37.33 159.34 37.33L156.79 37.33M156.79 24.41L156.79 34.06L159.34 34.06Q161.16 34.06 162.19 33.55Q163.22 33.04 163.63 31.90Q164.05 30.76 164.05 28.93Q164.05 26.81 163.41 25.86Q162.76 24.91 161.39 24.66Q160.02 24.41 157.82 24.41M180.35 52.34Q177.01 52.34 175.22 51.01Q173.44 49.68 172.79 47.27Q172.15 44.86 172.15 41.63L172.15 21.22L176.25 21.22L176.25 41.82Q176.25 43.79 176.52 45.43Q176.78 47.06 177.68 48.01Q178.57 48.96 180.35 48.96Q182.18 48.96 183.05 48.01Q183.93 47.06 184.19 45.43Q184.46 43.79 184.46 41.82L184.46 21.22L188.52 21.22L188.52 41.63Q188.52 44.86 187.88 47.27Q187.23 49.68 185.47 51.01Q183.70 52.34 180.35 52.34M197.49 52L193.27 52L193.27 21.22L197.49 21.22M214.63 52L202.47 52L202.47 21.22L206.76 21.22L206.76 48.92L214.63 48.92M224.59 52L217.56 52L217.56 21.22L224.24 21.22Q227.66 21.22 229.66 22.27Q231.65 23.31 232.51 25.40Q233.36 27.49 233.36 30.61L233.36 41.93Q233.36 45.20 232.51 47.44Q231.65 49.68 229.74 50.84Q227.82 52 224.59 52M221.85 24.41L221.85 48.92L224.28 48.92Q226.64 48.92 227.63 48.01Q228.61 47.10 228.82 45.35Q229.03 43.60 229.03 41.13L229.03 31.14Q229.03 28.74 228.73 27.26Q228.42 25.78 227.40 25.10Q226.37 24.41 224.17 24.41M242.03 52L237.81 52L237.81 21.22L242.03 21.22M250.65 52L247.01 52L247.01 21.22L249.93 21.22L258.67 41.66L258.67 21.22L262.24 21.22L262.24 52L259.51 52L250.65 30.99M274.40 52.38Q271.52 52.38 269.79 51.15Q268.06 49.91 267.28 47.55Q266.50 45.20 266.50 41.89L266.50 31.59Q266.50 28.21 267.20 25.84Q267.91 23.46 269.71 22.21Q271.52 20.95 274.75 20.95Q277.63 20.95 279.40 21.92Q281.17 22.89 281.97 24.89Q282.76 26.88 282.76 29.92L282.76 31.06L278.74 31.06L278.74 30.11Q278.74 28.10 278.47 26.82Q278.20 25.55 277.39 24.93Q276.57 24.30 274.82 24.30Q272.92 24.30 272.07 25.17Q271.21 26.05 271 27.55Q270.79 29.05 270.79 30.95L270.79 42.35Q270.79 44.55 271.12 46.03Q271.44 47.52 272.35 48.24Q273.26 48.96 274.94 48.96Q276.61 48.96 277.52 48.16Q278.43 47.36 278.77 45.81Q279.12 44.25 279.12 41.93L279.12 39.80L275.20 39.80L275.20 36.76L282.99 36.76L282.99 52L280.29 52L279.88 48.47Q279.27 50.18 277.98 51.28Q276.68 52.38 274.40 52.38" fill="#FFFFFF"/><polygon points="86,60 285.006,60 281.006,65.5 86,65.5" fill="#F5B700"/></svg><span class="hs">Suivi de chantiers</span><button type="button" id="inst" hidden>Installer l’application</button><span id="st">Chargement…</span></header>
+
 <div id="login" hidden><form id="lgf" novalidate><svg class="lg" role="img" aria-label="FFC Building" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 288 80"><polygon points="36.00,4.00 67.18,22.00 67.18,58.00 36.00,76.00 4.82,58.00 4.82,22.00" fill="#262626"/><circle cx="36" cy="40" r="24.5" fill="none" stroke="#F5B700" stroke-width="3.6"/><circle cx="36" cy="40" r="19.2" fill="none" stroke="#F5B700" stroke-width="1" stroke-dasharray="2.2 2.4" opacity=".7"/><path d="M25.99 47.60L22.23 47.60L22.23 30.59L29.58 30.59L29.58 33.13L25.99 33.13L25.99 37.41L29.12 37.41L29.12 40.04L25.99 40.04M35.11 47.60L31.35 47.60L31.35 30.59L38.70 30.59L38.70 33.13L35.11 33.13L35.11 37.41L38.24 37.41L38.24 40.04L35.11 40.04M45.33 47.85Q43.40 47.85 42.28 47.15Q41.16 46.45 40.69 45.17Q40.23 43.90 40.23 42.18L40.23 36.05Q40.23 34.29 40.69 33.02Q41.16 31.75 42.28 31.05Q43.40 30.36 45.33 30.36Q47.22 30.36 48.29 30.98Q49.35 31.60 49.79 32.71Q50.23 33.82 50.23 35.27L50.23 36.74L46.55 36.74L46.55 35.04Q46.55 34.54 46.50 34.08Q46.45 33.61 46.20 33.31Q45.94 33.01 45.33 33.01Q44.75 33.01 44.46 33.32Q44.18 33.63 44.11 34.11Q44.03 34.58 44.03 35.11L44.03 43.11Q44.03 43.67 44.13 44.15Q44.22 44.62 44.51 44.90Q44.79 45.19 45.33 45.19Q45.92 45.19 46.17 44.88Q46.43 44.58 46.49 44.09Q46.55 43.61 46.55 43.11L46.55 41.32L50.23 41.32L50.23 42.79Q50.23 44.24 49.80 45.38Q49.37 46.53 48.31 47.19Q47.25 47.85 45.33 47.85" fill="#F5B700"/><path d="M95.08 52L88.28 52L88.28 21.22L101.58 21.22L101.58 25.82L95.08 25.82L95.08 33.57L100.74 33.57L100.74 38.32L95.08 38.32M111.57 52L104.77 52L104.77 21.22L118.07 21.22L118.07 25.82L111.57 25.82L111.57 33.57L117.24 33.57L117.24 38.32L111.57 38.32M130.08 52.46Q126.58 52.46 124.55 51.18Q122.52 49.91 121.68 47.61Q120.85 45.31 120.85 42.20L120.85 31.10Q120.85 27.91 121.68 25.61Q122.52 23.31 124.55 22.06Q126.58 20.80 130.08 20.80Q133.50 20.80 135.42 21.92Q137.34 23.04 138.14 25.06Q138.93 27.07 138.93 29.69L138.93 32.35L132.28 32.35L132.28 29.28Q132.28 28.36 132.19 27.53Q132.09 26.69 131.64 26.14Q131.18 25.59 130.08 25.59Q129.02 25.59 128.50 26.16Q127.99 26.73 127.86 27.59Q127.72 28.44 127.72 29.39L127.72 43.87Q127.72 44.89 127.90 45.75Q128.07 46.60 128.58 47.12Q129.09 47.63 130.08 47.63Q131.14 47.63 131.60 47.08Q132.06 46.53 132.17 45.65Q132.28 44.78 132.28 43.87L132.28 40.64L138.93 40.64L138.93 43.30Q138.93 45.92 138.16 47.99Q137.38 50.06 135.46 51.26Q133.54 52.46 130.08 52.46" fill="#FFFFFF"/><path d="M160.71 52L152.50 52L152.50 21.22L159.57 21.22Q161.66 21.22 163.20 21.68Q164.74 22.13 165.76 23.08Q166.79 24.03 167.28 25.50Q167.78 26.96 167.78 28.93Q167.78 30.83 167.30 32.22Q166.83 33.61 165.86 34.41Q164.89 35.20 163.37 35.43Q165.23 35.85 166.37 36.86Q167.51 37.86 168.06 39.44Q168.61 41.02 168.61 43.22Q168.61 45.20 168.16 46.83Q167.70 48.47 166.73 49.61Q165.76 50.75 164.26 51.37Q162.76 52 160.71 52M156.79 37.33L156.79 48.92L159.68 48.92Q162.57 48.92 163.54 47.57Q164.51 46.22 164.51 43.22Q164.51 41.28 164 39.97Q163.48 38.66 162.36 38Q161.24 37.33 159.34 37.33L156.79 37.33M156.79 24.41L156.79 34.06L159.34 34.06Q161.16 34.06 162.19 33.55Q163.22 33.04 163.63 31.90Q164.05 30.76 164.05 28.93Q164.05 26.81 163.41 25.86Q162.76 24.91 161.39 24.66Q160.02 24.41 157.82 24.41M180.35 52.34Q177.01 52.34 175.22 51.01Q173.44 49.68 172.79 47.27Q172.15 44.86 172.15 41.63L172.15 21.22L176.25 21.22L176.25 41.82Q176.25 43.79 176.52 45.43Q176.78 47.06 177.68 48.01Q178.57 48.96 180.35 48.96Q182.18 48.96 183.05 48.01Q183.93 47.06 184.19 45.43Q184.46 43.79 184.46 41.82L184.46 21.22L188.52 21.22L188.52 41.63Q188.52 44.86 187.88 47.27Q187.23 49.68 185.47 51.01Q183.70 52.34 180.35 52.34M197.49 52L193.27 52L193.27 21.22L197.49 21.22M214.63 52L202.47 52L202.47 21.22L206.76 21.22L206.76 48.92L214.63 48.92M224.59 52L217.56 52L217.56 21.22L224.24 21.22Q227.66 21.22 229.66 22.27Q231.65 23.31 232.51 25.40Q233.36 27.49 233.36 30.61L233.36 41.93Q233.36 45.20 232.51 47.44Q231.65 49.68 229.74 50.84Q227.82 52 224.59 52M221.85 24.41L221.85 48.92L224.28 48.92Q226.64 48.92 227.63 48.01Q228.61 47.10 228.82 45.35Q229.03 43.60 229.03 41.13L229.03 31.14Q229.03 28.74 228.73 27.26Q228.42 25.78 227.40 25.10Q226.37 24.41 224.17 24.41M242.03 52L237.81 52L237.81 21.22L242.03 21.22M250.65 52L247.01 52L247.01 21.22L249.93 21.22L258.67 41.66L258.67 21.22L262.24 21.22L262.24 52L259.51 52L250.65 30.99M274.40 52.38Q271.52 52.38 269.79 51.15Q268.06 49.91 267.28 47.55Q266.50 45.20 266.50 41.89L266.50 31.59Q266.50 28.21 267.20 25.84Q267.91 23.46 269.71 22.21Q271.52 20.95 274.75 20.95Q277.63 20.95 279.40 21.92Q281.17 22.89 281.97 24.89Q282.76 26.88 282.76 29.92L282.76 31.06L278.74 31.06L278.74 30.11Q278.74 28.10 278.47 26.82Q278.20 25.55 277.39 24.93Q276.57 24.30 274.82 24.30Q272.92 24.30 272.07 25.17Q271.21 26.05 271 27.55Q270.79 29.05 270.79 30.95L270.79 42.35Q270.79 44.55 271.12 46.03Q271.44 47.52 272.35 48.24Q273.26 48.96 274.94 48.96Q276.61 48.96 277.52 48.16Q278.43 47.36 278.77 45.81Q279.12 44.25 279.12 41.93L279.12 39.80L275.20 39.80L275.20 36.76L282.99 36.76L282.99 52L280.29 52L279.88 48.47Q279.27 50.18 277.98 51.28Q276.68 52.38 274.40 52.38" fill="#FFFFFF"/><polygon points="86,60 285.006,60 281.006,65.5 86,65.5" fill="#F5B700"/></svg>
 <h1>Espace partagé</h1><p>Connectez-vous pour retrouver les données communes de FFC Building.</p>
 <label>E-mail<input id="lge" type="email" autocomplete="username" required></label>
@@ -146,24 +237,23 @@ dialog h2{font-size:24px;margin-bottom:16px}
 <button type="button" class="lnk" id="lgr">Mot de passe oublié ?</button>
 </form></div>
 <div class="app">
-<nav id="nav">
-<a href="#tableau" data-v="tableau">Tableau de bord</a>
-<hr>
-<a href="#chantiers" data-v="chantiers">Chantiers <em></em></a>
-<a href="#devis" data-v="devis">Devis <em></em></a>
-<a href="#factures" data-v="factures">Factures <em></em></a>
-<a href="#clients" data-v="clients">Clients <em></em></a>
-<hr>
-<a href="#salaries" data-v="salaries">Personnel <em></em></a>
-<a href="#heures" data-v="heures">Heures <em></em></a>
-<a href="#achats" data-v="achats">Achats <em></em></a>
-<a href="#soustraitants" data-v="soustraitants">Sous-traitants <em></em></a>
-<a href="#materiel" data-v="materiel">Matériel <em></em></a>
-<a href="#journal" data-v="journal">Journal <em></em></a>
-<hr>
-<a href="#parametres" data-v="parametres">Paramètres</a>
-</nav>
-<main id="main"><p class="empty">Chargement des données…</p></main>
+<aside id="side" aria-label="Menu principal">
+ <div class="sb-top"><a href="#tableau" class="sb-logo" aria-label="FFC Building, tableau de bord"><svg role="img" aria-label="FFC Building" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 288 80"><polygon points="36.00,4.00 67.18,22.00 67.18,58.00 36.00,76.00 4.82,58.00 4.82,22.00" fill="#262626"/><circle cx="36" cy="40" r="24.5" fill="none" stroke="#F5B700" stroke-width="3.6"/><circle cx="36" cy="40" r="19.2" fill="none" stroke="#F5B700" stroke-width="1" stroke-dasharray="2.2 2.4" opacity=".7"/><path d="M25.99 47.60L22.23 47.60L22.23 30.59L29.58 30.59L29.58 33.13L25.99 33.13L25.99 37.41L29.12 37.41L29.12 40.04L25.99 40.04M35.11 47.60L31.35 47.60L31.35 30.59L38.70 30.59L38.70 33.13L35.11 33.13L35.11 37.41L38.24 37.41L38.24 40.04L35.11 40.04M45.33 47.85Q43.40 47.85 42.28 47.15Q41.16 46.45 40.69 45.17Q40.23 43.90 40.23 42.18L40.23 36.05Q40.23 34.29 40.69 33.02Q41.16 31.75 42.28 31.05Q43.40 30.36 45.33 30.36Q47.22 30.36 48.29 30.98Q49.35 31.60 49.79 32.71Q50.23 33.82 50.23 35.27L50.23 36.74L46.55 36.74L46.55 35.04Q46.55 34.54 46.50 34.08Q46.45 33.61 46.20 33.31Q45.94 33.01 45.33 33.01Q44.75 33.01 44.46 33.32Q44.18 33.63 44.11 34.11Q44.03 34.58 44.03 35.11L44.03 43.11Q44.03 43.67 44.13 44.15Q44.22 44.62 44.51 44.90Q44.79 45.19 45.33 45.19Q45.92 45.19 46.17 44.88Q46.43 44.58 46.49 44.09Q46.55 43.61 46.55 43.11L46.55 41.32L50.23 41.32L50.23 42.79Q50.23 44.24 49.80 45.38Q49.37 46.53 48.31 47.19Q47.25 47.85 45.33 47.85" fill="#F5B700"/><path d="M95.08 52L88.28 52L88.28 21.22L101.58 21.22L101.58 25.82L95.08 25.82L95.08 33.57L100.74 33.57L100.74 38.32L95.08 38.32M111.57 52L104.77 52L104.77 21.22L118.07 21.22L118.07 25.82L111.57 25.82L111.57 33.57L117.24 33.57L117.24 38.32L111.57 38.32M130.08 52.46Q126.58 52.46 124.55 51.18Q122.52 49.91 121.68 47.61Q120.85 45.31 120.85 42.20L120.85 31.10Q120.85 27.91 121.68 25.61Q122.52 23.31 124.55 22.06Q126.58 20.80 130.08 20.80Q133.50 20.80 135.42 21.92Q137.34 23.04 138.14 25.06Q138.93 27.07 138.93 29.69L138.93 32.35L132.28 32.35L132.28 29.28Q132.28 28.36 132.19 27.53Q132.09 26.69 131.64 26.14Q131.18 25.59 130.08 25.59Q129.02 25.59 128.50 26.16Q127.99 26.73 127.86 27.59Q127.72 28.44 127.72 29.39L127.72 43.87Q127.72 44.89 127.90 45.75Q128.07 46.60 128.58 47.12Q129.09 47.63 130.08 47.63Q131.14 47.63 131.60 47.08Q132.06 46.53 132.17 45.65Q132.28 44.78 132.28 43.87L132.28 40.64L138.93 40.64L138.93 43.30Q138.93 45.92 138.16 47.99Q137.38 50.06 135.46 51.26Q133.54 52.46 130.08 52.46" fill="#FFFFFF"/><path d="M160.71 52L152.50 52L152.50 21.22L159.57 21.22Q161.66 21.22 163.20 21.68Q164.74 22.13 165.76 23.08Q166.79 24.03 167.28 25.50Q167.78 26.96 167.78 28.93Q167.78 30.83 167.30 32.22Q166.83 33.61 165.86 34.41Q164.89 35.20 163.37 35.43Q165.23 35.85 166.37 36.86Q167.51 37.86 168.06 39.44Q168.61 41.02 168.61 43.22Q168.61 45.20 168.16 46.83Q167.70 48.47 166.73 49.61Q165.76 50.75 164.26 51.37Q162.76 52 160.71 52M156.79 37.33L156.79 48.92L159.68 48.92Q162.57 48.92 163.54 47.57Q164.51 46.22 164.51 43.22Q164.51 41.28 164 39.97Q163.48 38.66 162.36 38Q161.24 37.33 159.34 37.33L156.79 37.33M156.79 24.41L156.79 34.06L159.34 34.06Q161.16 34.06 162.19 33.55Q163.22 33.04 163.63 31.90Q164.05 30.76 164.05 28.93Q164.05 26.81 163.41 25.86Q162.76 24.91 161.39 24.66Q160.02 24.41 157.82 24.41M180.35 52.34Q177.01 52.34 175.22 51.01Q173.44 49.68 172.79 47.27Q172.15 44.86 172.15 41.63L172.15 21.22L176.25 21.22L176.25 41.82Q176.25 43.79 176.52 45.43Q176.78 47.06 177.68 48.01Q178.57 48.96 180.35 48.96Q182.18 48.96 183.05 48.01Q183.93 47.06 184.19 45.43Q184.46 43.79 184.46 41.82L184.46 21.22L188.52 21.22L188.52 41.63Q188.52 44.86 187.88 47.27Q187.23 49.68 185.47 51.01Q183.70 52.34 180.35 52.34M197.49 52L193.27 52L193.27 21.22L197.49 21.22M214.63 52L202.47 52L202.47 21.22L206.76 21.22L206.76 48.92L214.63 48.92M224.59 52L217.56 52L217.56 21.22L224.24 21.22Q227.66 21.22 229.66 22.27Q231.65 23.31 232.51 25.40Q233.36 27.49 233.36 30.61L233.36 41.93Q233.36 45.20 232.51 47.44Q231.65 49.68 229.74 50.84Q227.82 52 224.59 52M221.85 24.41L221.85 48.92L224.28 48.92Q226.64 48.92 227.63 48.01Q228.61 47.10 228.82 45.35Q229.03 43.60 229.03 41.13L229.03 31.14Q229.03 28.74 228.73 27.26Q228.42 25.78 227.40 25.10Q226.37 24.41 224.17 24.41M242.03 52L237.81 52L237.81 21.22L242.03 21.22M250.65 52L247.01 52L247.01 21.22L249.93 21.22L258.67 41.66L258.67 21.22L262.24 21.22L262.24 52L259.51 52L250.65 30.99M274.40 52.38Q271.52 52.38 269.79 51.15Q268.06 49.91 267.28 47.55Q266.50 45.20 266.50 41.89L266.50 31.59Q266.50 28.21 267.20 25.84Q267.91 23.46 269.71 22.21Q271.52 20.95 274.75 20.95Q277.63 20.95 279.40 21.92Q281.17 22.89 281.97 24.89Q282.76 26.88 282.76 29.92L282.76 31.06L278.74 31.06L278.74 30.11Q278.74 28.10 278.47 26.82Q278.20 25.55 277.39 24.93Q276.57 24.30 274.82 24.30Q272.92 24.30 272.07 25.17Q271.21 26.05 271 27.55Q270.79 29.05 270.79 30.95L270.79 42.35Q270.79 44.55 271.12 46.03Q271.44 47.52 272.35 48.24Q273.26 48.96 274.94 48.96Q276.61 48.96 277.52 48.16Q278.43 47.36 278.77 45.81Q279.12 44.25 279.12 41.93L279.12 39.80L275.20 39.80L275.20 36.76L282.99 36.76L282.99 52L280.29 52L279.88 48.47Q279.27 50.18 277.98 51.28Q276.68 52.38 274.40 52.38" fill="#FFFFFF"/><polygon points="86,60 285.006,60 281.006,65.5 86,65.5" fill="#F5B700"/></svg></a>
+ <div class="org"><i></i>FFC Building SARL</div>
+ <label class="sb-q"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14M21 21l-4.3-4.3"/></svg><input id="mq" type="search" placeholder="Rechercher… (Ctrl+K)" aria-label="Rechercher un module" autocomplete="off"></label></div>
+ <nav id="nav"></nav>
+ <div class="sb-bot">
+  <button type="button" class="sb-l" id="inst" hidden>Installer l’application</button>
+  <div class="me"><span class="av" id="av">FB</span><div><b id="meN">FFC Building</b><small id="st">Chargement…</small></div></div>
+  <button type="button" class="sb-l" id="refresh"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.6-6.4M21 4v5h-5"/></svg>Actualiser l’application</button>
+  <button type="button" class="sb-l" id="out2" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Déconnexion</button>
+ </div>
+</aside>
+<div class="scrim" id="scrim"></div>
+<div class="wrap">
+ <div class="top"><button type="button" id="burger" aria-label="Ouvrir le menu"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><div class="crumb" id="crumb"></div><span class="sp"></span><a class="resume" id="resume" href="#tableau" hidden></a><a class="bell" href="#tableau" id="bell" aria-label="Alertes"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10.3 20a2 2 0 0 0 3.4 0"/></svg><i id="bn"></i></a></div>
+ <main id="main"><p class="empty">Chargement des données…</p></main>
+</div>
 </div>
 <dialog id="dlg"></dialog>
 <dialog id="pv"><div class="dlg"><div id="pvb"></div><div class="foot"><button type="button" id="pvpdf" class="pri">Télécharger le PDF</button><button type="button" id="pvc" class="sp">Fermer</button></div></div></dialog>
@@ -186,17 +276,21 @@ const MOIS=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.',
 
 const ST_CH=['À venir','En cours','Suspendu','Terminé'];
 const S={
- chantiers:{t:'Chantiers',n:'chantier',name:'nom',sort:['nom',1],f:[
-  ['nom','Nom du chantier','text'],['client','Client','ref','clients'],['adresse','Adresse','text'],['statut','Statut','sel',ST_CH],
-  ['debut','Début','date'],['fin','Fin prévue','date'],['montant','Montant du marché HT (DH)','num'],['coutPrevu','Coût prévu HT (DH)','num'],
-  ['avancement','Avancement (%)','num'],['notes','Notes','area']]},
+ chantiers:{t:'Projets',n:'projet',name:'nom',sort:['nom',1],f:[
+  ['nom','Nom du projet','text'],['code','Code projet','text'],['client','Client','ref','clients'],['statut','Statut','sel',ST_CH],
+  ['adresse','Adresse du chantier','text'],['ville','Ville','text'],['responsable','Responsable','text'],['avancement','Avancement (%)','num'],
+  ['debut','Début','date'],['fin','Fin prévue','date'],['montant','Montant du marché HT (DH)','num'],['coutPrevu','Budget : coût prévu HT (DH)','num'],
+  ['notes','Notes','area']]},
+ taches:{t:'Planification',n:'tâche',name:'nom',sort:['debut',1],f:[
+  ['nom','Tâche','text'],['chantier','Projet','ref','chantiers'],['responsable','Responsable','text'],['statut','Statut','sel',['Non démarrée','En cours','Bloquée','Validée']],
+  ['debut','Début','date'],['fin','Fin prévue','date'],['avancement','Avancement (%)','num'],['notes','Notes','area']]},
  devis:{t:'Devis',n:'devis',name:'numero',sort:['date',-1],f:[
   ['numero','Numéro','text'],['date','Date','date'],['client','Client','ref','clients'],['chantier','Chantier','ref','chantiers'],
   ['objet','Objet','text'],['statut','Statut','sel',['Brouillon','Envoyé','Accepté','Refusé']],['lignes','Lignes','lines']]},
  factures:{t:'Factures',n:'facture',name:'numero',sort:['date',-1],f:[
   ['numero','Numéro','text'],['date','Date','date'],['client','Client','ref','clients'],['chantier','Chantier','ref','chantiers'],
   ['objet','Objet','text'],['echeance','Échéance','date'],['rg','Retenue de garantie (%)','num'],['mode','Mode de règlement','sel',['Virement','Chèque','Effet','Espèces']],
-  ['encaisse','Montant encaissé TTC (DH)','num'],['lignes','Lignes','lines']]},
+  ['encaisse','Acompte encaissé hors paiements enregistrés (DH)','num'],['lignes','Lignes','lines']]},
  clients:{t:'Clients',n:'client',name:'nom',sort:['nom',1],f:[
   ['nom','Nom','text'],['type','Type','sel',['Particulier','Entreprise','Public']],['tel','Téléphone','text'],['email','E-mail','text'],
   ['adresse','Adresse','text'],['ville','Ville','text'],['ice','ICE','text'],['notes','Notes','area']]},
@@ -205,17 +299,31 @@ const S={
   ['tel','Téléphone','text'],['taux','Coût horaire chargé (DH)','num'],['cin','CIN','text'],['cnss','N° CNSS','text'],['embauche','Date d’embauche','date'],['actif','Actif','sel',['Oui','Non']]]},
  heures:{t:'Heures',n:'pointage',sort:['date',-1],f:[
   ['date','Date','date'],['salarie','Salarié','ref','salaries'],['chantier','Chantier','ref','chantiers'],['heures','Heures','num'],['tache','Tâche','text']]},
- achats:{t:'Achats',n:'achat',sort:['date',-1],f:[
-  ['date','Date','date'],['fournisseur','Fournisseur','text'],['chantier','Chantier','ref','chantiers'],['objet','Objet','text'],
+ achats:{t:'Achats & matériaux',n:'achat',sort:['date',-1],f:[
+  ['date','Date','date'],['fournisseur','Fournisseur','sug','fournisseurs'],['chantier','Chantier','ref','chantiers'],['objet','Objet','text'],
   ['montant','Montant HT (DH)','num'],['paye','Payé','sel',['Non','Oui']],['ref','N° facture fournisseur','text']]},
  soustraitants:{t:'Sous-traitants',n:'sous-traitant',name:'nom',sort:['nom',1],f:[
   ['nom','Raison sociale','text'],['metier','Lot / métier','text'],['chantier','Chantier','ref','chantiers'],['tel','Téléphone','text'],
   ['contrat','Montant du contrat HT (DH)','num'],['paye','Déjà payé (DH)','num'],['assurance','Fin de l’attestation d’assurance','date'],['ice','ICE','text']]},
- materiel:{t:'Matériel',n:'matériel',name:'nom',sort:['nom',1],f:[
+ materiel:{t:'Parc machines & véhicules',n:'matériel',name:'nom',sort:['nom',1],f:[
   ['nom','Désignation','text'],['categorie','Catégorie','sel',['Engin','Véhicule','Coffrage','Échafaudage','Outillage','Autre']],['chantier','Emplacement (chantier)','ref','chantiers'],
   ['etat','État','sel',['Bon','À réviser','En panne']],['entretien','Prochain entretien','date'],['valeur','Valeur (DH)','num'],['notes','Notes','area']]},
  journal:{t:'Journal de chantier',n:'note',sort:['date',-1],f:[
-  ['date','Date','date'],['chantier','Chantier','ref','chantiers'],['meteo','Météo','sel',['Beau','Nuageux','Pluie','Vent','Chaleur']],['effectif','Effectif présent','num'],['texte','Travaux réalisés, remarques','area']]}
+  ['date','Date','date'],['chantier','Chantier','ref','chantiers'],['meteo','Météo','sel',['Beau','Nuageux','Pluie','Vent','Chaleur']],['effectif','Effectif présent','num'],['texte','Travaux réalisés, remarques','area']]},
+ depenses:{t:'Dépenses',n:'dépense',sort:['date',-1],f:[
+  ['date','Date','date'],['categorie','Catégorie','sel',['Transport','Carburant','Loyer','Location de matériel','Frais administratifs','Divers']],['libelle','Libellé','text'],['montant','Montant (DH)','num'],
+  ['chantier','Projet','ref','chantiers'],['compte','Payé depuis le compte','ref','comptes'],['ref','Référence / pièce','text']]},
+ comptes:{t:'Comptes caisse & banque',n:'compte',name:'nom',sort:['nom',1],f:[
+  ['nom','Nom du compte','text'],['type','Type','sel',['Caisse','Banque']],['banque','Banque','text'],['rib','RIB','text'],['soldeInitial','Solde de départ (DH)','num'],['dateInitial','Date du solde de départ','date']]},
+ mouvements:{t:'Opérations caisse & banque',n:'opération',sort:['date',-1],f:[
+  ['date','Date','date'],['compte','Compte','ref','comptes'],['sens','Sens','sel',['Sortie','Entrée']],['type','Type','sel',['Paiement fournisseur','Paiement sous-traitant','Salaires','Avance au personnel','Virement interne','Apport / retrait','Autre']],
+  ['montant','Montant (DH)','num'],['chantier','Projet','ref','chantiers'],['libelle','Description','text'],['ref','Référence','text']]},
+ paiements:{t:'Paiements clients',n:'paiement',sort:['date',-1],f:[
+  ['date','Date','date'],['facture','Facture','ref','factures'],['montant','Montant TTC (DH)','num'],['mode','Mode','sel',['Virement','Chèque','Effet','Espèces']],
+  ['compte','Encaissé sur le compte','ref','comptes'],['ref','N° chèque / référence','text'],['echeance','Échéance (chèque ou effet)','date']]},
+ fournisseurs:{t:'Fournisseurs',n:'fournisseur',name:'nom',sort:['nom',1],f:[
+  ['nom','Raison sociale','text'],['categorie','Catégorie','sel',['Matériaux','Quincaillerie','Location','Transport','Services','Autre']],['contact','Contact','text'],['tel','Téléphone','text'],
+  ['email','E-mail','text'],['adresse','Adresse','text'],['ice','ICE','text'],['rib','RIB','text']]}
 };
 const SOC=[['nom','Raison sociale','text'],['activite','Activité','text'],['adresse','Adresse','text'],['ville','Ville','text'],['tel','Téléphone','text'],['email','E-mail','text'],
  ['ice','ICE','text'],['rc','RC','text'],['if','Identifiant fiscal (IF)','text'],['patente','Patente','text'],['cnss','N° CNSS employeur','text'],['rib','RIB','text'],['tva','Taux de TVA (%)','num']];
@@ -233,18 +341,19 @@ const tva=()=>CFG.tva===undefined||CFG.tva===''?20:num(CFG.tva);
 const ht=o=>(o.lignes||[]).reduce((s,l)=>s+num(l.q)*num(l.p),0);
 const ttc=o=>ht(o)*(1+tva()/100);
 const net=o=>ttc(o)*(1-num(o.rg)/100);
-const reste=o=>Math.max(0,net(o)-num(o.encaisse));
-const fStat=o=>{const n=net(o),e=num(o.encaisse);if(n>0&&e>=n-.5)return'Payée';if(o.echeance&&o.echeance<today())return'En retard';if(e>0)return'Partielle';return'En attente'};
+const reste=o=>Math.max(0,net(o)-enc(o));
+const fStat=o=>{const n=net(o),e=enc(o);if(n>0&&e>=n-.5)return'Payée';if(o.echeance&&o.echeance<today())return'En retard';if(e>0)return'Partielle';return'En attente'};
 const taux=id=>num(by('salaries',id)?.taux);
 const hCost=h=>num(h.heures)*taux(h.salarie);
 function cost(id){
  const mo=D.heures.filter(h=>h.chantier==id).reduce((s,h)=>s+hCost(h),0);
  const ach=D.achats.filter(a=>a.chantier==id).reduce((s,a)=>s+num(a.montant),0);
  const st=D.soustraitants.filter(a=>a.chantier==id).reduce((s,a)=>s+num(a.contrat),0);
- return{mo,ach,st,tot:mo+ach+st};
+ const dep=D.depenses.filter(a=>a.chantier==id).reduce((s,a)=>s+num(a.montant),0);
+ return{mo,ach,st,dep,tot:mo+ach+st+dep};
 }
 const facCh=id=>D.factures.filter(f=>f.chantier==id);
-const STC={'Terminé':'ok','Payée':'ok','Accepté':'ok','Oui':'ok','Bon':'ok','En cours':'in','Envoyé':'wa','En attente':'wa','Partielle':'wa','À réviser':'wa','Non':'wa','En retard':'ba','Refusé':'ba','En panne':'ba','Suspendu':'ba'};
+const STC={'Terminé':'ok','Payée':'ok','Accepté':'ok','Oui':'ok','Bon':'ok','En cours':'in','Envoyé':'wa','En attente':'wa','Partielle':'wa','À réviser':'wa','Non':'wa','En retard':'ba','Refusé':'ba','En panne':'ba','Suspendu':'ba','Validée':'ok','Bloquée':'ba','À venir':'wa','Entrée':'ok','Sortie':'ba','Caisse':'wa','Banque':'in'};
 const badge=t=>t?`<span class="b ${STC[t]||''}">${esc(t)}</span>`:'';
 const pc=(v,red)=>{v=Math.max(0,num(v));return`<div class="pc"><div class="bar${red?' r':''}"><i style="width:${Math.min(100,v)}%"></i></div><span>${Math.round(v)} %</span></div>`};
 const two=(a,b)=>`${esc(a)}${b?`<small>${esc(b)}</small>`:''}`;
@@ -261,11 +370,18 @@ const C={
  achats:[['Date',r=>fd(r.date)],['Fournisseur',r=>two(r.fournisseur,r.objet)],['Chantier',r=>esc(nm('chantiers',r.chantier))],['Montant HT',r=>dh(r.montant),1],['Payé',r=>badge(r.paye)]],
  soustraitants:[['Sous-traitant',r=>two(r.nom,r.metier)],['Chantier',r=>esc(nm('chantiers',r.chantier))],['Contrat HT',r=>dh(r.contrat),1],['Reste à payer',r=>dh(num(r.contrat)-num(r.paye)),1],['Assurance',r=>r.assurance?(r.assurance<today()?badge('Expirée '+fd(r.assurance)).replace('b ','b ba '):esc('jusqu’au '+fd(r.assurance))):'']],
  materiel:[['Matériel',r=>two(r.nom,r.categorie)],['Emplacement',r=>esc(nm('chantiers',r.chantier)||'Dépôt')],['État',r=>badge(r.etat)],['Entretien',r=>r.entretien?(r.entretien<=addDays(today(),15)?`<b style="color:var(--ba)">${fd(r.entretien)}</b>`:fd(r.entretien)):'']],
- journal:[['Date',r=>two(fd(r.date),r.meteo)],['Chantier',r=>esc(nm('chantiers',r.chantier))],['Note',r=>esc(r.texte)]]
+ journal:[['Date',r=>two(fd(r.date),r.meteo)],['Projet',r=>esc(nm('chantiers',r.chantier))],['Note',r=>esc(r.texte)]],
+ taches:[['Tâche',r=>two(r.nom,nm('chantiers',r.chantier))],['Responsable',r=>esc(r.responsable)],['Période',r=>r.debut?fd(r.debut)+' → '+fd(r.fin):''],['Statut',r=>badge(r.statut)],['Avancement',r=>pc(r.avancement)]],
+ depenses:[['Date',r=>fd(r.date)],['Dépense',r=>two(r.libelle||r.categorie,r.libelle?r.categorie:'')],['Projet',r=>esc(nm('chantiers',r.chantier))],['Compte',r=>esc(nm('comptes',r.compte))],['Montant',r=>dh(r.montant),1]],
+ comptes:[['Compte',r=>two(r.nom,r.type=='Banque'?(r.banque||'Banque'):'Caisse')],['Type',r=>badge(r.type)],['RIB',r=>esc(r.rib)],['Solde de départ',r=>dh(r.soldeInitial),1],['Solde actuel',r=>`<b>${sdh(solde(r.id))}</b>`,1]],
+ mouvements:[['Date',r=>fd(r.date)],['Compte',r=>esc(nm('comptes',r.compte))],['Type',r=>two(r.type,r.libelle)],['Projet',r=>esc(nm('chantiers',r.chantier))],['Entrée',r=>r.sens=='Entrée'?`<span class="pos">${dh(r.montant)}</span>`:'',1],['Sortie',r=>r.sens!='Entrée'?`<span class="neg">${dh(r.montant)}</span>`:'',1]],
+ paiements:[['Date',r=>fd(r.date)],['Facture',r=>{const f=by('factures',r.facture);return two(f?.numero||'—',nm('clients',f?.client))}],['Mode',r=>two(r.mode,[r.ref,r.echeance&&'échéance '+fd(r.echeance)].filter(Boolean).join(' · '))],['Compte',r=>esc(nm('comptes',r.compte))],['Montant',r=>dh(r.montant),1]],
+ fournisseurs:[['Fournisseur',r=>two(r.nom,r.categorie)],['Contact',r=>two(r.contact,r.tel)],['Achats HT',r=>dh(achF(r.nom).reduce((s,a)=>s+num(a.montant),0)),1],['Reste à payer HT',r=>{const v=achF(r.nom).filter(a=>a.paye!='Oui').reduce((s,a)=>s+num(a.montant),0);return v?`<b class="neg">${dh(v)}</b>`:dh(0)},1]]
 };
+C.chantiers[0]=['Projet',r=>two(r.nom,[r.code,nm('clients',r.client)].filter(Boolean).join(' · '))];
 function table(rows,col,cols=C[col]){
  if(!rows.length)return'<p class="empty">Rien pour l’instant.</p>';
- return`<div class="scroll"><table class="stack"><thead><tr>${cols.map(c=>`<th${c[2]?' class="n"':''}>${c[0]}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr data-open="${col}:${esc(r.id)}">${cols.map(c=>`<td${c[2]?' class="n"':''}>${c[1](r)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+ return`<div class="scroll"><table class="stack"><thead><tr>${cols.map(c=>`<th${c[2]?' class="n"':''}>${c[0]}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr data-${col=='chantiers'?'go':'open'}="${col=='chantiers'?'c-'+esc(r.id):col+':'+esc(r.id)}">${cols.map(c=>`<td${c[2]?' class="n"':''}>${c[1](r)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 }
 function sorted(c,rows=D[c]){const [k,d]=S[c].sort;return[...rows].sort((a,b)=>String(a[k]??'').localeCompare(String(b[k]??''),'fr')*d)}
 
@@ -290,13 +406,15 @@ async function del(col,id){
 async function putCfg(o){CFG=o;render();if(db){try{await db.doc('config/societe').set(o)}catch(e){toast('Échec de l’enregistrement')}}else saveLocal()}
 
 /* ---------- espace partagé (Firebase) ---------- */
+function meUpd(){const em=USER?.email||'';const nmU=({'ffcbuilding2025@gmail.com':'FFC Building','saad.fadlallah1@gmail.com':'Saad Fadlallah'})[em.toLowerCase()]||(em?em.split('@')[0].replace(/[._\d]+/g,' ').trim():'');$('#meN').textContent=nmU?nmU.replace(/\b\w/g,c=>c.toUpperCase()):'FFC Building';$('#av').textContent=nmU?nmU.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase():'FB';$('#out2').hidden=!USER;$('#meN').title=em}
 const FB=window.FFC_FIREBASE&&window.FFC_FIREBASE.apiKey?window.FFC_FIREBASE:null;
 let unsub=[];
 function loadScript(src){return new Promise((ok,ko)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=ko;document.head.append(e)})}
 const authMsg=c=>({'auth/invalid-credential':'E-mail ou mot de passe incorrect.','auth/wrong-password':'E-mail ou mot de passe incorrect.','auth/user-not-found':'E-mail ou mot de passe incorrect.','auth/invalid-email':'Adresse e-mail invalide.','auth/missing-password':'Saisissez votre mot de passe.','auth/too-many-requests':'Trop d’essais. Réessayez dans quelques minutes.','auth/network-request-failed':'Pas de connexion internet.','auth/user-disabled':'Ce compte est désactivé.'}[c]||'Connexion impossible ('+c+').');
 function setSt(){
  if(!cloud)return;
- $('#st').textContent=!navigator.onLine?'Hors connexion · envoi au retour du réseau':'Synchronisé · '+(USER?.email||'');
+ $('#st').textContent=!navigator.onLine?'Hors connexion · envoi au retour du réseau':'Synchronisé';
+ meUpd();
 }
 function listen(){
  unsub.forEach(f=>f());unsub=[];
@@ -324,7 +442,7 @@ async function startCloud(){
  firebase.auth().onAuthStateChanged(u=>{
   USER=u;
   if(u){$('#login').hidden=true;CFG={...DEF};listen();setSt();render()}
-  else{unsub.forEach(f=>f());unsub=[];COLS.forEach(c=>D[c]=[]);CFG={...DEF};render();$('#st').textContent='Non connecté';$('#login').hidden=false;$('#lge').focus()}
+  else{unsub.forEach(f=>f());unsub=[];COLS.forEach(c=>D[c]=[]);CFG={...DEF};render();meUpd();$('#st').textContent='Non connecté';$('#login').hidden=false;$('#lge').focus()}
  });
 }
 $('#lgf').addEventListener('submit',async e=>{
@@ -378,22 +496,29 @@ function connect(){
 
 /* ---------- vues ---------- */
 const main=$('#main');
-const view=()=>{const h=location.hash.slice(1);return h&&(S[h]||h=='tableau'||h=='parametres'||h.startsWith('c-'))?h:'tableau'};
+const CV={gantt,resultat,budgets,tresorerie,rentabilite,masse};
+const view=()=>{const h=decodeURIComponent(location.hash.slice(1));return h&&(S[h]||CV[h]||h=='tableau'||h=='parametres'||h.startsWith('c-'))?h:'tableau'};
 const Q={};
 let raf=0;
-function render(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;draw()})}
+function render(){_tr=null;if(!raf)raf=requestAnimationFrame(()=>{raf=0;draw()})}
 function draw(){
- const v=view();
- for(const a of document.querySelectorAll('#nav a')){a.classList.toggle('on',a.dataset.v==v||(v.startsWith('c-')&&a.dataset.v=='chantiers'));const e=a.querySelector('em');if(e)e.textContent=D[a.dataset.v]?.length||''}
+ const v=view(),nv=v.startsWith('c-')?'chantiers':v;
+ for(const a of document.querySelectorAll('#nav a')){a.classList.toggle('on',a.dataset.v==nv);const e=a.querySelector('em');if(e)e.textContent=D[a.dataset.v]?.length||''}
+ const pc0=v.startsWith('c-')?by('chantiers',v.slice(2)):null;
+ $('#crumb').innerHTML=`<a href="#tableau">Accueil</a>${VS[nv]?` › <span>${esc(VS[nv])}</span>`:''}${nv!='tableau'?` › ${pc0?`<a href="#chantiers">Projets</a> › <b>${esc(pc0.nom)}</b>`:`<b>${esc(VT[nv]||'')}</b>`}`:' › <b>Tableau de bord</b>'}`;
+ const al=alerts().length;$('#bn').textContent=al||'';
  if(main.dataset.v!==v){
   main.dataset.v=v;
-  main.innerHTML=S[v]?`<div class="head"><h1>${S[v].t}</h1><input id="q" type="search" placeholder="Rechercher…" aria-label="Rechercher" value="${esc(Q[v]||'')}">${v=='heures'?'<button id="quick">Saisie de la journée</button>':''}<button class="pri" data-new="${v}">+ ${S[v].n=='devis'?'Nouveau devis':'Ajouter'}</button></div><div id="dyn"></div>`:'<div id="dyn"></div>';
+  main.innerHTML=S[v]?`<div class="ph"><div><h1>${esc(VT[v]||S[v].t)}</h1><p class="sub">${esc(SUB[v]||'')}</p></div><div class="act"><input id="q" type="search" placeholder="${v=='chantiers'?'Rechercher par nom, code ou client…':'Rechercher…'}" aria-label="Rechercher" value="${esc(Q[v]||'')}">${v=='heures'?'<button id="quick">Saisie de la journée</button>':''}<button class="pri" data-new="${v}">+ ${({devis:'Nouveau devis',chantiers:'Nouveau projet',factures:'Nouvelle facture',paiements:'Nouveau paiement',taches:'Nouvelle tâche'})[v]||'Ajouter'}</button></div></div><div id="dyn"></div>`:'<div id="dyn"></div>';
   window.scrollTo(0,0);
+  if(v!='tableau'&&v!='parametres'){try{localStorage.setItem('ffc-last',v)}catch(e){}}
  }
+ {const r=$('#resume'),l=localStorage.getItem('ffc-last');const lv=l&&l.startsWith('c-')?'chantiers':l;r.hidden=!l||l==v||!VT[lv];if(!r.hidden){r.href='#'+l;r.innerHTML=ic('hist')+'Reprendre : '+esc(l.startsWith('c-')?(by('chantiers',l.slice(2))?.nom||'Projet'):VT[lv])}}
  const dyn=$('#dyn');
  if(v=='tableau')dyn.innerHTML=dash();
  else if(v=='parametres')dyn.innerHTML=settings();
  else if(v.startsWith('c-'))dyn.innerHTML=detail(v.slice(2));
+ else if(CV[v])dyn.innerHTML=CV[v]();
  else dyn.innerHTML=list(v);
 }
 function list(c){
@@ -401,71 +526,262 @@ function list(c){
  let rows=sorted(c);
  if(q)rows=rows.filter(r=>(Object.values(r).join(' ')+' '+S[c].f.filter(f=>f[2]=='ref').map(f=>nm(f[3],r[f[0]])).join(' ')).toLowerCase().includes(q));
  const n=rows.length,more=n>300;if(more)rows=rows.slice(0,300);
+ if(c=='chantiers')return projets(rows);
  let extra='';
- if(c=='factures'){const due=D.factures.reduce((s,f)=>s+reste(f),0);extra=`<p class="sub">${dh(due)} restent à encaisser sur ${D.factures.filter(f=>reste(f)>0).length} factures.</p>`}
- if(c=='heures'){const h=D.heures.filter(x=>String(x.date).startsWith(month));extra=`<p class="sub">Ce mois-ci : ${h.reduce((s,x)=>s+num(x.heures),0)} heures, soit ${dh(h.reduce((s,x)=>s+hCost(x),0))} de main-d’œuvre.</p>`}
- if(c=='achats'){const a=D.achats.filter(x=>x.paye!='Oui');extra=`<p class="sub">${dh(a.reduce((s,x)=>s+num(x.montant),0))} HT d’achats restent à régler aux fournisseurs.</p>`}
+ if(c=='comptes'&&D.comptes.length)extra=`<div class="kpis">${D.comptes.map(k=>kpi(k.type=='Banque'?'bank':'wallet',esc(k.nom),sdh(solde(k.id)),esc(k.type=='Banque'?(k.banque||'Banque'):'Caisse'),solde(k.id)<0?'hot':'')).join('')}${kpi('wallet','Total disponible',sdh(cash()),'toutes caisses et banques')}</div>`;
+ if(c=='paiements'){const m=D.paiements.filter(p=>String(p.date).startsWith(month));extra=`<p class="sub" style="margin-bottom:14px">Ce mois-ci : ${dh(m.reduce((s,p)=>s+num(p.montant),0))} encaissés en ${m.length} paiement${m.length>1?'s':''}.</p>`}
+ if(c=='depenses'){const m=D.depenses.filter(p=>String(p.date).startsWith(month));extra=`<p class="sub" style="margin-bottom:14px">Ce mois-ci : ${dh(m.reduce((s,p)=>s+num(p.montant),0))} de dépenses.</p>`}
+ if(c=='factures'){const due=D.factures.reduce((s,f)=>s+reste(f),0);extra=`<p class="sub" style="margin-bottom:14px">${dh(due)} restent à encaisser sur ${D.factures.filter(f=>reste(f)>0).length} factures.</p>`}
+ if(c=='heures'){const h=D.heures.filter(x=>String(x.date).startsWith(month));extra=`<p class="sub" style="margin-bottom:14px">Ce mois-ci : ${h.reduce((s,x)=>s+num(x.heures),0)} heures, soit ${dh(h.reduce((s,x)=>s+hCost(x),0))} de main-d’œuvre.</p>`}
+ if(c=='achats'){const a=D.achats.filter(x=>x.paye!='Oui');extra=`<p class="sub" style="margin-bottom:14px">${dh(a.reduce((s,x)=>s+num(x.montant),0))} HT d’achats restent à régler aux fournisseurs.</p>`}
  return extra+`<div class="panel">${table(rows,c)}${more?`<p class="note">300 premières lignes sur ${n}. Affinez la recherche.</p>`:''}</div>`;
+}
+/* ---------- menu, icônes ---------- */
+const IC={dash:'M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z',proj:'M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6',gantt:'M4 5h9M8 12h11M6 19h7',res:'M4 19V5M4 19h16M8 15l3-4 3 2 5-6',bud:'M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6',dep:'M3 6h18v13H3zM3 10h18M7 15h4',jr:'M6 3h10l3 3v15H6zM9 9h7M9 13h7M9 17h4',bank:'M3 10l9-6 9 6M5 10v8M10 10v8M14 10v8M19 10v8M3 21h18',tr:'M4 7h14l-3-3M20 17H6l3 3',mv:'M12 5v14M5 12h14',cli:'M16 20v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1M9.5 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M21 20v-1a4 4 0 0 0-3-3.9M16 4.1a3.5 3.5 0 0 1 0 6.8',rent:'M3 17l6-6 4 4 8-8M15 7h6v6',doc:'M7 3h7l5 5v13H7zM14 3v5h5',fac:'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6',pay:'M2 6h20v12H2zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6',four:'M2 7h12v10H2zM14 10h4l3 3v4h-7M6 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4M17 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4',ach:'M3 4h2l2.5 11h11L21 7H6.2M9 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2M18 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2',st:'M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.5-.5-.5-2.5z',rh:'M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1',clock:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M12 7v5l3 2',mass:'M5 20V10M11 20V4M17 20v-7M2 20h20',mat:'M2 17V8h10v9M12 11h4l4 3v3h-1.5M2 17h2.5M8.5 17h6M6.5 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4M16.5 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4',set:'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6a7 7 0 0 0 0 2.4l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2',search:'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14M21 21l-4.3-4.3',bell:'M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10.3 20a2 2 0 0 0 3.4 0',menu:'M4 6h16M4 12h16M4 18h16',refresh:'M21 12a9 9 0 1 1-2.6-6.4M21 4v5h-5',out:'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9',pin:'M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11M12 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4',cal:'M4 5h16v16H4zM4 10h16M9 3v4M15 3v4',user:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M5 21a7 7 0 0 1 14 0',warn:'M12 3l10 18H2zM12 10v5M12 18h0',chev:'M6 9l6 6 6-6',wallet:'M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 7V6a2 2 0 0 1 2-2h11M16 14h1',hist:'M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 3'};
+const ic=(k,c='i')=>`<svg class="${c}" viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[k]||''}"/></svg>`;
+const NAV=[
+ ['',[['tableau','Tableau de bord','dash'],['chantiers','Projets','proj'],['gantt','Planification Gantt','gantt'],['resultat','Compte de résultat projet','res'],['budgets','Suivi budgets','bud'],['depenses','Dépenses','dep'],['journal','Journal de chantier','jr']]],
+ ['Trésorerie',[['comptes','Comptes caisse & banque','bank'],['tresorerie','Journal de trésorerie','tr'],['mouvements','Opérations caisse & banque','wallet']]],
+ ['Suivi client & ventes',[['clients','Clients','cli'],['rentabilite','Rentabilité clients','rent'],['devis','Devis','doc'],['factures','Factures','fac'],['paiements','Paiements clients','pay']]],
+ ['Achats & fournisseurs',[['fournisseurs','Fournisseurs','four'],['achats','Achats & matériaux','ach']]],
+ ['Sous-traitance',[['soustraitants','Sous-traitants','st']]],
+ ['RH & main-d’œuvre',[['salaries','Personnel','rh'],['heures','Pointage','clock'],['masse','Masse salariale','mass']]],
+ ['Machines & équipements',[['materiel','Parc machines & véhicules','mat']]],
+ ['',[['parametres','Paramètres','set']]]
+];
+const VT={},VS={};NAV.forEach(([s,its])=>its.forEach(([k,t])=>{VT[k]=t;VS[k]=s}));
+const SUB={tableau:'Vue d’ensemble de vos projets',chantiers:'Gérez vos projets de construction et d’aménagement',gantt:'Vue chronologique des tâches de chaque projet',resultat:'Résultats par projet : chiffre d’affaires, charges et marge (lecture seule)',budgets:'Comparaison en temps réel entre budgets prévus et dépenses réelles',depenses:'Transport, loyer, carburant, location et autres frais',journal:'Travaux réalisés, météo et effectif, jour par jour',comptes:'Vos caisses et comptes bancaires, avec le solde à jour',tresorerie:'Tous les mouvements de caisse et de banque, avec le solde après chaque opération',mouvements:'Règlements fournisseurs, salaires, apports, virements…',clients:'Votre portefeuille clients',rentabilite:'Chiffre d’affaires, encaissements et marge par client',devis:'Devis envoyés, acceptés ou refusés',factures:'Facturation et suivi des encaissements',paiements:'Encaissements clients : virements, chèques, effets, espèces',fournisseurs:'Vos fournisseurs et leurs achats',achats:'Achats de matériaux et fournitures par projet',soustraitants:'Contrats, règlements et assurances des sous-traitants',salaries:'Votre équipe et les coûts horaires',heures:'Heures travaillées par salarié et par projet',masse:'Heures et coût de la main-d’œuvre par mois',materiel:'Engins, véhicules, coffrages et outillage : emplacement et entretien',parametres:'Informations de la société, espace partagé et sauvegardes'};
+let navOpen={};try{navOpen=JSON.parse(localStorage.getItem('ffc-nav')||'{}')}catch(e){}
+function buildNav(){
+ $('#nav').innerHTML=NAV.map(([s,its],i)=>`<div class="ns${s&&navOpen[s]===false?' cl':''}" data-s="${esc(s)}">${s?`<button type="button" aria-expanded="${navOpen[s]!==false}">${esc(s)}${ic('chev')}</button>`:''}${its.map(([k,t,i])=>`<a class="it" href="#${k}" data-v="${k}">${ic(i)}<span>${esc(t)}</span><em></em></a>`).join('')}</div>`).join('');
+}
+function filterNav(q){
+ q=q.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').trim();
+ document.querySelectorAll('#nav .ns').forEach(ns=>{let n=0;ns.querySelectorAll('a').forEach(a=>{const t=(a.textContent+' '+ns.dataset.s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');a.hidden=q&&!t.includes(q);if(!a.hidden)n++});ns.hidden=!n;if(q)ns.classList.remove('cl');else ns.classList.toggle('cl',!!ns.dataset.s&&navOpen[ns.dataset.s]===false)});
+}
+function closeNav(){document.body.classList.remove('nav-open')}
+
+/* ---------- calculs complémentaires ---------- */
+const enc=f=>num(f.encaisse)+D.paiements.filter(p=>p.facture==f.id).reduce((s,p)=>s+num(p.montant),0);
+const inR=(d,v)=>{const a=fv(v,'du'),b=fv(v,'au');return(!a||String(d||'')>=a)&&(!b||String(d||'')<=b)};
+function treso(){
+ const E=[];
+ D.paiements.forEach(p=>{if(!p.compte)return;const f=by('factures',p.facture);E.push({date:p.date,compte:p.compte,sens:'Entrée',type:'Paiement client · '+(p.mode||''),ref:[f?.numero,p.ref].filter(Boolean).join(' · '),desc:nm('clients',f?.client),m:num(p.montant),orig:'Paiements clients',open:'paiements:'+p.id})});
+ D.depenses.forEach(d=>{if(!d.compte)return;E.push({date:d.date,compte:d.compte,sens:'Sortie',type:d.categorie,ref:d.ref,desc:[d.libelle,nm('chantiers',d.chantier)].filter(Boolean).join(' · '),m:num(d.montant),orig:'Dépenses',open:'depenses:'+d.id})});
+ D.mouvements.forEach(o=>E.push({date:o.date,compte:o.compte,sens:o.sens,type:o.type,ref:o.ref,desc:[o.libelle,nm('chantiers',o.chantier)].filter(Boolean).join(' · '),m:num(o.montant),orig:'Opérations',open:'mouvements:'+o.id}));
+ E.sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+ const bal={};D.comptes.forEach(c=>bal[c.id]=num(c.soldeInitial));
+ E.forEach(e=>{bal[e.compte]=(bal[e.compte]||0)+(e.sens=='Entrée'?e.m:-e.m);e.solde=bal[e.compte]});
+ return{E,bal};
+}
+let _tr=null;const TR=()=>_tr||(_tr=treso());
+const solde=id=>TR().bal[id]||0;
+const cash=()=>D.comptes.reduce((s,c)=>s+solde(c.id),0);
+const achF=n=>D.achats.filter(a=>String(a.fournisseur||'').trim().toLowerCase()==String(n||'').trim().toLowerCase());
+const pct=(a,b)=>b?a/b*100:0;
+const rb=v=>`<span class="b ${v<0?'ba':v<10?'wa':'ok'}">${(Math.round(v*10)/10).toLocaleString('fr-FR')} %</span>`;
+const sdh=v=>`<span class="${num(v)<0?'neg':''}">${dh(v)}</span>`;
+
+/* ---------- filtres ---------- */
+const F={};
+const fv=(v,k)=>(F[v]||{})[k]||'';
+function fsel(v,k,l,opts){const c=fv(v,k);return`<label><span>${l}</span><select data-f="${k}"><option value="">Tous</option>${opts.map(([a,b])=>`<option value="${esc(a)}"${String(a)==c?' selected':''}>${esc(b)}</option>`).join('')}</select></label>`}
+const fdate=(v,k,l)=>`<label><span>${l}</span><input type="date" data-f="${k}" value="${esc(fv(v,k))}"></label>`;
+const optC=c=>sorted(c).map(r=>[r.id,r[S[c].name]||'—']);
+const optL=a=>a.map(x=>[x,x]);
+const fpanel=h=>`<div class="panel"><h2>${ic('search')} Filtres</h2><div class="flt">${h}</div></div>`;
+const head=(v,act='')=>`<div class="ph"><div><h1>${esc(VT[v]||'')}</h1><p class="sub">${esc(SUB[v]||'')}</p></div>${act?`<div class="act">${act}</div>`:''}</div>`;
+const kpi=(i,l,v,s='',cls='')=>`<div class="kpi ${cls}"><div class="ic">${ic(i)}</div><span>${l}</span><b>${v}</b><small>${s}</small></div>`;
+
+/* ---------- graphiques ---------- */
+const axf=v=>v>=1e6?(v/1e6).toLocaleString('fr-FR',{maximumFractionDigits:1})+' M':v>=1000?(v/1000).toLocaleString('fr-FR',{maximumFractionDigits:1})+' k':Math.round(v).toLocaleString('fr-FR');
+function barChart(data,fmt=axf){
+ const W=560,H=220,L=44,B=26,T=22,mx=Math.max(1,...data.map(d=>d[1]));
+ const step=niceStep(mx),top=Math.ceil(mx/step)*step||1,bw=(W-L-10)/data.length,y=v=>T+(H-T-B)*(1-v/top);
+ let g='';for(let v=0;v<=top+1e-9;v+=step)g+=`<line class="gl" x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${fmt(v)}</text>`;
+ const bars=data.map(([l,v],i)=>{const x=L+i*bw+bw*.2,w=bw*.6,h=Math.max(v?2:0,(H-T-B)-(y(v)-T)),yy=H-B-h;const r=Math.min(4,w/2,h);return`<g class="bh"><title>${esc(l)} : ${esc(dh(v))}</title><rect x="${L+i*bw}" y="${T}" width="${bw}" height="${H-T-B}" fill="transparent"/>${h?`<path class="${i==data.length-1?'cur':'bk'}" d="M${x} ${H-B}V${yy+r}q0-${r} ${r}-${r}h${w-2*r}q${r} 0 ${r} ${r}V${H-B}z" fill="${i==data.length-1?'var(--br)':'var(--ink)'}"/>`:''}<text x="${x+w/2}" y="${H-8}" text-anchor="middle">${esc(l)}</text>${v?`<text class="vl" x="${x+w/2}" y="${yy-6}" text-anchor="middle">${esc(fmt(v))}</text>`:''}</g>`}).join('');
+ return`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Graphique en barres">${g}<line x1="${L}" x2="${W}" y1="${H-B}" y2="${H-B}" stroke="var(--mut)"/>${bars}</svg>`;
+}
+function niceStep(mx){const r=mx/4,p=Math.pow(10,Math.floor(Math.log10(r))),n=r/p;return(n<=1?1:n<=2?2:n<=5?5:10)*p}
+const PAL=['#257de0','#f47230','#00b894','#f2a600'];
+function donut(parts){
+ const tot=parts.reduce((s,p)=>s+p[1],0),R=60,C=2*Math.PI*R;
+ if(!tot)return'<p class="empty">Aucune dépense enregistrée pour l’instant.</p>';
+ let off=0;const segs=parts.map(([l,v],i)=>{const len=v/tot*C;const s=v?`<circle r="${R}" cx="80" cy="80" fill="none" stroke="${PAL[i]}" stroke-width="26" stroke-dasharray="${Math.max(0,len-2)} ${C}" stroke-dashoffset="${-off}" transform="rotate(-90 80 80)"><title>${esc(l)} : ${esc(dh(v))}</title></circle>`:'';off+=len;return s}).join('');
+ return`<div class="donut"><svg viewBox="0 0 160 160" role="img" aria-label="Répartition des coûts">${segs}<text x="80" y="76" text-anchor="middle" style="font-size:11px;fill:var(--mut)">Total</text><text x="80" y="94" text-anchor="middle" style="font-size:15px;font-weight:800;fill:var(--ink)">${esc(kdh(tot))}</text></svg><ul class="lgd">${parts.map(([l,v],i)=>`<li><i style="background:${PAL[i]}"></i><span>${esc(l)}</span><b>${dh(v)}<small>${Math.round(v/tot*100)} %</small></b></li>`).join('')}</ul></div>`;
+}
+
+/* ---------- vues calculées ---------- */
+function alerts(){
+ const t=today(),al=[];
+ {const b=lastBk(),has=COLS.some(c=>D[c].length);if(local&&has&&(!b||b<=addDays(t,-7)))al.push(['wa','Pensez à sauvegarder vos données',b?'Dernière sauvegarde le '+fd(b):'Aucune sauvegarde téléchargée','go:parametres'])}
+ D.factures.filter(f=>fStat(f)=='En retard').forEach(f=>al.push(['ba',`Facture ${f.numero} impayée`,`${nm('clients',f.client)} · ${dh(reste(f))} · échue le ${fd(f.echeance)}`,'factures:'+f.id]));
+ D.chantiers.filter(c=>c.statut=='En cours').forEach(c=>{const k=cost(c.id),p=pct(k.tot,num(c.coutPrevu));if(num(c.coutPrevu)&&k.tot>num(c.coutPrevu))al.push(['ba',`${c.nom} : budget dépassé`,`Dépassé de ${dh(k.tot-num(c.coutPrevu))}`,'go:c-'+c.id]);else if(num(c.coutPrevu)&&p>num(c.avancement)+10)al.push(['wa',`${c.nom} : dépenses en avance`,`${Math.round(p)} % du budget consommé pour ${Math.round(num(c.avancement))} % d’avancement`,'go:c-'+c.id]);if(c.fin&&c.fin<t)al.push(['wa',`${c.nom} : date de fin dépassée`,`Fin prévue le ${fd(c.fin)}`,'go:c-'+c.id])});
+ D.taches.filter(x=>x.statut!='Validée'&&x.fin&&x.fin<t).forEach(x=>al.push(['wa',`Tâche en retard : ${x.nom}`,`${nm('chantiers',x.chantier)} · fin prévue le ${fd(x.fin)}`,'taches:'+x.id]));
+ D.taches.filter(x=>x.statut=='Bloquée').forEach(x=>al.push(['ba',`Tâche bloquée : ${x.nom}`,nm('chantiers',x.chantier),'taches:'+x.id]));
+ D.materiel.filter(m=>m.entretien&&m.entretien<=addDays(t,15)).forEach(m=>al.push([m.entretien<t?'ba':'wa',`Entretien : ${m.nom}`,`${m.entretien<t?'En retard depuis le':'Prévu le'} ${fd(m.entretien)}`,'materiel:'+m.id]));
+ D.soustraitants.filter(s=>s.assurance&&s.assurance<=addDays(t,30)).forEach(s=>al.push([s.assurance<t?'ba':'wa',`Assurance de ${s.nom}`,`${s.assurance<t?'Expirée le':'Expire le'} ${fd(s.assurance)}`,'soustraitants:'+s.id]));
+ D.paiements.filter(p=>(p.mode=='Chèque'||p.mode=='Effet')&&p.echeance&&p.echeance>=t&&p.echeance<=addDays(t,7)).forEach(p=>al.push(['wa',`${p.mode} à encaisser`,`${dh(p.montant)} · échéance le ${fd(p.echeance)}`,'paiements:'+p.id]));
+ D.devis.filter(d=>d.statut=='Envoyé'&&d.date&&d.date<=addDays(t,-21)).forEach(d=>al.push(['wa',`Devis ${d.numero} sans réponse`,`${nm('clients',d.client)} · envoyé le ${fd(d.date)} · ${dh(ttc(d))} TTC`,'devis:'+d.id]));
+ return al;
 }
 function dash(){
  const t=today(),y=t.slice(0,4);
- const fy=D.factures.filter(f=>String(f.date).startsWith(y));
- const cours=D.chantiers.filter(c=>c.statut=='En cours');
- const due=D.factures.reduce((s,f)=>s+reste(f),0);
- const late=D.factures.filter(f=>fStat(f)=='En retard');
- const hm=D.heures.filter(h=>String(h.date).startsWith(month));
- const marge=cours.reduce((s,c)=>s+num(c.montant)-num(c.coutPrevu),0);
- const months=[];{const d=new Date();for(let i=5;i>=0;i--){const m=new Date(d.getFullYear(),d.getMonth()-i,1);months.push([ymd(m).slice(0,7),MOIS[m.getMonth()]])}}
- const mv=months.map(([k,l])=>[l,D.factures.filter(f=>String(f.date).startsWith(k)).reduce((s,f)=>s+ht(f),0)]);
- const mx=Math.max(1,...mv.map(m=>m[1]));
- const al=[];
- {const b=lastBk(),has=COLS.some(c=>D[c].length);if(local&&has&&(!b||b<=addDays(t,-7)))al.push(['wa','Pensez à sauvegarder vos données',b?'Dernière sauvegarde le '+fd(b):'Aucune sauvegarde téléchargée','go:parametres'])}
- late.forEach(f=>al.push(['ba',`Facture ${f.numero} impayée`,`${nm('clients',f.client)} · ${dh(reste(f))} · échue le ${fd(f.echeance)}`,'factures:'+f.id]));
- cours.forEach(c=>{const k=cost(c.id),p=num(c.coutPrevu)?k.tot/num(c.coutPrevu)*100:0;if(num(c.coutPrevu)&&p>num(c.avancement)+10)al.push(['ba',`${c.nom} : dépassement de budget`,`${Math.round(p)} % du coût prévu consommé pour ${Math.round(num(c.avancement))} % d’avancement`,'go:c-'+c.id]);if(c.fin&&c.fin<t)al.push(['wa',`${c.nom} : date de fin dépassée`,`Fin prévue le ${fd(c.fin)}`,'go:c-'+c.id])});
- D.materiel.filter(m=>m.entretien&&m.entretien<=addDays(t,15)).forEach(m=>al.push([m.entretien<t?'ba':'wa',`Entretien : ${m.nom}`,`${m.entretien<t?'En retard depuis le':'Prévu le'} ${fd(m.entretien)}`,'materiel:'+m.id]));
- D.soustraitants.filter(s=>s.assurance&&s.assurance<=addDays(t,30)).forEach(s=>al.push([s.assurance<t?'ba':'wa',`Assurance de ${s.nom}`,`${s.assurance<t?'Expirée le':'Expire le'} ${fd(s.assurance)}`,'soustraitants:'+s.id]));
- D.devis.filter(d=>d.statut=='Envoyé'&&d.date&&d.date<=addDays(t,-21)).forEach(d=>al.push(['wa',`Devis ${d.numero} sans réponse`,`${nm('clients',d.client)} · envoyé le ${fd(d.date)} · ${dh(ttc(d))} TTC`,'devis:'+d.id]));
- const ex=COLS.some(c=>D[c].some(r=>r.ex));
  const empty=!COLS.some(c=>D[c].length);
- if(empty)return`<h1>Bienvenue</h1><p class="sub">Commencez par vos clients et vos salariés, puis créez vos chantiers et vos devis.</p><div class="panel"><p>Tout ce que vous saisissez est enregistré et retrouvé à chaque visite.</p><div class="foot"><button class="pri" data-new="clients">+ Premier client</button><button data-new="salaries">+ Premier salarié</button><button data-new="chantiers">+ Premier chantier</button></div></div>`;
- return`<h1>${cours.length} chantier${cours.length>1?'s':''} en cours, ${dh(due)} à encaisser</h1>
- <p class="sub">${al.length?`${al.length} point${al.length>1?'s':''} demande${al.length>1?'nt':''} votre attention.`:'Aucune alerte.'}${ex?' Données d’exemple, à supprimer dans Paramètres.':''}</p>
- <div class="figs">
-  <div><span>Facturé HT en ${y}</span><b>${dh(fy.reduce((s,f)=>s+ht(f),0))}</b><small>${fy.length} factures</small></div>
-  <div><span>Encaissé en ${y}</span><b>${dh(fy.reduce((s,f)=>s+num(f.encaisse),0))}</b><small>TTC</small></div>
-  <div class="${late.length?'hot':''}"><span>Impayés en retard</span><b>${dh(late.reduce((s,f)=>s+reste(f),0))}</b><small>${late.length} facture${late.length>1?'s':''}</small></div>
-  <div><span>Marge prévue, chantiers en cours</span><b>${dh(marge)}</b><small>${hm.reduce((s,h)=>s+num(h.heures),0)} h pointées ce mois</small></div>
+ if(empty)return head('tableau')+`<div class="panel"><h2>Bienvenue dans FFC Building</h2><p>Commencez par vos clients et votre personnel, puis créez vos projets et vos devis. Tout ce que vous saisissez est enregistré et retrouvé à chaque visite.</p><div class="foot"><button class="pri" data-new="clients">+ Premier client</button><button data-new="salaries">+ Premier salarié</button><button data-new="chantiers">+ Premier projet</button><button data-new="comptes">+ Compte caisse ou banque</button></div></div>`;
+ const ch=D.chantiers,act=ch.filter(c=>c.statut=='En cours'),att=ch.filter(c=>c.statut=='À venir'||c.statut=='Suspendu'),fin=ch.filter(c=>c.statut=='Terminé');
+ const fy=D.factures.filter(f=>String(f.date).startsWith(y)),fht=fy.reduce((s,f)=>s+ht(f),0),fen=fy.reduce((s,f)=>s+enc(f),0);
+ const due=D.factures.reduce((s,f)=>s+reste(f),0),late=D.factures.filter(f=>fStat(f)=='En retard');
+ const months=[];{const d=new Date();for(let i=5;i>=0;i--){const m=new Date(d.getFullYear(),d.getMonth()-i,1);months.push([ymd(m).slice(0,7),MOIS[m.getMonth()]+' '+String(m.getFullYear()).slice(2)])}}
+ const mv=months.map(([k,l])=>[l,D.achats.filter(a=>String(a.date).startsWith(k)).reduce((s,a)=>s+num(a.montant),0)+D.heures.filter(h=>String(h.date).startsWith(k)).reduce((s,h)=>s+hCost(h),0)+D.depenses.filter(a=>String(a.date).startsWith(k)).reduce((s,a)=>s+num(a.montant),0)]);
+ const all=ch.reduce((a,c)=>{const k=cost(c.id);a[0]+=k.ach;a[1]+=k.mo;a[2]+=k.st;a[3]+=k.dep;return a},[0,0,0,0]);
+ D.depenses.filter(d=>!d.chantier).forEach(d=>all[3]+=num(d.montant));D.achats.filter(d=>!d.chantier).forEach(d=>all[0]+=num(d.montant));
+ const al=alerts(),hasC=D.comptes.length;
+ return head('tableau',`<button data-new="chantiers" class="pri">+ Nouveau projet</button>`)+`
+ <div class="kpis">
+  ${kpi('proj','Total des projets',ch.length,`${act.length} actif${act.length>1?'s':''} · ${att.length} en attente · ${fin.length} terminé${fin.length>1?'s':''}`)}
+  ${kpi('gantt','Projets actifs',act.length,`${D.taches.filter(x=>x.statut=='En cours').length} tâches en cours`)}
+  ${kpi('fac','Facturé HT '+y,dh(fht),`${fy.length} facture${fy.length>1?'s':''}`)}
+  ${kpi('pay','Encaissé '+y,dh(fen),'TTC','good')}
+  ${kpi('warn','Reste à encaisser',dh(due),late.length?`dont ${dh(late.reduce((s,f)=>s+reste(f),0))} en retard`:'aucun retard',late.length?'hot':'')}
+  ${kpi('bank','Trésorerie disponible',hasC?dh(cash()):'—',hasC?`${D.comptes.length} compte${D.comptes.length>1?'s':''}`:'<a href="#comptes">Ajouter un compte</a>',hasC&&cash()<0?'hot':'')}
  </div>
  <div class="grid2">
-  <div class="panel"><div class="sec"><h2>Chantiers en cours</h2><button data-new="chantiers">+ Chantier</button></div>
-  ${cours.length?`<div class="scroll"><table class="stack"><thead><tr><th>Chantier</th><th>Avancement</th><th>Budget consommé</th><th class="n">Marge provisoire</th></tr></thead><tbody>${cours.map(c=>{const k=cost(c.id),p=num(c.coutPrevu)?k.tot/num(c.coutPrevu)*100:0,m=num(c.montant)-k.tot;return`<tr data-go="c-${esc(c.id)}"><td>${two(c.nom,nm('clients',c.client))}</td><td>${pc(c.avancement)}</td><td>${pc(p,p>num(c.avancement)+10)}</td><td class="n">${dh(m)}</td></tr>`}).join('')}</tbody></table></div>`:'<p class="empty">Aucun chantier en cours.</p>'}
-  </div>
-  <div class="panel"><h2>Alertes</h2>${al.length?`<ul class="al">${al.map(a=>`<li class="${a[0]}" data-${a[3].startsWith('go:')?'go':'open'}="${esc(a[3].replace(/^go:/,''))}"><div><b>${esc(a[1])}</b><small>${esc(a[2])}</small></div></li>`).join('')}</ul>`:'<p class="empty">Rien à signaler.</p>'}</div>
+  <div class="panel"><h2>${ic('res')} Dépenses par mois</h2>${barChart(mv)}<p class="note">Achats, main-d’œuvre pointée et dépenses diverses. Mois en cours en jaune.</p></div>
+  <div class="panel"><h2>${ic('dash')} Répartition des coûts</h2>${donut([['Matériaux',all[0]],['Main-d’œuvre',all[1]],['Sous-traitance',all[2]],['Autres dépenses',all[3]]])}</div>
  </div>
- <div class="panel"><h2>Facturé HT, six derniers mois</h2><div class="cols">${mv.map(([l,v])=>`<div><b>${kdh(v)}</b><i style="height:${v/mx*100}%"></i><span>${l}</span></div>`).join('')}</div></div>`;
+ <div class="grid2">
+  <div class="panel"><div class="sec"><h2>${ic('proj')} Projets en cours</h2><a href="#chantiers" class="back" style="margin:0">Tous les projets →</a></div>
+  ${act.length?`<div class="scroll"><table class="stack"><thead><tr><th>Projet</th><th>Avancement</th><th>Budget consommé</th><th class="n">Marge provisoire</th></tr></thead><tbody>${act.map(c=>{const k=cost(c.id),p=pct(k.tot,num(c.coutPrevu)),m=num(c.montant)-k.tot;return`<tr data-go="c-${esc(c.id)}"><td>${two(c.nom,nm('clients',c.client))}</td><td>${pc(c.avancement)}</td><td>${pc(p,p>100||p>num(c.avancement)+10)}</td><td class="n">${sdh(m)}</td></tr>`}).join('')}</tbody></table></div>`:'<p class="empty">Aucun projet en cours.</p>'}
+  </div>
+  <div class="panel" id="alertes"><h2>${ic('bell')} Alertes <span class="b ${al.length?'ba':''}">${al.length}</span></h2>${al.length?`<ul class="al">${al.map(a=>`<li class="${a[0]}" data-${a[3].startsWith('go:')?'go':'open'}="${esc(a[3].replace(/^go:/,''))}"><div><b>${esc(a[1])}</b><small>${esc(a[2])}</small></div></li>`).join('')}</ul>`:'<p class="empty">Rien à signaler.</p>'}</div>
+ </div>`;
 }
+function projets(rows){
+ const st=fv('chantiers','st');
+ const cnt=s=>D.chantiers.filter(c=>!s||c.statut==s).length;
+ const chips=`<div class="chips">${['',...ST_CH].map(s=>`<button type="button" data-fb="chantiers:st:${esc(s)}" class="${st==s?'on':''}">${s||'Tous'} · ${cnt(s)}</button>`).join('')}</div>`;
+ if(st)rows=rows.filter(c=>c.statut==st);
+ if(!rows.length)return chips+'<div class="panel"><p class="empty">Aucun projet.</p></div>';
+ return chips+`<div class="cards">${rows.map(c=>{const k=cost(c.id),b=num(c.coutPrevu),over=b&&k.tot>b;return`<article class="card" data-go="c-${esc(c.id)}" tabindex="0">
+  <div class="ct"><code>${esc(c.code||'—')}</code>${badge(c.statut)}</div>
+  <div><h3>${esc(c.nom)}</h3></div><div class="cl">${esc(nm('clients',c.client)||'Client non renseigné')}</div>
+  <div class="mt">${c.ville||c.adresse?`<span>${ic('pin')}${esc(c.ville||c.adresse)}</span>`:''}${c.debut?`<span>${ic('cal')}${fd(c.debut)}</span>`:''}${c.responsable?`<span>${ic('user')}${esc(c.responsable)}</span>`:''}</div>
+  <div class="am">${dh(c.montant)}</div>
+  <div><div class="av2"><span>Avancement</span><span>${Math.round(num(c.avancement))} %</span></div><div class="bar"><i style="width:${Math.min(100,Math.max(0,num(c.avancement)))}%"></i></div></div>
+  ${over?`<div class="over">${ic('warn')} Dépassé : ${dh(k.tot-b)}</div>`:''}
+ </article>`}).join('')}</div>`;
+}
+function gantt(){
+ const v='gantt';
+ let ts=D.taches.filter(x=>(!fv(v,'ch')||x.chantier==fv(v,'ch'))&&(!fv(v,'resp')||x.responsable==fv(v,'resp'))&&(!fv(v,'st')||x.statut==fv(v,'st'))&&(!fv(v,'cl')||by('chantiers',x.chantier)?.client==fv(v,'cl')));
+ ts.sort((a,b)=>String(a.debut||'').localeCompare(String(b.debut||'')));
+ const resp=[...new Set(D.taches.map(x=>x.responsable).filter(Boolean))].sort();
+ const ST={'Non démarrée':'s-nd','En cours':'s-ec','Bloquée':'s-bl','Validée':'s-va'};
+ let h=head(v,`<button class="pri" data-new="taches"${fv(v,'ch')?` data-pre="${esc(JSON.stringify({chantier:fv(v,'ch')}))}"`:''}>+ Nouvelle tâche</button>`)+fpanel(fsel(v,'cl','Client',optC('clients'))+fsel(v,'ch','Projet',optC('chantiers'))+fsel(v,'resp','Responsable',optL(resp))+fsel(v,'st','Statut',optL(S.taches.f[3][3])));
+ h+=`<div class="leg">${Object.entries(ST).map(([l,c])=>`<span><i class="${c}"></i>${l}</span>`).join('')}<span><i style="background:color-mix(in srgb,var(--br) 40%,transparent)"></i>Aujourd’hui</span></div>`;
+ const dated=ts.filter(x=>x.debut);
+ if(!ts.length)return h+'<div class="panel"><p class="empty">Aucune tâche. Ajoutez les étapes de vos projets (terrassement, gros œuvre, finitions…) pour les voir sur le planning.</p></div>';
+ const t=today();
+ let a=dated.length?dated.reduce((m,x)=>x.debut<m?x.debut:m,dated[0].debut):t,b=dated.reduce((m,x)=>{const f=x.fin||x.debut;return f>m?f:m},t);
+ a=addDays(a<t?a:t,-3);b=addDays(b,5);
+ const days=[];for(let d=a;d<=b&&days.length<370;d=addDays(d,1))days.push(d);
+ const DW=26,idx=d=>days.indexOf(d);
+ const mo=[];days.forEach(d=>{const k=d.slice(0,7);if(!mo.length||mo[mo.length-1][0]!=k)mo.push([k,1]);else mo[mo.length-1][1]++});
+ const wd=d=>{const[y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd).getDay()};
+ const DL='DLMMJVS';
+ h+=`<div class="gantt"><table><thead><tr><th class="tk" rowspan="2">Tâches</th>${mo.map(([k,n])=>{const[y,m]=k.split('-');return`<th colspan="${n}">${MOIS[+m-1]} ${y}</th>`}).join('')}</tr><tr>${days.map(d=>`<th class="dd${d==t?' td':wd(d)%6==0?' we':''}">${DL[wd(d)]}<br>${+d.slice(8)}</th>`).join('')}</tr></thead><tbody>`;
+ h+=ts.map(x=>{const c=by('chantiers',x.chantier),late=x.statut!='Validée'&&x.fin&&x.fin<t;
+  let bar='';if(x.debut){const i=Math.max(0,idx(x.debut)),j=idx(x.fin&&x.fin>=x.debut?x.fin:x.debut);const w=((j<0?days.length-1:j)-i+1)*DW-4;bar=`<div class="gb ${ST[x.statut]||'s-nd'}" style="left:${i*DW+2}px;width:${w}px" data-open="taches:${esc(x.id)}" title="${esc(x.nom)} · ${fd(x.debut)} → ${fd(x.fin)}">${esc(x.nom)}${num(x.avancement)?' · '+Math.round(num(x.avancement))+' %':''}</div>`}
+  return`<tr><td class="tk" data-open="taches:${esc(x.id)}"><b>${esc(x.nom)}</b><small>${esc(c?.code||c?.nom||'Sans projet')}${x.responsable?' · '+esc(x.responsable):''}${late?' <span class="b sol">Non validée · en retard</span>':''}${!x.debut?' <span class="b wa">Sans date</span>':''}</small></td><td colspan="${days.length}" style="padding:0"><div class="row" style="width:${days.length*DW}px;background:linear-gradient(90deg,transparent ${idx(t)*DW}px,color-mix(in srgb,var(--br) 18%,transparent) ${idx(t)*DW}px ${idx(t)*DW+DW}px,transparent ${idx(t)*DW+DW}px)">${bar}</div></td></tr>`}).join('');
+ return h+'</tbody></table></div><p class="note">Touchez une barre ou une tâche pour la modifier (dates, statut, avancement).</p>';
+}
+function chRows(v){return D.chantiers.filter(c=>(!fv(v,'ch')||c.id==fv(v,'ch'))&&(!fv(v,'cl')||c.client==fv(v,'cl'))&&(!fv(v,'st')||c.statut==fv(v,'st')))}
+function costR(id,v){
+ const H=D.heures.filter(h=>h.chantier==id&&inR(h.date,v)).reduce((s,h)=>s+hCost(h),0);
+ const A=D.achats.filter(a=>a.chantier==id&&inR(a.date,v)).reduce((s,a)=>s+num(a.montant),0);
+ const dp=D.depenses.filter(a=>a.chantier==id&&inR(a.date,v));
+ const tr=dp.filter(d=>d.categorie=='Transport'||d.categorie=='Carburant').reduce((s,a)=>s+num(a.montant),0);
+ const lo=dp.filter(d=>d.categorie=='Loyer'||d.categorie=='Location de matériel').reduce((s,a)=>s+num(a.montant),0);
+ const au=dp.reduce((s,a)=>s+num(a.montant),0)-tr-lo;
+ const st=D.soustraitants.filter(a=>a.chantier==id).reduce((s,a)=>s+num(a.contrat),0);
+ return{H,A,tr,lo,au,st,tot:H+A+tr+lo+au+st};
+}
+function resultat(){
+ const v='resultat',syn=fv(v,'mode')=='syn';
+ const rows=chRows(v).map(c=>{const k=costR(c.id,v),fa=D.factures.filter(f=>f.chantier==c.id&&inR(f.date,v)),ca=fa.reduce((s,f)=>s+ht(f),0),en=fa.reduce((s,f)=>s+enc(f),0)/(1+tva()/100);return{c,k,ca,en,mb:ca-k.tot,re:en-k.tot}});
+ const T=rows.reduce((a,r)=>{a.m+=num(r.c.montant);a.ca+=r.ca;a.en+=r.en;['H','A','tr','lo','au','st','tot'].forEach(x=>a[x]+=r.k[x]);return a},{m:0,ca:0,en:0,H:0,A:0,tr:0,lo:0,au:0,st:0,tot:0});
+ const cols=[['Projet',r=>two(r.c.nom,(r.c.code?r.c.code+' · ':'')+nm('clients',r.c.client)),T=>'Total'],['Montant contrat',r=>dh(r.c.montant),T=>dh(T.m),1],['CA facturé HT',r=>dh(r.ca),T=>dh(T.ca),1],['CA encaissé HT',r=>dh(r.en),T=>dh(T.en),1],
+  ...(syn?[]:[['Matériaux',r=>dh(r.k.A),T=>dh(T.A),1],['Main-d’œuvre',r=>dh(r.k.H),T=>dh(T.H),1],['Transport',r=>dh(r.k.tr),T=>dh(T.tr),1],['Sous-traitance',r=>dh(r.k.st),T=>dh(T.st),1],['Loyer & location',r=>dh(r.k.lo),T=>dh(T.lo),1],['Autres',r=>dh(r.k.au),T=>dh(T.au),1]]),
+  ['Charges totales',r=>dh(r.k.tot),T=>dh(T.tot),1],['Marge brute',r=>sdh(r.mb),T=>sdh(T.ca-T.tot),1],['Rentabilité',r=>r.ca?rb(pct(r.mb,r.ca)):'—',T=>T.ca?rb(pct(T.ca-T.tot,T.ca)):'—',1],['Résultat encaissé',r=>sdh(r.re),T=>sdh(T.en-T.tot),1],['Marge encaissée',r=>r.en?rb(pct(r.re,r.en)):'—',T=>T.en?rb(pct(T.en-T.tot,T.en)):'—',1]];
+ return head(v,`<div class="seg"><button type="button" data-fb="${v}:mode:" class="${syn?'':'on'}">Détaillé</button><button type="button" data-fb="${v}:mode:syn" class="${syn?'on':''}">Synthétique</button></div>`)+
+ fpanel(fsel(v,'ch','Projet',optC('chantiers'))+fsel(v,'cl','Client',optC('clients'))+fsel(v,'st','Statut',optL(ST_CH))+fdate(v,'du','Du')+fdate(v,'au','Au'))+
+ `<div class="panel"><h2>${ic('res')} Compte de résultat (${rows.length} projet${rows.length>1?'s':''})</h2>${rows.length?`<div class="scroll"><table class="stack w1"><thead><tr>${cols.map(c=>`<th${c[3]?' class="n"':''}>${c[0]}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr data-go="c-${esc(r.c.id)}">${cols.map(c=>`<td${c[3]?' class="n"':''}>${c[1](r)}</td>`).join('')}</tr>`).join('')}</tbody><tfoot><tr>${cols.map(c=>`<td${c[3]?' class="n"':''}>${c[2](T)}</td>`).join('')}</tr></tfoot></table></div>`:'<p class="empty">Aucun projet.</p>'}
+ <p class="note">Montants HT. Encaissé HT = encaissements TTC ÷ (1 + TVA). La sous-traitance compte le montant des contrats. Transport inclut le carburant ; loyer inclut la location de matériel.</p></div>`;
+}
+function budgets(){
+ const v='budgets',tab=fv(v,'tab')||'syn';
+ const rows=chRows(v).map(c=>{const k=costR(c.id,v),b=num(c.coutPrevu);return{c,k,b,r:b-k.tot,p:pct(k.tot,b)}});
+ const B=rows.reduce((s,r)=>s+r.b,0),U=rows.reduce((s,r)=>s+r.k.tot,0),over=rows.filter(r=>r.b&&r.k.tot>r.b);
+ const tbl=`<div class="scroll"><table class="stack w1"><thead><tr><th>Projet</th><th>Statut</th><th class="n">Budget prévu</th>${tab=='det'?'<th class="n">Matériaux</th><th class="n">Main-d’œuvre</th><th class="n">Sous-traitance</th><th class="n">Autres dépenses</th>':''}<th class="n">Consommé</th><th class="n">Restant</th><th style="min-width:160px">% consommation</th></tr></thead><tbody>${rows.map(r=>`<tr data-go="c-${esc(r.c.id)}"><td>${two(r.c.nom,r.c.code)}</td><td>${badge(r.c.statut)}</td><td class="n">${r.b?dh(r.b):'<span class="b wa">À définir</span>'}</td>${tab=='det'?`<td class="n">${dh(r.k.A)}</td><td class="n">${dh(r.k.H)}</td><td class="n">${dh(r.k.st)}</td><td class="n">${dh(r.k.tr+r.k.lo+r.k.au)}</td>`:''}<td class="n">${dh(r.k.tot)}</td><td class="n">${r.b?sdh(r.r):'—'}</td><td>${r.b?pc(r.p,r.p>100||r.p>num(r.c.avancement)+10):''}</td></tr>`).join('')}</tbody></table></div>`;
+ return head(v)+fpanel(fsel(v,'ch','Projet',optC('chantiers'))+fsel(v,'cl','Client',optC('clients'))+fsel(v,'st','Statut',optL(ST_CH))+fdate(v,'du','Dépenses du')+fdate(v,'au','au'))+
+ `<div class="kpis">${kpi('bud','Budget total',dh(B),`${rows.filter(r=>r.b).length} projets budgétés`)}${kpi('dep','Budget consommé',dh(U),B?Math.round(pct(U,B))+' % du budget':'')}${kpi('wallet','Budget restant',dh(B-U),'',B-U<0?'hot':'good')}${kpi('warn','Projets en dépassement',over.length,over.length?dh(over.reduce((s,r)=>s+r.k.tot-r.b,0))+' de dépassement':'aucun',over.length?'hot':'')}</div>
+ <div class="panel"><div class="sec"><h2>${ic('bud')} Suivi par projet</h2><div class="seg"><button type="button" data-fb="${v}:tab:syn" class="${tab=='syn'?'on':''}">Synthèse</button><button type="button" data-fb="${v}:tab:det" class="${tab=='det'?'on':''}">Détail des coûts</button></div></div>${rows.length?tbl:'<p class="empty">Aucun projet.</p>'}<p class="note">Le budget prévu est le « Coût prévu HT » saisi sur la fiche du projet. Barre rouge : budget dépassé ou consommé plus vite que l’avancement.</p></div>`;
+}
+function tresorerie(){
+ const v='tresorerie';
+ const E=TR().E.filter(e=>(!fv(v,'cpt')||e.compte==fv(v,'cpt'))&&(!fv(v,'sens')||e.sens==fv(v,'sens'))&&(!fv(v,'orig')||e.orig==fv(v,'orig'))&&inR(e.date,v)).reverse();
+ const ein=E.filter(e=>e.sens=='Entrée').reduce((s,e)=>s+e.m,0),eout=E.filter(e=>e.sens!='Entrée').reduce((s,e)=>s+e.m,0);
+ return head(v,`<button data-new="mouvements">+ Opération</button><button class="pri" data-new="paiements">+ Paiement client</button>`)+
+ fpanel(fsel(v,'cpt','Compte',optC('comptes'))+fsel(v,'sens','Sens',optL(['Entrée','Sortie']))+fsel(v,'orig','Origine',optL(['Paiements clients','Dépenses','Opérations']))+fdate(v,'du','Du')+fdate(v,'au','Au'))+
+ `<div class="kpis">${kpi('tr','Entrées',dh(ein),E.filter(e=>e.sens=='Entrée').length+' mouvements','good')}${kpi('dep','Sorties',dh(eout),E.filter(e=>e.sens!='Entrée').length+' mouvements','hot')}${kpi('wallet','Solde des mouvements',sdh(ein-eout),'sur la période filtrée')}${kpi('bank','Trésorerie disponible',D.comptes.length?sdh(cash()):'—',D.comptes.map(c=>esc(c.nom)+' '+dh(solde(c.id))).join(' · ')||'<a href="#comptes">Créer un compte</a>')}</div>
+ <div class="panel"><h2>${ic('hist')} Mouvements (${E.length})</h2>${E.length?`<div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Compte</th><th>Type</th><th>Référence</th><th>Description</th><th class="n">Entrée</th><th class="n">Sortie</th><th class="n">Solde après</th><th>Origine</th></tr></thead><tbody>${E.slice(0,500).map(e=>`<tr data-open="${esc(e.open)}"><td>${fd(e.date)}</td><td>${esc(nm('comptes',e.compte)||'—')}</td><td>${esc(e.type||'')}</td><td>${esc(e.ref||'')}</td><td>${esc(e.desc||'')}</td><td class="n pos">${e.sens=='Entrée'?dh(e.m):''}</td><td class="n neg">${e.sens!='Entrée'?dh(e.m):''}</td><td class="n"><b>${sdh(e.solde)}</b></td><td><span class="b">${esc(e.orig)}</span></td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">Aucun mouvement. Les paiements clients et les dépenses rattachés à un compte apparaissent ici automatiquement.</p>'}
+ <p class="note">Sources : paiements clients et dépenses (quand un compte est choisi), et opérations caisse & banque (règlements fournisseurs, salaires, apports…).</p></div>`;
+}
+function rentabilite(){
+ const v='rentabilite';
+ const rows=sorted('clients').map(cl=>{const cs=D.chantiers.filter(c=>c.client==cl.id),fa=D.factures.filter(f=>f.client==cl.id),ca=fa.reduce((s,f)=>s+ht(f),0),en=fa.reduce((s,f)=>s+enc(f),0),du=fa.reduce((s,f)=>s+reste(f),0),ch=cs.reduce((s,c)=>s+cost(c.id).tot,0);return{cl,n:cs.length,m:cs.reduce((s,c)=>s+num(c.montant),0),ca,en,du,ch,mg:ca-ch}}).sort((a,b)=>b.ca-a.ca);
+ const T=rows.reduce((a,r)=>{['m','ca','en','du','ch','mg'].forEach(k=>a[k]+=r[k]);return a},{m:0,ca:0,en:0,du:0,ch:0,mg:0});
+ return head(v)+`<div class="kpis">${kpi('cli','Clients',rows.length,rows.filter(r=>r.n).length+' avec projet')}${kpi('fac','CA facturé HT',dh(T.ca))}${kpi('pay','Encaissé TTC',dh(T.en),'','good')}${kpi('warn','Reste dû',dh(T.du),'',T.du?'hot':'')}</div>
+ <div class="panel"><h2>${ic('rent')} Rentabilité par client</h2>${rows.length?`<div class="scroll"><table class="stack w1"><thead><tr><th>Client</th><th class="n">Projets</th><th class="n">Marchés HT</th><th class="n">CA facturé HT</th><th class="n">Encaissé TTC</th><th class="n">Reste dû</th><th class="n">Charges</th><th class="n">Marge</th><th class="n">Rentabilité</th></tr></thead><tbody>${rows.map(r=>`<tr data-open="clients:${esc(r.cl.id)}"><td>${two(r.cl.nom,r.cl.type)}</td><td class="n">${r.n}</td><td class="n">${dh(r.m)}</td><td class="n">${dh(r.ca)}</td><td class="n">${dh(r.en)}</td><td class="n">${r.du?`<b class="neg">${dh(r.du)}</b>`:dh(0)}</td><td class="n">${dh(r.ch)}</td><td class="n">${sdh(r.mg)}</td><td class="n">${r.ca?rb(pct(r.mg,r.ca)):'—'}</td></tr>`).join('')}</tbody><tfoot><tr><td>Total</td><td class="n">${rows.reduce((s,r)=>s+r.n,0)}</td><td class="n">${dh(T.m)}</td><td class="n">${dh(T.ca)}</td><td class="n">${dh(T.en)}</td><td class="n">${dh(T.du)}</td><td class="n">${dh(T.ch)}</td><td class="n">${sdh(T.mg)}</td><td class="n">${T.ca?rb(pct(T.mg,T.ca)):'—'}</td></tr></tfoot></table></div>`:'<p class="empty">Aucun client.</p>'}<p class="note">Charges = coûts de tous les projets du client (matériaux, main-d’œuvre, sous-traitance, dépenses).</p></div>`;
+}
+function masse(){
+ const v='masse',m=fv(v,'mois')||month;
+ const hs=D.heures.filter(h=>String(h.date).startsWith(m));
+ const rows=sorted('salaries').map(s=>{const x=hs.filter(h=>h.salarie==s.id),hh=x.reduce((a,h)=>a+num(h.heures),0);return{s,h:hh,c:hh*num(s.taux),j:new Set(x.map(h=>h.date)).size,p:[...new Set(x.map(h=>nm('chantiers',h.chantier)))].filter(Boolean)}}).filter(r=>r.h||r.s.actif!='Non');
+ const H=rows.reduce((a,r)=>a+r.h,0),Cc=rows.reduce((a,r)=>a+r.c,0);
+ const months=[];{const[y,mm]=m.split('-').map(Number);for(let i=5;i>=0;i--){const d=new Date(y,mm-1-i,1);months.push([ymd(d).slice(0,7),MOIS[d.getMonth()]+' '+String(d.getFullYear()).slice(2)])}}
+ const mv=months.map(([k,l])=>[l,D.heures.filter(h=>String(h.date).startsWith(k)).reduce((s,h)=>s+hCost(h),0)]);
+ const[yy,mo]=m.split('-');
+ return head(v,`<label style="display:flex;gap:8px;align-items:center"><span style="color:var(--mut);font-size:13px">Mois</span><input type="month" data-f="mois" value="${esc(m)}" style="width:auto"></label><button class="pri" id="quick">Saisie de la journée</button>`)+
+ `<div class="kpis">${kpi('rh','Effectif actif',D.salaries.filter(s=>s.actif!='Non').length,rows.filter(r=>r.h).length+' ont pointé ce mois')}${kpi('clock','Heures pointées',H.toLocaleString('fr-FR')+' h',MOIS[+mo-1]+' '+yy)}${kpi('mass','Masse salariale (coût chargé)',dh(Cc),H?'soit '+dh(Cc/H)+' / heure en moyenne':'')}</div>
+ <div class="grid2"><div class="panel"><h2>${ic('rh')} Détail par salarié</h2>${rows.length?`<div class="scroll"><table class="stack"><thead><tr><th>Salarié</th><th class="n">Jours</th><th class="n">Heures</th><th class="n">Coût horaire</th><th class="n">Coût du mois</th></tr></thead><tbody>${rows.map(r=>`<tr data-open="salaries:${esc(r.s.id)}"><td>${two(r.s.nom,[r.s.poste,r.p.join(', ')].filter(Boolean).join(' · '))}</td><td class="n">${r.j}</td><td class="n">${r.h} h</td><td class="n">${dh(r.s.taux)}</td><td class="n">${dh(r.c)}</td></tr>`).join('')}</tbody><tfoot><tr><td>Total</td><td class="n"></td><td class="n">${H} h</td><td class="n"></td><td class="n">${dh(Cc)}</td></tr></tfoot></table></div>`:'<p class="empty">Aucun salarié.</p>'}</div>
+ <div class="panel"><h2>${ic('res')} Coût de la main-d’œuvre, six mois</h2>${barChart(mv)}</div></div>`;
+}
+
 function detail(id){
  const c=by('chantiers',id);
- if(!c)return`<a class="back" href="#chantiers">← Chantiers</a><p class="empty">Chantier introuvable.</p>`;
- const k=cost(id),fa=facCh(id),fht=fa.reduce((s,f)=>s+ht(f),0),enc=fa.reduce((s,f)=>s+num(f.encaisse),0);
+ if(!c)return`<a class="back" href="#chantiers">← Projets</a><p class="empty">Projet introuvable.</p>`;
+ const k=cost(id),fa=facCh(id),fht=fa.reduce((s,f)=>s+ht(f),0),encT=fa.reduce((s,f)=>s+enc(f),0);
  const prev=Math.max(num(c.coutPrevu),k.tot,1);
  const hs=D.heures.filter(h=>h.chantier==id);
  const per={};hs.forEach(h=>{per[h.salarie]=per[h.salarie]||{h:0,c:0};per[h.salarie].h+=num(h.heures);per[h.salarie].c+=hCost(h)});
  const pre=JSON.stringify({chantier:id,client:c.client});
  const sec=(t,col,rows,cols)=>`<div class="panel"><div class="sec"><h2>${t}</h2><button data-new="${col}" data-pre="${esc(pre)}">+ Ajouter</button></div>${table(rows,col,cols)}</div>`;
  const m=num(c.montant)-k.tot;
- return`<a class="back" href="#chantiers">← Chantiers</a>
- <div class="head"><h1>${esc(c.nom)}</h1><button data-open="chantiers:${esc(id)}">Modifier</button></div>
- <p class="sub">${badge(c.statut)} ${esc(nm('clients',c.client))}${c.adresse?' · '+esc(c.adresse):''}${c.debut?` · du ${fd(c.debut)}`:''}${c.fin?` au ${fd(c.fin)}`:''}</p>
- <div class="figs">
-  <div><span>Marché HT</span><b>${dh(c.montant)}</b><small>Coût prévu ${dh(c.coutPrevu)}</small></div>
-  <div><span>Coûts engagés</span><b>${dh(k.tot)}</b><small>${num(c.coutPrevu)?Math.round(k.tot/num(c.coutPrevu)*100)+' % du prévu':''}</small></div>
-  <div class="${m<0?'hot':''}"><span>Marge provisoire</span><b>${dh(m)}</b><small>${num(c.montant)?Math.round(m/num(c.montant)*100)+' % du marché':''}</small></div>
-  <div><span>Facturé HT</span><b>${dh(fht)}</b><small>Encaissé ${dh(enc)} TTC</small></div>
+ const fig=(l,v,s2,cls='')=>`<div class="kpi ${cls}" style="grid-template-columns:minmax(0,1fr)"><span>${l}</span><b>${v}</b><small>${s2}</small></div>`;
+ return`<a class="back" href="#chantiers">← Projets</a>
+ <div class="ph"><div><h1>${esc(c.nom)}</h1><p class="sub">${c.code?`<code>${esc(c.code)}</code> · `:''}${badge(c.statut)} ${esc(nm('clients',c.client))}${c.adresse||c.ville?' · '+esc([c.adresse,c.ville].filter(Boolean).join(', ')):''}${c.responsable?' · '+esc(c.responsable):''}${c.debut?` · du ${fd(c.debut)}`:''}${c.fin?` au ${fd(c.fin)}`:''}</p></div><div class="act"><button type="button" data-gch="${esc(id)}">${ic('gantt')}Planning</button><button class="pri" data-open="chantiers:${esc(id)}">Modifier</button></div></div>
+ ${num(c.coutPrevu)&&k.tot>num(c.coutPrevu)?`<div class="over" style="margin-bottom:14px">${ic('warn')} Budget dépassé de ${dh(k.tot-num(c.coutPrevu))}</div>`:''}
+ <div class="kpis">
+  ${kpi('proj','Marché HT',dh(c.montant),'Budget prévu '+dh(c.coutPrevu))}
+  ${kpi('dep','Coûts engagés',dh(k.tot),num(c.coutPrevu)?Math.round(k.tot/num(c.coutPrevu)*100)+' % du budget':'',num(c.coutPrevu)&&k.tot>num(c.coutPrevu)?'hot':'')}
+  ${kpi('rent','Marge provisoire',dh(m),num(c.montant)?Math.round(m/num(c.montant)*100)+' % du marché':'',m<0?'hot':'good')}
+  ${kpi('fac','Facturé HT',dh(fht),'Encaissé '+dh(encT)+' TTC')}
  </div>
  <div class="grid2">
   <div class="panel costs"><h2>Où part l’argent</h2>
-   ${[['Main-d’œuvre',k.mo],['Achats',k.ach],['Sous-traitance',k.st]].map(([l,v])=>`<div class="row"><span>${l}</span><div class="bar"><i style="width:${v/prev*100}%"></i></div><b>${dh(v)}</b></div>`).join('')}
+   ${[['Main-d’œuvre',k.mo],['Matériaux',k.ach],['Sous-traitance',k.st],['Autres dépenses',k.dep]].map(([l,v])=>`<div class="row"><span>${l}</span><div class="bar"><i style="width:${v/prev*100}%"></i></div><b>${dh(v)}</b></div>`).join('')}
    <div class="row"><span><b style="text-align:left">Total</b></span><div class="bar r"><i style="width:${k.tot/prev*100}%"></i></div><b>${dh(k.tot)}</b></div>
    <p class="note">Barres à l’échelle du coût prévu (${dh(c.coutPrevu)}). La sous-traitance compte le montant des contrats.</p>
   </div>
@@ -478,16 +794,18 @@ function detail(id){
  </div>
  <div class="panel"><div class="sec"><h2>Main-d’œuvre</h2><button data-new="heures" data-pre="${esc(pre)}">+ Heures</button></div>
  ${Object.keys(per).length?`<div class="scroll"><table class="stack"><thead><tr><th>Salarié</th><th class="n">Heures</th><th class="n">Coût</th></tr></thead><tbody>${Object.entries(per).map(([s,v])=>`<tr><td>${esc(nm('salaries',s)||'—')}</td><td class="n">${v.h} h</td><td class="n">${dh(v.c)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">Aucune heure pointée.</p>'}</div>
+ ${sec('Planification','taches',sorted('taches',D.taches.filter(t=>t.chantier==id)),C.taches.map((x,i)=>i?x:['Tâche',r=>esc(r.nom)]))}
  ${sec('Factures','factures',sorted('factures',fa),C.factures.filter(x=>x[0]!='Client'))}
  ${sec('Devis','devis',sorted('devis',D.devis.filter(d=>d.chantier==id)),C.devis.filter(x=>x[0]!='Client'))}
  ${sec('Achats','achats',sorted('achats',D.achats.filter(a=>a.chantier==id)),C.achats.filter(x=>x[0]!='Chantier'))}
+ ${sec('Dépenses','depenses',sorted('depenses',D.depenses.filter(a=>a.chantier==id)),C.depenses.filter(x=>x[0]!='Projet'))}
  ${sec('Sous-traitants','soustraitants',sorted('soustraitants',D.soustraitants.filter(a=>a.chantier==id)),C.soustraitants.filter(x=>x[0]!='Chantier'))}
  ${sec('Matériel sur place','materiel',sorted('materiel',D.materiel.filter(a=>a.chantier==id)),C.materiel.filter(x=>x[0]!='Emplacement'))}
- ${sec('Journal de chantier','journal',sorted('journal',D.journal.filter(a=>a.chantier==id)),C.journal.filter(x=>x[0]!='Chantier'))}`;
+ ${sec('Journal de chantier','journal',sorted('journal',D.journal.filter(a=>a.chantier==id)),C.journal.filter(x=>x[0]!='Projet'))}`;
 }
 function settings(){
  const ex=COLS.reduce((s,c)=>s+D[c].filter(r=>r.ex).length,0);
- return`<h1>Paramètres</h1><p class="sub">Ces informations apparaissent sur vos devis et vos factures.</p>
+ return head('parametres')+`
  <div class="panel"><div class="sec"><h2>${esc(CFG.nom||SOCNOM)}</h2><button id="soc">Modifier</button></div>
  <div class="kv">${SOC.map(([k,l])=>`<span>${l}</span><div>${esc(k=='tva'?tva()+' %':CFG[k]||'—')}</div>`).join('')}</div></div>
  ${cloud?`<div class="panel"><h2>Espace partagé</h2><p>Connecté en tant que <b>${esc(USER?.email||'')}</b>. Les données sont enregistrées en ligne et visibles sur tous les téléphones connectés à l’espace FFC Building. Sans réseau, l’application continue de fonctionner et envoie les modifications au retour de la connexion.</p>
@@ -497,7 +815,7 @@ function settings(){
  <p class="note">${lastBk()?'Dernière sauvegarde : '+fd(lastBk().slice(0,10)):'Aucune sauvegarde téléchargée pour l’instant.'}</p>
  <div class="foot"><button class="pri" id="dlbk">Télécharger la sauvegarde</button><button id="rsbk">Restaurer une sauvegarde</button><button id="exp">Copier la sauvegarde</button></div>
  <input type="file" id="bkf" accept=".json,application/json" hidden></div>
- <p class="note">Application FFC Building · fonctionne sans connexion internet.</p>`;
+ <p class="note">Application FFC Building · fonctionne sans connexion internet. Les informations de la société apparaissent sur vos devis et vos factures.</p>`;
 }
 
 /* ---------- formulaires ---------- */
@@ -512,6 +830,7 @@ function fieldHtml([k,l,t,o],v){
  if(t=='area')i=`<textarea id="${id}" rows="3">${esc(v)}</textarea>`;
  else if(t=='sel')i=`<select id="${id}">${o.map(x=>`<option${x==v?' selected':''}>${esc(x)}</option>`).join('')}</select>`;
  else if(t=='ref')i=`<select id="${id}"><option value="">—</option>${sorted(o).map(r=>`<option value="${esc(r.id)}"${r.id==v?' selected':''}>${esc(r[S[o].name])}</option>`).join('')}</select>`;
+ else if(t=='sug')i=`<input id="${id}" list="dl-${k}" value="${esc(v)}" autocomplete="off"><datalist id="dl-${k}">${sorted(o).map(r=>`<option value="${esc(r[S[o].name])}">`).join('')}</datalist>`;
  else if(t=='num')i=`<input id="${id}" inputmode="decimal" value="${v===undefined||v===null?'':esc(v)}">`;
  else i=`<input id="${id}" type="${t=='date'?'date':'text'}" value="${esc(v)}">`;
  return`<label class="${t=='area'?'wide':''}"><span>${esc(l)}</span>${i}</label>`;
@@ -528,13 +847,16 @@ function collect(fields,base){
  fields.forEach(([k,,t])=>{if(t=='lines')o[k]=readLines();else{const v=$('#f-'+k).value;o[k]=t=='num'?(v.trim()===''?'':num(v)):v.trim()}});
  return o;
 }
-function nextNum(col,p){const y=today().slice(0,4),re=new RegExp('^'+p+'-'+y+'-(\\d+)$');let m=0;D[col].forEach(r=>{const x=re.exec(r.numero||'');if(x)m=Math.max(m,+x[1])});return`${p}-${y}-${String(m+1).padStart(3,'0')}`}
+function nextNum(col,p,key='numero'){const y=today().slice(0,4),re=new RegExp('^'+p+'-'+y+'-(\\d+)$');let m=0;D[col].forEach(r=>{const x=re.exec(r[key]||'');if(x)m=Math.max(m,+x[1])});return`${p}-${y}-${String(m+1).padStart(3,'0')}`}
 function defaults(col){
  const o={};const t=today();
  S[col].f.forEach(([k,,ty,opt])=>{if(ty=='date'&&(k=='date'))o[k]=t;if(ty=='sel')o[k]=opt[0]});
  if(col=='devis')o.numero=nextNum('devis','D');
  if(col=='factures'){o.numero=nextNum('factures','F');o.echeance=addDays(t,30);o.encaisse=0;o.rg=0}
- if(col=='chantiers'){o.statut='En cours';o.debut=t;o.avancement=0}
+ if(col=='chantiers'){o.statut='En cours';o.debut=t;o.avancement=0;o.code=nextNum('chantiers','PRJ','code')}
+ if(col=='taches'){o.debut=t;o.fin=addDays(t,7);o.avancement=0}
+ if(['depenses','mouvements','paiements'].includes(col)&&D.comptes.length==1)o.compte=D.comptes[0].id;
+ if(col=='comptes')o.dateInitial=t;
  if(col=='heures')o.heures=8;
  return o;
 }
@@ -543,7 +865,7 @@ function openForm(col,o,pre){
  const isNew=!o;o=o?{...o}:{...defaults(col),...(pre||{})};
  if(!S[col].f.some(f=>f[0]=='client'))delete o.client;
  cur={col,o,isNew};
- const x=col=='devis'?`<button type="button" id="pdf">PDF</button><button type="button" id="apv">Aperçu</button><button type="button" id="tofac">Transformer en facture</button>${o.chantier?'':'<button type="button" id="toch">Créer le chantier</button>'}`:col=='factures'?'<button type="button" id="pdf">PDF</button><button type="button" id="apv">Aperçu</button>':col=='chantiers'&&!isNew?'<button type="button" data-goc>Ouvrir la fiche</button>':'';
+ const x=col=='devis'?`<button type="button" id="pdf">PDF</button><button type="button" id="apv">Aperçu</button><button type="button" id="tofac">Transformer en facture</button>${o.chantier?'':'<button type="button" id="toch">Créer le chantier</button>'}`:col=='factures'?`<button type="button" id="pdf">PDF</button><button type="button" id="apv">Aperçu</button>${isNew?'':'<button type="button" id="topay">+ Paiement reçu</button>'}`:col=='chantiers'&&!isNew?'<button type="button" data-goc>Ouvrir la fiche</button>':'';
  dlg.innerHTML=`<form id="frm" novalidate><h2>${isNew?(col=='devis'?'Nouveau devis':'Ajouter : '+S[col].n):esc(o[S[col].name]||S[col].n)}</h2><div class="fg">${S[col].f.map(f=>fieldHtml(f,o[f[0]])).join('')}</div><p class="note" id="err"></p><div class="foot"><button class="pri" type="submit">Enregistrer</button><button type="button" id="cx">Annuler</button>${x}${isNew?'':'<button type="button" class="del sp" id="rm">Supprimer</button>'}</div></form>`;
  dlg.showModal();
  if(col=='devis'||col=='factures')loadLibs().catch(()=>{});
@@ -554,7 +876,11 @@ function validate(col,o){
  const nk=S[col].name;if(nk&&!String(o[nk]||'').trim())return'Renseignez le champ « '+S[col].f.find(f=>f[0]==nk)[1]+' ».';
  if(col=='heures'&&(!o.salarie||!o.chantier||!num(o.heures)))return'Choisissez le salarié, le chantier et le nombre d’heures.';
  if(col=='achats'&&!num(o.montant))return'Indiquez le montant.';
- if(col=='journal'&&(!o.chantier||!o.texte))return'Choisissez le chantier et écrivez la note.';
+ if(col=='journal'&&(!o.chantier||!o.texte))return'Choisissez le projet et écrivez la note.';
+ if(col=='depenses'&&!num(o.montant))return'Indiquez le montant.';
+ if(col=='mouvements'&&(!o.compte||!num(o.montant)))return'Choisissez le compte et indiquez le montant.';
+ if(col=='paiements'&&(!o.facture||!num(o.montant)))return'Choisissez la facture et indiquez le montant.';
+ if(col=='taches'&&o.debut&&o.fin&&o.fin<o.debut)return'La date de fin doit être après la date de début.';
  return'';
 }
 dlg.addEventListener('submit',async e=>{
@@ -587,13 +913,14 @@ dlg.addEventListener('click',async e=>{
   const d=collect(S.devis.f,cur.o);if(!d.client){$('#err').textContent='Choisissez d’abord le client.';return}
   const c=await put('chantiers',{...defaults('chantiers'),statut:'À venir',nom:d.objet||('Chantier '+nm('clients',d.client)),client:d.client,montant:Math.round(ht(d)),coutPrevu:''});
   d.chantier=c.id;d.statut='Accepté';await put('devis',d);dlg.close();toast('Chantier créé');location.hash='c-'+c.id;return}
+ if(t.id=='topay'){const f=collect(S.factures.f,cur.o);dlg.close();openForm('paiements',null,{facture:f.id,montant:Math.round(reste(f)*100)/100,mode:f.mode||'Virement'});return}
  if(t.id=='qall'){const v=$('#qv').value;dlg.querySelectorAll('.qh').forEach(i=>i.value=v);return}
 });
 
 /* saisie rapide des heures */
 function openQuick(){
  const sal=sorted('salaries').filter(s=>s.actif!='Non');
- const ch=sorted('chantiers').filter(c=>c.statut=='En cours');
+ const ch=sorted('chantiers').filter(c=>c.statut=='En cours');if(!sal.length||!D.chantiers.length){toast('Ajoutez d’abord vos salariés et vos projets.');return}
  cur={col:'_quick'};
  dlg.innerHTML=`<form novalidate><h2>Saisie de la journée</h2><div class="fg"><label><span>Date</span><input type="date" id="qd" value="${today()}"></label><label><span>Chantier</span><select id="qc">${(ch.length?ch:sorted('chantiers')).map(c=>`<option value="${esc(c.id)}">${esc(c.nom)}</option>`).join('')}</select></label><label class="wide"><span>Tâche (facultatif)</span><input id="qt"></label></div>
  <div class="scroll" style="margin-top:14px"><table class="quick"><thead><tr><th>Salarié</th><th>Heures</th></tr></thead><tbody>${sal.map(s=>`<tr><td>${two(s.nom,s.poste)}</td><td><input class="qh" data-s="${esc(s.id)}" inputmode="decimal" aria-label="Heures de ${esc(s.nom)}"></td></tr>`).join('')}</tbody></table></div>
@@ -716,8 +1043,15 @@ function toast(m,undo){
 }
 document.addEventListener('click',async e=>{
  if(e.target.closest('dialog'))return;
- const el=e.target.closest('[data-new],[data-open],[data-go],#quick,#soc,#clr,#exp,#dlbk,#rsbk,#mig,#out');if(!el)return;
- if(el.id=='out'){if(!el.dataset.sure){el.dataset.sure=1;el.textContent='Confirmer la déconnexion';return}firebase.auth().signOut();return}
+ if(e.target.closest('#burger')){document.body.classList.toggle('nav-open');return}
+ if(e.target.closest('#scrim')||e.target.closest('#nav a')||e.target.closest('.sb-logo'))closeNav();
+ {const sb=e.target.closest('.ns>button');if(sb){const ns=sb.parentElement,k=ns.dataset.s,cl=!ns.classList.contains('cl');ns.classList.toggle('cl',cl);sb.setAttribute('aria-expanded',!cl);navOpen[k]=!cl;try{localStorage.setItem('ffc-nav',JSON.stringify(navOpen))}catch(x){}return}}
+ if(e.target.closest('#refresh')){const b=e.target.closest('#refresh');b.textContent='Actualisation…';try{const r=await navigator.serviceWorker?.getRegistration();await r?.update()}catch(x){}location.reload();return}
+ if(e.target.closest('#bell')&&view()=='tableau'){e.preventDefault();$('#alertes')?.scrollIntoView({behavior:'smooth'});return}
+ {const g=e.target.closest('[data-gch]');if(g){F.gantt={ch:g.dataset.gch};location.hash='gantt';return}}
+ {const fb=e.target.closest('[data-fb]');if(fb){const[v,k,...val]=fb.dataset.fb.split(':');F[v]={...(F[v]||{}),[k]:val.join(':')};render();return}}
+ const el=e.target.closest('[data-new],[data-open],[data-go],#quick,#soc,#clr,#exp,#dlbk,#rsbk,#mig,#out,#out2');if(!el)return;
+ if(el.id=='out'||el.id=='out2'){if(!el.dataset.sure){el.dataset.sure=1;el.textContent='Confirmer la déconnexion';return}firebase.auth().signOut();return}
  if(el.id=='mig'){const j=localData();if(!j)return;el.disabled=true;el.textContent='Envoi en cours…';
   try{const{cfg,...rest}=j;const n=await cloudWrite(rest,false);localStorage.setItem('ffc-migre',new Date().toISOString());toast(n+' fiches envoyées dans l’espace partagé');render()}
   catch(x){el.disabled=false;el.textContent='Envoyer les données de ce téléphone dans l’espace partagé';toast('Échec de l’envoi : '+(x.code||x.message||x))}
@@ -745,6 +1079,14 @@ function downloadBackup(){
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
  try{localStorage.setItem(BK,ymd(n))}catch(e){}render();toast('Sauvegarde téléchargée');
 }
+document.addEventListener('change',e=>{const f=e.target.closest('[data-f]');if(!f||e.target.closest('dialog'))return;const v=view();F[v]={...(F[v]||{}),[f.dataset.f]:f.value};render()});
+document.addEventListener('keydown',e=>{
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()=='k'){e.preventDefault();document.body.classList.add('nav-open');$('#mq').focus();$('#mq').select()}
+ if(e.key=='Escape'&&document.body.classList.contains('nav-open'))closeNav();
+ if(e.key=='Enter'&&e.target.classList?.contains('card'))location.hash=e.target.dataset.go;
+});
+$('#mq').addEventListener('input',e=>filterNav(e.target.value));
+$('#mq').addEventListener('keydown',e=>{if(e.key=='Enter'){const a=[...document.querySelectorAll('#nav a')].find(a=>!a.hidden);if(a){location.hash=a.getAttribute('href');e.target.value='';filterNav('');closeNav()}}});
 document.addEventListener('change',async e=>{
  if(e.target.id!='bkf')return;const f=e.target.files[0];e.target.value='';if(!f)return;
  try{const j=JSON.parse(await f.text());if(!COLS.some(c=>Array.isArray(j[c])))throw 0;
@@ -755,7 +1097,8 @@ document.addEventListener('change',async e=>{
  }catch(x){toast(x&&x.code?'Échec de l’envoi : '+x.code:'Ce fichier n’est pas une sauvegarde valide')}
 });
 main.addEventListener('input',e=>{if(e.target.id=='q'){Q[view()]=e.target.value;$('#dyn').innerHTML=list(view())}});
-addEventListener('hashchange',render);
+addEventListener('hashchange',()=>{closeNav();render()});
+buildNav();
 render();
 connect();
 if('serviceWorker' in navigator&&(location.protocol=='https:'||location.hostname=='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});

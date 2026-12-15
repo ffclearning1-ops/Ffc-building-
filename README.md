@@ -1,6 +1,6 @@
 # FFC Building — suivi de chantiers
 
-Application web installable (PWA) de FFC Building SARL : chantiers, devis, factures avec export PDF, clients, personnel, pointage des heures, achats, sous-traitants, matériel et journal de chantier.
+Application web installable (PWA) de FFC Building SARL : projets (fiches, planification Gantt, compte de résultat, suivi des budgets), trésorerie (comptes caisse & banque, journal, opérations), clients, devis et factures avec export PDF, paiements clients, rentabilité par client, fournisseurs, achats, dépenses, sous-traitants, personnel, pointage, masse salariale, parc machines et journal de chantier.
 
 - Fonctionne sans connexion internet une fois installée.
 - Les données sont enregistrées sur l'appareil uniquement (aucune donnée n'est stockée dans ce dépôt).
