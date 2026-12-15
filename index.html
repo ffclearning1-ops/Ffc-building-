@@ -303,7 +303,7 @@ const S={
   ['date','Date','date'],['salarie','Salarié','ref','salaries'],['chantier','Chantier','ref','chantiers'],['heures','Heures','num'],['tache','Tâche','text']]},
  achats:{t:'Achats & matériaux',n:'achat',sort:['date',-1],f:[
   ['date','Date','date'],['fournisseur','Fournisseur','sug','fournisseurs'],['chantier','Chantier','ref','chantiers'],['objet','Objet','text'],
-  ['montant','Montant HT (DH)','num'],['paye','Payé','sel',['Non','Oui']],['ref','N° facture fournisseur','text']]},
+  ['montant','Montant HT (DH)','num'],['tvaA','TVA récupérable (%)','num'],['paye','Payé','sel',['Non','Oui']],['ref','N° facture fournisseur','text']]},
  soustraitants:{t:'Sous-traitants',n:'sous-traitant',name:'nom',sort:['nom',1],f:[
   ['nom','Raison sociale','text'],['metier','Lot / métier','text'],['chantier','Chantier','ref','chantiers'],['tel','Téléphone','text'],
   ['contrat','Montant du contrat HT (DH)','num'],['paye','Déjà payé (DH)','num'],['assurance','Fin de l’attestation d’assurance','date'],['ice','ICE','text']]},
@@ -337,6 +337,8 @@ const S={
  documents:{t:'Documents',n:'document',name:'titre',sort:['date',-1],f:[
   ['titre','Titre du document','text'],['type','Type de document','sel',DTYPES],['chantier','Projet','ref','chantiers'],['client','Client','ref','clients'],
   ['date','Date','date'],['expiration','Date d’expiration (facultatif)','date'],['file','Fichier ou photo','file'],['notes','Notes','area']]},
+ ecritures:{t:'Écritures manuelles',n:'écriture',name:'libelle',sort:['date',-1],f:[
+  ['date','Date','date'],['journal','Journal','sel',['OD','BQ','CA','VT','AC','PA']],['piece','N° de pièce','text'],['libelle','Libellé de l’écriture','text'],['lignes','Lignes','ecr']]},
  fournisseurs:{t:'Fournisseurs',n:'fournisseur',name:'nom',sort:['nom',1],f:[
   ['nom','Raison sociale','text'],['categorie','Catégorie','sel',['Matériaux','Quincaillerie','Location','Transport','Services','Autre']],['contact','Contact','text'],['tel','Téléphone','text'],
   ['email','E-mail','text'],['adresse','Adresse','text'],['ice','ICE','text'],['rib','RIB','text']]}
@@ -396,6 +398,7 @@ const C={
  stockmvt:[['Date',r=>fd(r.date)],['Article',r=>two(nm('articles',r.article),r.type)],['Projet',r=>esc(nm('chantiers',r.chantier)||(r.fournisseur?'Fourn. '+r.fournisseur:''))],['Quantité',r=>{const g=sgn(r)*num(r.quantite);return`<b class="${g<0?'neg':'pos'}">${g>0?'+':''}${qf(g)} ${esc(by('articles',r.article)?.unite||'')}</b>`},1],['Valeur HT',r=>num(r.prix)?dh(num(r.quantite)*num(r.prix)):'',1]],
  bulletins:[['Mois',r=>esc(moisL(r.mois))],['Salarié',r=>two(nm('salaries',r.salarie),[num(r.jours)?num(r.jours)+' j':'',num(r.heures)?num(r.heures)+' h':''].filter(Boolean).join(' · '))],['Brut',r=>dh(pcalc(r).brutT),1],['Retenues',r=>dh(pcalc(r).ret),1],['Net à payer',r=>`<b>${dh(pcalc(r).net)}</b>`,1],['Statut',r=>badge(r.statut)]],
  documents:[['Document',r=>two(r.titre,r.type)],['Rattaché à',r=>two(nm('chantiers',r.chantier)||nm('clients',r.client)||'Universel',r.chantier&&r.client?nm('clients',r.client):'')],['Date',r=>fd(r.date)],['Expiration',r=>r.expiration?(r.expiration<today()?badge('Expiré '+fd(r.expiration)).replace('b ','b ba '):r.expiration<=addDays(today(),30)?`<b class="neg">${fd(r.expiration)}</b>`:fd(r.expiration)):''],['Fichier',r=>r.fname?`<button type="button" data-doc="${esc(r.id)}" style="min-height:34px;padding:4px 12px">${ic('doc')}Ouvrir</button><small>${sizeL(num(r.size))}</small>`:'<small>Aucun</small>']],
+ ecritures:[['Date',r=>fd(r.date)],['Journal',r=>`<span class="b">${esc(r.journal||'OD')}</span>`],['Écriture',r=>two(r.libelle,[r.piece,(r.lignes||[]).map(l=>l.c).join(', ')].filter(Boolean).join(' · '))],['Montant',r=>dh((r.lignes||[]).reduce((s,l)=>s+num(l.d),0)),1]],
  fournisseurs:[['Fournisseur',r=>two(r.nom,r.categorie)],['Contact',r=>two(r.contact,r.tel)],['Achats HT',r=>dh(achF(r.nom).reduce((s,a)=>s+num(a.montant),0)),1],['Reste à payer HT',r=>{const v=achF(r.nom).filter(a=>a.paye!='Oui').reduce((s,a)=>s+num(a.montant),0);return v?`<b class="neg">${dh(v)}</b>`:dh(0)},1]]
 };
 C.chantiers[0]=['Projet',r=>two(r.nom,[r.code,nm('clients',r.client)].filter(Boolean).join(' · '))];
@@ -517,11 +520,11 @@ function connect(){
 
 /* ---------- vues ---------- */
 const main=$('#main');
-const CV={gantt,resultat,budgets,tresorerie,rentabilite,masse};
+const CV={gantt,resultat,budgets,tresorerie,rentabilite,masse,journalc,grandlivre,balance,tva:tvaView,cpc,plancpt};
 const view=()=>{const h=decodeURIComponent(location.hash.slice(1));return h&&(S[h]||CV[h]||h=='tableau'||h=='parametres'||h.startsWith('c-'))?h:'tableau'};
 const Q={};
 let raf=0;
-function render(){_tr=null;if(!raf)raf=requestAnimationFrame(()=>{raf=0;draw()})}
+function render(){_tr=null;_cp=null;if(!raf)raf=requestAnimationFrame(()=>{raf=0;draw()})}
 function draw(){
  const v=view(),nv=v.startsWith('c-')?'chantiers':v;
  for(const a of document.querySelectorAll('#nav a')){a.classList.toggle('on',a.dataset.v==nv);const e=a.querySelector('em');if(e)e.textContent=D[a.dataset.v]?.length||''}
@@ -563,11 +566,12 @@ function list(c){
  return extra+`<div class="panel">${table(rows,c)}${more?`<p class="note">300 premières lignes sur ${n}. Affinez la recherche.</p>`:''}</div>`;
 }
 /* ---------- menu, icônes ---------- */
-const IC={box:'M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8',folder:'M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',dash:'M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z',proj:'M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6',gantt:'M4 5h9M8 12h11M6 19h7',res:'M4 19V5M4 19h16M8 15l3-4 3 2 5-6',bud:'M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6',dep:'M3 6h18v13H3zM3 10h18M7 15h4',jr:'M6 3h10l3 3v15H6zM9 9h7M9 13h7M9 17h4',bank:'M3 10l9-6 9 6M5 10v8M10 10v8M14 10v8M19 10v8M3 21h18',tr:'M4 7h14l-3-3M20 17H6l3 3',mv:'M12 5v14M5 12h14',cli:'M16 20v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1M9.5 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M21 20v-1a4 4 0 0 0-3-3.9M16 4.1a3.5 3.5 0 0 1 0 6.8',rent:'M3 17l6-6 4 4 8-8M15 7h6v6',doc:'M7 3h7l5 5v13H7zM14 3v5h5',fac:'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6',pay:'M2 6h20v12H2zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6',four:'M2 7h12v10H2zM14 10h4l3 3v4h-7M6 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4M17 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4',ach:'M3 4h2l2.5 11h11L21 7H6.2M9 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2M18 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2',st:'M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.5-.5-.5-2.5z',rh:'M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1',clock:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M12 7v5l3 2',mass:'M5 20V10M11 20V4M17 20v-7M2 20h20',mat:'M2 17V8h10v9M12 11h4l4 3v3h-1.5M2 17h2.5M8.5 17h6M6.5 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4M16.5 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4',set:'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6a7 7 0 0 0 0 2.4l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2',search:'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14M21 21l-4.3-4.3',bell:'M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10.3 20a2 2 0 0 0 3.4 0',menu:'M4 6h16M4 12h16M4 18h16',refresh:'M21 12a9 9 0 1 1-2.6-6.4M21 4v5h-5',out:'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9',pin:'M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11M12 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4',cal:'M4 5h16v16H4zM4 10h16M9 3v4M15 3v4',user:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M5 21a7 7 0 0 1 14 0',warn:'M12 3l10 18H2zM12 10v5M12 18h0',chev:'M6 9l6 6 6-6',wallet:'M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 7V6a2 2 0 0 1 2-2h11M16 14h1',hist:'M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 3'};
+const IC={book:'M4 4a2 2 0 0 1 2-2h14v18H6a2 2 0 0 0-2 2zM4 22V4M8 7h8M8 11h8',list:'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01',scale:'M12 3v18M7 21h10M5 7h14M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0z',pct:'M19 5L5 19M7 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4M17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4',pen:'M4 20h4L19 9l-4-4L4 16zM14 6l4 4',box:'M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8',folder:'M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',dash:'M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z',proj:'M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6',gantt:'M4 5h9M8 12h11M6 19h7',res:'M4 19V5M4 19h16M8 15l3-4 3 2 5-6',bud:'M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6',dep:'M3 6h18v13H3zM3 10h18M7 15h4',jr:'M6 3h10l3 3v15H6zM9 9h7M9 13h7M9 17h4',bank:'M3 10l9-6 9 6M5 10v8M10 10v8M14 10v8M19 10v8M3 21h18',tr:'M4 7h14l-3-3M20 17H6l3 3',mv:'M12 5v14M5 12h14',cli:'M16 20v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1M9.5 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M21 20v-1a4 4 0 0 0-3-3.9M16 4.1a3.5 3.5 0 0 1 0 6.8',rent:'M3 17l6-6 4 4 8-8M15 7h6v6',doc:'M7 3h7l5 5v13H7zM14 3v5h5',fac:'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6',pay:'M2 6h20v12H2zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6',four:'M2 7h12v10H2zM14 10h4l3 3v4h-7M6 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4M17 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4',ach:'M3 4h2l2.5 11h11L21 7H6.2M9 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2M18 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2',st:'M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.5-.5-.5-2.5z',rh:'M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1',clock:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M12 7v5l3 2',mass:'M5 20V10M11 20V4M17 20v-7M2 20h20',mat:'M2 17V8h10v9M12 11h4l4 3v3h-1.5M2 17h2.5M8.5 17h6M6.5 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4M16.5 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4',set:'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6a7 7 0 0 0 0 2.4l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2',search:'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14M21 21l-4.3-4.3',bell:'M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10.3 20a2 2 0 0 0 3.4 0',menu:'M4 6h16M4 12h16M4 18h16',refresh:'M21 12a9 9 0 1 1-2.6-6.4M21 4v5h-5',out:'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9',pin:'M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11M12 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4',cal:'M4 5h16v16H4zM4 10h16M9 3v4M15 3v4',user:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M5 21a7 7 0 0 1 14 0',warn:'M12 3l10 18H2zM12 10v5M12 18h0',chev:'M6 9l6 6 6-6',wallet:'M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 7V6a2 2 0 0 1 2-2h11M16 14h1',hist:'M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 3'};
 const ic=(k,c='i')=>`<svg class="${c}" viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[k]||''}"/></svg>`;
 const NAV=[
  ['',[['tableau','Tableau de bord','dash'],['chantiers','Projets','proj'],['gantt','Planification Gantt','gantt'],['resultat','Compte de résultat projet','res'],['budgets','Suivi budgets','bud'],['depenses','Dépenses','dep'],['journal','Journal de chantier','jr']]],
  ['Trésorerie',[['comptes','Comptes caisse & banque','bank'],['tresorerie','Journal de trésorerie','tr'],['mouvements','Opérations caisse & banque','wallet']]],
+ ['Comptabilité',[['journalc','Journal comptable','book'],['grandlivre','Grand livre','list'],['balance','Balance','scale'],['tva','Déclaration de TVA','pct'],['cpc','Compte de produits et charges','res'],['ecritures','Écritures manuelles','pen'],['plancpt','Plan comptable','set']]],
  ['Suivi client & ventes',[['clients','Clients','cli'],['rentabilite','Rentabilité clients','rent'],['devis','Devis','doc'],['factures','Factures','fac'],['paiements','Paiements clients','pay']]],
  ['Achats & fournisseurs',[['fournisseurs','Fournisseurs','four'],['achats','Achats & matériaux','ach']]],
  ['Stock',[['articles','Articles & stock','box'],['stockmvt','Mouvements de stock','tr']]],
@@ -578,7 +582,7 @@ const NAV=[
  ['',[['parametres','Paramètres','set']]]
 ];
 const VT={},VS={};NAV.forEach(([s,its])=>its.forEach(([k,t])=>{VT[k]=t;VS[k]=s}));
-const SUB={tableau:'Vue d’ensemble de vos projets',chantiers:'Gérez vos projets de construction et d’aménagement',gantt:'Vue chronologique des tâches de chaque projet',resultat:'Résultats par projet : chiffre d’affaires, charges et marge (lecture seule)',budgets:'Comparaison en temps réel entre budgets prévus et dépenses réelles',depenses:'Transport, loyer, carburant, location et autres frais',journal:'Travaux réalisés, météo et effectif, jour par jour',comptes:'Vos caisses et comptes bancaires, avec le solde à jour',tresorerie:'Tous les mouvements de caisse et de banque, avec le solde après chaque opération',mouvements:'Règlements fournisseurs, salaires, apports, virements…',clients:'Votre portefeuille clients',rentabilite:'Chiffre d’affaires, encaissements et marge par client',devis:'Devis envoyés, acceptés ou refusés',factures:'Facturation et suivi des encaissements',paiements:'Encaissements clients : virements, chèques, effets, espèces',fournisseurs:'Vos fournisseurs et leurs achats',achats:'Achats de matériaux et fournitures par projet',soustraitants:'Contrats, règlements et assurances des sous-traitants',salaries:'Votre équipe et les coûts horaires',heures:'Heures travaillées par salarié et par projet',masse:'Heures et coût de la main-d’œuvre par mois',materiel:'Engins, véhicules, coffrages et outillage : emplacement et entretien',parametres:'Informations de la société, paie, espace partagé et sauvegardes',articles:'Matériaux en dépôt : quantités, valeur et alertes de stock bas',stockmvt:'Entrées, sorties vers les chantiers, retours et inventaires',bulletins:'Bulletins mensuels : CNSS, AMO, IR et net à payer, avec PDF',documents:'Contrats, plans, permis, PV, attestations et photos, par projet ou par client'};
+const SUB={tableau:'Vue d’ensemble de vos projets',chantiers:'Gérez vos projets de construction et d’aménagement',gantt:'Vue chronologique des tâches de chaque projet',resultat:'Résultats par projet : chiffre d’affaires, charges et marge (lecture seule)',budgets:'Comparaison en temps réel entre budgets prévus et dépenses réelles',depenses:'Transport, loyer, carburant, location et autres frais',journal:'Travaux réalisés, météo et effectif, jour par jour',comptes:'Vos caisses et comptes bancaires, avec le solde à jour',tresorerie:'Tous les mouvements de caisse et de banque, avec le solde après chaque opération',mouvements:'Règlements fournisseurs, salaires, apports, virements…',clients:'Votre portefeuille clients',rentabilite:'Chiffre d’affaires, encaissements et marge par client',devis:'Devis envoyés, acceptés ou refusés',factures:'Facturation et suivi des encaissements',paiements:'Encaissements clients : virements, chèques, effets, espèces',fournisseurs:'Vos fournisseurs et leurs achats',achats:'Achats de matériaux et fournitures par projet',soustraitants:'Contrats, règlements et assurances des sous-traitants',salaries:'Votre équipe et les coûts horaires',heures:'Heures travaillées par salarié et par projet',masse:'Heures et coût de la main-d’œuvre par mois',materiel:'Engins, véhicules, coffrages et outillage : emplacement et entretien',parametres:'Informations de la société, paie, espace partagé et sauvegardes',articles:'Matériaux en dépôt : quantités, valeur et alertes de stock bas',stockmvt:'Entrées, sorties vers les chantiers, retours et inventaires',bulletins:'Bulletins mensuels : CNSS, AMO, IR et net à payer, avec PDF',journalc:'Toutes les écritures comptables, générées automatiquement depuis vos opérations',grandlivre:'Le détail des mouvements de chaque compte, avec le solde',balance:'Totaux et soldes de tous les comptes, par classe du plan comptable',tva:'TVA collectée, TVA déductible et montant à déclarer',cpc:'Produits, charges et résultat de l’exercice',ecritures:'Écritures saisies à la main : ouverture, amortissements, régularisations…',plancpt:'Numéros de compte utilisés et réglages de TVA',documents:'Contrats, plans, permis, PV, attestations et photos, par projet ou par client'};
 let navOpen={};try{navOpen=JSON.parse(localStorage.getItem('ffc-nav')||'{}')}catch(e){}
 function buildNav(){
  $('#nav').innerHTML=NAV.map(([s,its],i)=>`<div class="ns${s&&navOpen[s]===false?' cl':''}" data-s="${esc(s)}">${s?`<button type="button" aria-expanded="${navOpen[s]!==false}">${esc(s)}${ic('chev')}</button>`:''}${its.map(([k,t,i])=>`<a class="it" href="#${k}" data-v="${k}">${ic(i)}<span>${esc(t)}</span><em></em></a>`).join('')}</div>`).join('');
@@ -865,6 +869,7 @@ function fieldHtml([k,l,t,o],v){
  else if(t=='sel')i=`<select id="${id}">${o.map(x=>`<option${x==v?' selected':''}>${esc(x)}</option>`).join('')}</select>`;
  else if(t=='ref')i=`<select id="${id}"><option value="">—</option>${sorted(o).map(r=>`<option value="${esc(r.id)}"${r.id==v?' selected':''}>${esc(r[S[o].name])}</option>`).join('')}</select>`;
  else if(t=='sug')i=`<input id="${id}" list="dl-${k}" value="${esc(v)}" autocomplete="off"><datalist id="dl-${k}">${sorted(o).map(r=>`<option value="${esc(r[S[o].name])}">`).join('')}</datalist>`;
+ else if(t=='ecr')return lignesHtml(v);
  else if(t=='month')i=`<input id="${id}" type="month" value="${esc(v)}">`;
  else if(t=='psum')return`<div class="wide" id="psum">${psumHtml(cur?.o||{})}</div>`;
  else if(t=='file')return`<label class="wide"><span>${esc(l)}</span><input id="${id}" type="file" accept="image/*,application/pdf,.doc,.docx,.xls,.xlsx,.dwg,.zip">${cur?.o?.fname?`<small class="note">Fichier actuel : ${esc(cur.o.fname)} (${sizeL(num(cur.o.size))}). Choisissez un autre fichier pour le remplacer.</small>`:'<small class="note">Photo, PDF, Word, Excel… Les photos sont réduites automatiquement. 6 Mo maximum pour les autres fichiers.</small>'}</label>`;
@@ -881,7 +886,7 @@ function lineTotals(){
 function readLines(){return[...dlg.querySelectorAll('#lb tr')].map(tr=>({d:tr.querySelector('.ld').value.trim(),q:num(tr.querySelector('.lq').value),u:tr.querySelector('.lu').value.trim(),p:num(tr.querySelector('.lp').value)})).filter(l=>l.d||l.q||l.p)}
 function collect(fields,base){
  const o={...base};
- fields.forEach(([k,,t])=>{if(t=='psum'||t=='file')return;if(t=='lines')o[k]=readLines();else{const v=$('#f-'+k).value;o[k]=t=='num'?(v.trim()===''?'':num(v)):v.trim()}});
+ fields.forEach(([k,,t])=>{if(t=='psum'||t=='file')return;if(t=='ecr'){o[k]=readE();return}if(t=='lines')o[k]=readLines();else{const v=$('#f-'+k).value;o[k]=t=='num'?(v.trim()===''?'':num(v)):v.trim()}});
  return o;
 }
 function nextNum(col,p,key='numero'){const y=today().slice(0,4),re=new RegExp('^'+p+'-'+y+'-(\\d+)$');let m=0;D[col].forEach(r=>{const x=re.exec(r[key]||'');if(x)m=Math.max(m,+x[1])});return`${p}-${y}-${String(m+1).padStart(3,'0')}`}
@@ -897,6 +902,8 @@ function defaults(col){
  if(col=='bulletins'){o.mois=month;o.anc='Automatique'}
  if(col=='stockmvt')o.quantite='';
  if(col=='documents')o.type='Autre';
+ if(col=='achats')o.tvaA=20;
+ if(col=='ecritures')o.journal='OD';
  if(col=='heures')o.heures=8;
  return o;
 }
@@ -910,6 +917,7 @@ function openForm(col,o,pre){
  dlg.showModal();
  if(col=='devis'||col=='factures')loadLibs().catch(()=>{});
  if(dlg.querySelector('#lb'))lineTotals();
+ if(dlg.querySelector('#eb'))eTot();
  const f=dlg.querySelector('input,select');if(f&&isNew)f.focus();
 }
 function validate(col,o){
@@ -920,6 +928,7 @@ function validate(col,o){
  if(col=='depenses'&&!num(o.montant))return'Indiquez le montant.';
  if(col=='mouvements'&&(!o.compte||!num(o.montant)))return'Choisissez le compte et indiquez le montant.';
  if(col=='paiements'&&(!o.facture||!num(o.montant)))return'Choisissez la facture et indiquez le montant.';
+ if(col=='ecritures'){const L=o.lignes||[],d=L.reduce((s,l)=>s+num(l.d),0),k=L.reduce((s,l)=>s+num(l.k),0);if(L.length<2)return'Une écriture comporte au moins deux lignes.';if(L.some(l=>!l.c))return'Indiquez le numéro de compte sur chaque ligne.';if(L.some(l=>l.d&&l.k))return'Une ligne est soit au débit, soit au crédit.';if(!d||Math.abs(d-k)>.005)return'L’écriture doit être équilibrée : total débit = total crédit.'}
  if(col=='bulletins'&&(!o.salarie||!o.mois))return'Choisissez le salarié et le mois.';
  if(col=='bulletins'&&D.bulletins.some(b=>b.id!=o.id&&b.salarie==o.salarie&&b.mois==o.mois))return'Un bulletin existe déjà pour ce salarié et ce mois.';
  if(col=='stockmvt'&&(!o.article||!num(o.quantite)))return'Choisissez l’article et indiquez la quantité.';
@@ -931,6 +940,7 @@ dlg.addEventListener('submit',async e=>{
  e.preventDefault();
  if(cur.col=='_soc'){const o=collect(SOC,CFG);dlg.close();await putCfg(o);toast('Informations enregistrées');return}
  if(cur.col=='_quick'){await saveQuick();return}
+ if(cur.col=='_cpt'){const o={};Object.keys(ACCD).forEach(k=>{const el=$('#f-a_'+k);if(el&&el.value.trim()&&el.value.trim()!=ACCD[k][0])o[k]=el.value.trim()});o.divers=o.admin;if(!o.divers)delete o.divers;dlg.close();await putCfg({...CFG,cpt:o,regTva:$('#f-regTva').value,perTva:$('#f-perTva').value});toast('Réglages comptables enregistrés');return}
  if(cur.col=='_paie'){const o={};PAIE.forEach(([k])=>{const v=$('#f-'+k).value.trim();if(v!=='')o[k]=num(v)});dlg.close();await putCfg({...CFG,paie:o});toast('Taux de paie enregistrés');return}
  const o=collect(S[cur.col].f,cur.o),er=validate(cur.col,o);
  if(er){$('#err').textContent=er;$('#err').style.color='var(--ba)';return}
@@ -944,7 +954,7 @@ dlg.addEventListener('submit',async e=>{
    catch(x){btn.disabled=false;btn.textContent='Enregistrer';$('#err').textContent=x.message=='trop'?'Fichier trop lourd (6 Mo maximum). Pour un PDF, compressez-le ou photographiez les pages.':'Lecture du fichier impossible.';$('#err').style.color='var(--ba)';return}}}
  dlg.close();await put(cur.col,o);toast('Enregistré');
 });
-dlg.addEventListener('input',e=>{if(e.target.closest('#lb')||e.target.id=='f-rg')lineTotals();if(cur?.col=='bulletins')bulUpd(e)});
+dlg.addEventListener('input',e=>{if(e.target.closest('#lb')||e.target.id=='f-rg')lineTotals();if(cur?.col=='bulletins')bulUpd(e);if(e.target.closest('#eb'))eTot()});
 dlg.addEventListener('change',e=>{if(cur?.col=='bulletins')bulUpd(e);if(cur?.col=='documents'&&e.target.id=='f-file'&&!$('#f-titre').value.trim()&&e.target.files[0])$('#f-titre').value=e.target.files[0].name.replace(/\.\w+$/,'')});
 function bulUpd(e){
  if((e.target.id=='f-salarie'||e.target.id=='f-mois')&&e.type=='change'){const p=prefill($('#f-salarie').value,$('#f-mois').value);if(p.base!==undefined){$('#f-base').value=p.base||'';$('#f-heures').value=p.heures||'';$('#f-jours').value=p.jours||''}}
@@ -971,6 +981,8 @@ dlg.addEventListener('click',async e=>{
   const d=collect(S.devis.f,cur.o);if(!d.client){$('#err').textContent='Choisissez d’abord le client.';return}
   const c=await put('chantiers',{...defaults('chantiers'),statut:'À venir',nom:d.objet||('Chantier '+nm('clients',d.client)),client:d.client,montant:Math.round(ht(d)),coutPrevu:''});
   d.chantier=c.id;d.statut='Accepté';await put('devis',d);dlg.close();toast('Chantier créé');location.hash='c-'+c.id;return}
+ if(t.id=='adde'){$('#eb').append($('#erow').content.cloneNode(true));eTot();$('#eb tr:last-child .ec').focus();return}
+ if(t.classList.contains('ex')){t.closest('tr').remove();if(dlg.querySelectorAll('#eb tr').length<2)$('#eb').append($('#erow').content.cloneNode(true));eTot();return}
  if(t.id=='bpdf'){exportBul(collect(S.bulletins.f,cur.o),t);return}
  if(t.id=='dopen'){openDoc(cur.o,t);return}
  if(t.id=='topay'){const f=collect(S.factures.f,cur.o);dlg.close();openForm('paiements',null,{facture:f.id,montant:Math.round(reste(f)*100)/100,mode:f.mode||'Virement'});return}
@@ -1119,6 +1131,7 @@ function paie(b){
  return{base:R2(base),ap,pa:R2(pa),brut:R2(brut),brutT:R2(brutT),pl:R2(pl),cnss:R2(cnss),ipe:R2(ipe),amo:R2(amo),fp:R2(fp),sni:R2(sni),taux:tr[1],ir:R2(ir),pers,ret:R2(ret),net:R2(brutT-ret),pat:R2(pat),cout:R2(brutT+pat),r};
 }
 const pcalc=b=>b.calc&&b.statut!='Brouillon'?b.calc:paie(b);
+const pc1=v=>(Math.round(v*10)/10).toLocaleString('fr-FR')+' %';
 const pf=v=>String(v).replace('.',',')+' %';
 const moisL=m=>{if(!m)return'';const[y,mm]=m.split('-');return MOIS[+mm-1]+' '+y};
 function prefill(salId,mois){
@@ -1219,6 +1232,124 @@ function docsView(){
  `<div class="panel">${table(rows,'documents')}</div>`;
 }
 
+/* ---------- comptabilité (plan comptable marocain, CGNC) ---------- */
+const ACCD={ventes:['7121','Ventes de travaux et prestations'],clients:['3421','Clients'],tvaF:['4455','État, TVA facturée'],achats:['6121','Achats de matériaux et fournitures'],tvaR:['34552','État, TVA récupérable sur charges'],fourn:['4411','Fournisseurs'],
+ st:['6126','Sous-traitance (achats de travaux)'],transport:['6142','Transports'],carburant:['6125','Achats non stockés (carburant)'],loyer:['6131','Locations et charges locatives'],admin:['6149','Autres charges externes'],divers:['6149','Autres charges externes'],
+ remun:['6171','Rémunérations du personnel'],chsoc:['6174','Charges sociales'],cnss:['4441','Caisse nationale de sécurité sociale'],ir:['4452','État, impôts et taxes (IR sur salaires)'],persDu:['4432','Rémunérations dues au personnel'],avance:['3431','Avances et acomptes au personnel'],
+ banque:['5141','Banques'],caisse:['5161','Caisses'],virement:['5115','Virements de fonds'],associes:['4463','Comptes d’associés créditeurs'],attente:['4718','Comptes d’attente']};
+const ACCR={ventes:'Ventes (factures clients)',clients:'Clients',tvaF:'TVA collectée',achats:'Achats de matériaux',tvaR:'TVA déductible',fourn:'Fournisseurs',st:'Sous-traitance',transport:'Dépenses : transport',carburant:'Dépenses : carburant',loyer:'Dépenses : loyer et location',admin:'Dépenses : frais administratifs',divers:'Dépenses : divers',remun:'Salaires bruts',chsoc:'Charges patronales',cnss:'CNSS et AMO',ir:'IR sur salaires',persDu:'Salaires à payer',avance:'Avances au personnel',banque:'Comptes bancaires',caisse:'Caisses',virement:'Virements internes',associes:'Apports et retraits des associés',attente:'Opérations à classer'};
+const JRN={VT:'Ventes',AC:'Achats',BQ:'Banque',CA:'Caisse',PA:'Paie',OD:'Opérations diverses'};
+const A=k=>((CFG.cpt||{})[k]||ACCD[k][0]);
+const albl=c=>{for(const k in ACCD)if(A(k)==c)return ACCD[k][1];const m=D.ecritures.flatMap(e=>e.lignes||[]).find(l=>l.c==c&&l.n);return m?m.n:''};
+const tvaA=a=>a.tvaA===undefined||a.tvaA===''?20:num(a.tvaA);
+const trA=id=>by('comptes',id)?.type=='Caisse'?A('caisse'):A('banque');
+const trJ=id=>by('comptes',id)?.type=='Caisse'?'CA':'BQ';
+const r2=v=>Math.round(num(v)*100)/100;
+const finMois=m=>{if(!m)return'';const[y,mm]=m.split('-').map(Number);return m+'-'+pad(new Date(y,mm,0).getDate())};
+function compta(){
+ const E=[];
+ const add=(date,jr,piece,lib,lines,open)=>{lines=lines.map(l=>({c:String(l.c||'').trim(),d:r2(l.d),k:r2(l.k),l:l.l||''})).filter(l=>l.d||l.k);if(lines.length)E.push({date:date||'',jr,piece:piece||'',lib,lines,open})};
+ D.factures.forEach(f=>{const h=r2(ht(f)),tv=r2(ttc(f)-ht(f));add(f.date,'VT',f.numero,'Facture '+(f.numero||'')+' · '+nm('clients',f.client),[{c:A('clients'),d:h+tv},{c:A('ventes'),k:h},{c:A('tvaF'),k:tv}],'factures:'+f.id);
+  if(num(f.encaisse))add(f.date,'BQ',f.numero,'Encaissement '+(f.numero||'')+' (acompte saisi sur la facture)',[{c:A('banque'),d:f.encaisse},{c:A('clients'),k:f.encaisse}],'factures:'+f.id)});
+ D.paiements.forEach(p=>{const f=by('factures',p.facture);add(p.date,p.compte?trJ(p.compte):'BQ',p.ref||f?.numero,'Règlement '+(f?.numero||'')+' · '+nm('clients',f?.client),[{c:p.compte?trA(p.compte):A('banque'),d:p.montant},{c:A('clients'),k:p.montant}],'paiements:'+p.id)});
+ D.achats.forEach(a=>{const h=r2(a.montant),tv=r2(h*tvaA(a)/100);add(a.date,'AC',a.ref,'Achat '+(a.fournisseur||'')+(a.objet?' · '+a.objet:''),[{c:A('achats'),d:h},{c:A('tvaR'),d:tv},{c:A('fourn'),k:h+tv}],'achats:'+a.id)});
+ const DC={Transport:'transport',Carburant:'carburant',Loyer:'loyer','Location de matériel':'loyer','Frais administratifs':'admin',Divers:'divers'};
+ D.depenses.forEach(d=>add(d.date,d.compte?trJ(d.compte):'OD',d.ref,d.libelle||d.categorie||'Dépense',[{c:A(DC[d.categorie]||'divers'),d:d.montant},{c:d.compte?trA(d.compte):A('fourn'),k:d.montant}],'depenses:'+d.id));
+ const MC={'Paiement fournisseur':'fourn','Paiement sous-traitant':'st','Salaires':'persDu','Avance au personnel':'avance','Virement interne':'virement','Apport / retrait':'associes','Autre':'attente'};
+ D.mouvements.forEach(o=>{const t=trA(o.compte),x=A(MC[o.type]||'attente'),m=o.montant;add(o.date,trJ(o.compte),o.ref,(o.type||'Opération')+(o.libelle?' · '+o.libelle:''),o.sens=='Entrée'?[{c:t,d:m},{c:x,k:m}]:[{c:x,d:m},{c:t,k:m}],'mouvements:'+o.id)});
+ D.bulletins.forEach(b=>{if(b.statut=='Brouillon'||!b.mois)return;const p=pcalc(b),n=nm('salaries',b.salarie),dt=finMois(b.mois);
+  const br=r2(p.brutT),so=r2(p.cnss+p.ipe+p.amo),ir=r2(p.ir),av=r2(b.avance),re=r2(b.retenues),net=r2(br-so-ir-av-re);
+  add(dt,'PA','Paie '+b.mois,'Paie '+moisL(b.mois)+' · '+n,[{c:A('remun'),d:br},{c:A('cnss'),k:so},{c:A('ir'),k:ir},{c:A('avance'),k:av},{c:A('attente'),k:re},{c:A('persDu'),k:net},{c:A('chsoc'),d:p.pat},{c:A('cnss'),k:p.pat}],'bulletins:'+b.id);
+  if(b.statut=='Payé'&&b.compte)add(b.datePaie||dt,trJ(b.compte),'Paie '+b.mois,'Salaire versé '+moisL(b.mois)+' · '+n,[{c:A('persDu'),d:net},{c:trA(b.compte),k:net}],'bulletins:'+b.id)});
+ D.ecritures.forEach(e=>add(e.date,e.journal||'OD',e.piece,e.libelle||'Écriture manuelle',e.lignes||[],'ecritures:'+e.id));
+ E.sort((a,b)=>String(a.date).localeCompare(String(b.date))||String(a.jr).localeCompare(String(b.jr)));
+ return E;
+}
+let _cp=null;const CP=()=>_cp||(_cp=compta());
+const cLines=v=>CP().filter(e=>inR(e.date,v)&&(!fv(v,'jr')||e.jr==fv(v,'jr'))).flatMap(e=>e.lines.map(l=>({...e,...l})));
+const optAcc=()=>[...new Set(CP().flatMap(e=>e.lines.map(l=>l.c)))].sort().map(c=>[c,c+' · '+(albl(c)||'')]);
+const per=(v,y0)=>fdate(v,'du','Du')+fdate(v,'au','Au');
+function journalc(){
+ const v='journalc',L=cLines(v).filter(l=>!fv(v,'cpt')||l.c==fv(v,'cpt'));
+ const td=L.reduce((s,l)=>s+l.d,0),tk=L.reduce((s,l)=>s+l.k,0),ok=Math.abs(td-tk)<.05;
+ return head(v,`<button id="csv">${ic('doc')}Exporter pour le comptable (Excel)</button><button class="pri" data-new="ecritures">+ Écriture manuelle</button>`)+
+ fpanel(fsel(v,'jr','Journal',Object.entries(JRN))+fsel(v,'cpt','Compte',optAcc())+per(v))+
+ `<div class="kpis">${kpi('book','Écritures',new Set(L.map(l=>l.open+l.date+l.jr)).size,L.length+' lignes')}${kpi('tr','Total débit',dh(td))}${kpi('tr','Total crédit',dh(tk))}${kpi(ok?'scale':'warn','Équilibre',ok?'Équilibré':'Écart '+dh(td-tk),'débit = crédit',ok?'good':'hot')}</div>
+ <div class="panel"><h2>${ic('book')} Journal</h2>${L.length?`<div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Jnl</th><th>Pièce</th><th>Compte</th><th>Libellé</th><th class="n">Débit</th><th class="n">Crédit</th></tr></thead><tbody>${L.slice(0,800).map(l=>`<tr data-open="${esc(l.open)}"><td>${fd(l.date)}</td><td><span class="b">${esc(l.jr)}</span></td><td>${esc(l.piece)}</td><td>${two(l.c,albl(l.c))}</td><td>${esc(l.l||l.lib)}</td><td class="n">${l.d?nf(l.d):''}</td><td class="n">${l.k?nf(l.k):''}</td></tr>`).join('')}</tbody><tfoot><tr><td>Total</td><td></td><td></td><td></td><td></td><td class="n">${nf(td)}</td><td class="n">${nf(tk)}</td></tr></tfoot></table></div>${L.length>800?'<p class="note">800 premières lignes affichées ; l’export Excel contient tout.</p>':''}`:'<p class="empty">Aucune écriture sur la période.</p>'}
+ <p class="note">Écritures générées automatiquement à partir des factures, paiements clients, achats, dépenses, opérations de caisse et banque et bulletins de paie (validés ou payés). Touchez une ligne pour ouvrir la pièce d’origine.</p></div>`;
+}
+function grandlivre(){
+ const v='grandlivre',L=cLines(v),cs=[...new Set(L.map(l=>l.c))].sort().filter(c=>!fv(v,'cpt')||c==fv(v,'cpt'));
+ const blocks=cs.map(c=>{let s=0;const rows=L.filter(l=>l.c==c);const td=rows.reduce((a,l)=>a+l.d,0),tk=rows.reduce((a,l)=>a+l.k,0);
+  return`<div class="panel"><div class="sec"><h2>${esc(c)} · ${esc(albl(c)||'Compte')}</h2><span class="b ${td-tk>=0?'in':'wa'}">Solde ${td-tk>=0?'débiteur':'créditeur'} ${dh(Math.abs(td-tk))}</span></div><div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Jnl</th><th>Pièce</th><th>Libellé</th><th class="n">Débit</th><th class="n">Crédit</th><th class="n">Solde</th></tr></thead><tbody>${rows.map(l=>{s+=l.d-l.k;return`<tr data-open="${esc(l.open)}"><td>${fd(l.date)}</td><td>${esc(l.jr)}</td><td>${esc(l.piece)}</td><td>${esc(l.l||l.lib)}</td><td class="n">${l.d?nf(l.d):''}</td><td class="n">${l.k?nf(l.k):''}</td><td class="n">${nf(Math.abs(s))} ${s>=0?'D':'C'}</td></tr>`}).join('')}</tbody><tfoot><tr><td>Total</td><td></td><td></td><td></td><td class="n">${nf(td)}</td><td class="n">${nf(tk)}</td><td class="n">${nf(Math.abs(td-tk))} ${td-tk>=0?'D':'C'}</td></tr></tfoot></table></div></div>`}).join('');
+ return head(v)+fpanel(fsel(v,'cpt','Compte',optAcc())+fsel(v,'jr','Journal',Object.entries(JRN))+per(v))+(blocks||'<div class="panel"><p class="empty">Aucune écriture sur la période.</p></div>');
+}
+const CLS={1:'Financement permanent',2:'Actif immobilisé',3:'Actif circulant',4:'Passif circulant',5:'Trésorerie',6:'Charges',7:'Produits',8:'Résultats'};
+function balance(){
+ const v='balance',L=cLines(v),m={};L.forEach(l=>{(m[l.c]=m[l.c]||{d:0,k:0});m[l.c].d+=l.d;m[l.c].k+=l.k});
+ const cs=Object.keys(m).sort();let T={d:0,k:0,sd:0,sc:0},h='',cur='';
+ const sub={};cs.forEach(c=>{const x=m[c],s=x.d-x.k;const k=c[0];sub[k]=sub[k]||{d:0,k:0,sd:0,sc:0};[sub[k],T].forEach(o=>{o.d+=x.d;o.k+=x.k;if(s>=0)o.sd+=s;else o.sc-=s})});
+ cs.forEach(c=>{const x=m[c],s=x.d-x.k;if(c[0]!=cur){if(cur)h+=`<tr style="background:var(--soft)"><td><b>Total classe ${cur}</b></td><td class="n"><b>${nf(sub[cur].d)}</b></td><td class="n"><b>${nf(sub[cur].k)}</b></td><td class="n"><b>${nf(sub[cur].sd)}</b></td><td class="n"><b>${nf(sub[cur].sc)}</b></td></tr>`;cur=c[0];h+=`<tr><td colspan="5" style="padding-top:16px"><b>Classe ${cur} · ${CLS[cur]||''}</b></td></tr>`}
+  h+=`<tr data-fbgo="${esc(c)}"><td>${two(c,albl(c))}</td><td class="n">${nf(x.d)}</td><td class="n">${nf(x.k)}</td><td class="n">${s>0.004?nf(s):''}</td><td class="n">${s<-0.004?nf(-s):''}</td></tr>`});
+ if(cur)h+=`<tr style="background:var(--soft)"><td><b>Total classe ${cur}</b></td><td class="n"><b>${nf(sub[cur].d)}</b></td><td class="n"><b>${nf(sub[cur].k)}</b></td><td class="n"><b>${nf(sub[cur].sd)}</b></td><td class="n"><b>${nf(sub[cur].sc)}</b></td></tr>`;
+ const ok=Math.abs(T.d-T.k)<.05;
+ return head(v,`<button id="csvb">${ic('doc')}Exporter la balance (Excel)</button>`)+fpanel(fsel(v,'jr','Journal',Object.entries(JRN))+per(v))+
+ `<div class="kpis">${kpi('tr','Total débit',dh(T.d))}${kpi('tr','Total crédit',dh(T.k))}${kpi(ok?'scale':'warn','Balance',ok?'Équilibrée':'Écart '+dh(T.d-T.k),cs.length+' comptes mouvementés',ok?'good':'hot')}</div>
+ <div class="panel"><h2>${ic('scale')} Balance générale</h2>${cs.length?`<div class="scroll"><table class="stack w1"><thead><tr><th>Compte</th><th class="n">Mouvements débit</th><th class="n">Mouvements crédit</th><th class="n">Solde débiteur</th><th class="n">Solde créditeur</th></tr></thead><tbody>${h}</tbody><tfoot><tr><td>Total général</td><td class="n">${nf(T.d)}</td><td class="n">${nf(T.k)}</td><td class="n">${nf(T.sd)}</td><td class="n">${nf(T.sc)}</td></tr></tfoot></table></div>`:'<p class="empty">Aucune écriture sur la période.</p>'}<p class="note">Touchez un compte pour ouvrir son grand livre. Les soldes de départ des caisses et banques ne sont pas repris : faites saisir l’écriture d’ouverture par votre comptable (Écritures manuelles).</p></div>`;
+}
+function tvaPeriods(){const t=CFG.perTva=='Trimestrielle',o=[],d=new Date();for(let i=0;i<12;i++){if(t){const q=Math.floor(d.getMonth()/3)-i,y=d.getFullYear()+Math.floor(q/4),qq=((q%4)+4)%4;const a=y+'-'+pad(qq*3+1)+'-01',b=finMois(y+'-'+pad(qq*3+3));o.push([a+'|'+b,'T'+(qq+1)+' '+y])}else{const m=new Date(d.getFullYear(),d.getMonth()-i,1);const k=ymd(m).slice(0,7);o.push([k+'-01|'+finMois(k),MOIS[m.getMonth()]+' '+m.getFullYear()])}}return[...new Map(o.map(x=>[x[0],x])).values()]}
+function tvaView(){
+ const v='tva',P=tvaPeriods(),sel=fv(v,'p')||P[0][0],[a,b]=sel.split('|'),enc=CFG.regTva!='Débits',inP=d=>d&&d>=a&&d<=b,rt=tva();
+ const col=[];
+ if(enc){D.paiements.filter(p=>inP(p.date)).forEach(p=>{const f=by('factures',p.facture);col.push([p.date,'Encaissement '+(f?.numero||''),nm('clients',f?.client),num(p.montant)/(1+rt/100),num(p.montant)*rt/(100+rt)])});D.factures.filter(f=>num(f.encaisse)&&inP(f.date)).forEach(f=>col.push([f.date,'Acompte '+f.numero,nm('clients',f.client),num(f.encaisse)/(1+rt/100),num(f.encaisse)*rt/(100+rt)]))}
+ else D.factures.filter(f=>inP(f.date)).forEach(f=>col.push([f.date,'Facture '+f.numero,nm('clients',f.client),ht(f),ttc(f)-ht(f)]));
+ const ded=D.achats.filter(x=>inP(x.date)&&(!enc||x.paye=='Oui')).map(x=>[x.date,(x.fournisseur||'')+(x.objet?' · '+x.objet:''),x.ref||'',num(x.montant),num(x.montant)*tvaA(x)/100,tvaA(x)]);
+ const nonp=enc?D.achats.filter(x=>inP(x.date)&&x.paye!='Oui'):[];
+ const C1=col.reduce((s,x)=>s+x[4],0),C2=ded.reduce((s,x)=>s+x[4],0),due=C1-C2;
+ const [by_,bm]=b.split('-').map(Number),lim=new Date(by_,bm,0);
+ const tb=(h,rows)=>rows.length?`<div class="scroll"><table class="stack"><thead><tr>${h.map((x,i)=>`<th${i>2?' class="n"':''}>${x}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`:'<p class="empty">Rien sur la période.</p>';
+ return head(v,`<button id="tvaset">${ic('set')}Régime : ${enc?'encaissements':'débits'} · ${CFG.perTva=='Trimestrielle'?'trimestrielle':'mensuelle'}</button>`)+
+ `<div class="panel"><div class="flt"><label><span>Période</span><select data-f="p">${P.map(([k,l])=>`<option value="${k}"${k==sel?' selected':''}>${l}</option>`).join('')}</select></label></div><p class="note">À déclarer et payer sur le portail SIMPL-TVA de la DGI avant la fin du mois suivant la période (au plus tard le ${fd(ymd(lim))}).</p></div>
+ <div class="kpis">${kpi('fac','TVA collectée',dh(C1),enc?'sur les encaissements':'sur les factures émises')}${kpi('ach','TVA déductible',dh(C2),'sur les achats'+(enc?' payés':''))}${kpi(due>=0?'warn':'pay',due>=0?'TVA à payer':'Crédit de TVA',dh(Math.abs(due)),due>=0?'à verser à la DGI':'reportable sur la période suivante',due>=0?'hot':'good')}</div>
+ <div class="grid2"><div class="panel"><h2>${ic('fac')} TVA collectée</h2>${tb(['Date','Opération','Client','Base HT','TVA'],col.map(x=>`<tr><td>${fd(x[0])}</td><td>${esc(x[1])}</td><td>${esc(x[2])}</td><td class="n">${nf(x[3])}</td><td class="n">${nf(x[4])}</td></tr>`))}</div>
+ <div class="panel"><h2>${ic('ach')} TVA déductible</h2>${tb(['Date','Fournisseur','Facture','Base HT','TVA'],ded.map(x=>`<tr><td>${fd(x[0])}</td><td>${esc(x[1])}</td><td>${esc(x[2])}</td><td class="n">${nf(x[3])}</td><td class="n">${nf(x[4])} <small>${x[5]} %</small></td></tr>`))}${nonp.length?`<p class="note">${nonp.length} achat(s) non payé(s) sur la période (${dh(nonp.reduce((s,x)=>s+num(x.montant)*tvaA(x)/100,0))} de TVA) : déductibles seulement après paiement, marquez-les « Payé » dans Achats.</p>`:''}</div></div>
+ <p class="note">Calcul indicatif au taux de ${rt} % sur les ventes. La TVA des dépenses diverses (transport, loyer…) n’est pas déduite ici : saisissez ces factures dans Achats si elles portent de la TVA récupérable. Faites valider la déclaration par votre comptable.</p>`;
+}
+function cpc(){
+ const v='cpc',ys=[...new Set(CP().map(e=>String(e.date).slice(0,4)).filter(Boolean))].sort().reverse();const y=fv(v,'an')||ys[0]||today().slice(0,4);
+ const L=CP().filter(e=>String(e.date).startsWith(y)).flatMap(e=>e.lines);
+ const g={};L.forEach(l=>{const c=l.c[0];if(c!='6'&&c!='7')return;g[l.c]=(g[l.c]||0)+(c=='7'?l.k-l.d:l.d-l.k)});
+ const P=Object.entries(g).filter(([c])=>c[0]=='7').sort(),Ch=Object.entries(g).filter(([c])=>c[0]=='6').sort();
+ const tp=P.reduce((s,x)=>s+x[1],0),tc=Ch.reduce((s,x)=>s+x[1],0),res=tp-tc;
+ const row=([c,m])=>`<tr><td>${two(albl(c)||'Compte '+c,c)}</td><td class="n">${nf(m)}</td><td class="n">${tp?pc1((m/tp)*100):''}</td></tr>`;
+ const months=[];for(let i=1;i<=12;i++){const k=y+'-'+pad(i);const Lm=CP().filter(e=>String(e.date).startsWith(k)).flatMap(e=>e.lines);const p=Lm.filter(l=>l.c[0]=='7').reduce((s,l)=>s+l.k-l.d,0),c=Lm.filter(l=>l.c[0]=='6').reduce((s,l)=>s+l.d-l.k,0);months.push([MOIS[i-1],p,c,p-c])}
+ return head(v,`<label style="display:flex;gap:8px;align-items:center"><span style="color:var(--mut);font-size:13px">Exercice</span><select data-f="an" style="width:auto">${(ys.length?ys:[y]).map(x=>`<option${x==y?' selected':''}>${x}</option>`).join('')}</select></label>`)+
+ `<div class="kpis">${kpi('fac','Produits d’exploitation',dh(tp),'chiffre d’affaires HT '+y)}${kpi('dep','Charges d’exploitation',dh(tc))}${kpi('res',res>=0?'Résultat (bénéfice)':'Résultat (perte)',sdh(res),tp?'marge '+pc1((res/tp)*100):'',res>=0?'good':'hot')}</div>
+ <div class="grid2"><div class="panel"><h2>${ic('res')} Compte de produits et charges ${y}</h2><div class="scroll"><table class="stack w1"><thead><tr><th>Rubrique</th><th class="n">Montant HT</th><th class="n">% du CA</th></tr></thead><tbody>
+ <tr><td colspan="3"><b>Produits d’exploitation</b></td></tr>${P.map(row).join('')||'<tr><td colspan="3" class="note">Aucun</td></tr>'}<tr style="background:var(--soft)"><td><b>Total des produits</b></td><td class="n"><b>${nf(tp)}</b></td><td></td></tr>
+ <tr><td colspan="3" style="padding-top:16px"><b>Charges d’exploitation</b></td></tr>${Ch.map(row).join('')||'<tr><td colspan="3" class="note">Aucune</td></tr>'}<tr style="background:var(--soft)"><td><b>Total des charges</b></td><td class="n"><b>${nf(tc)}</b></td><td class="n">${tp?pc1((tc/tp)*100):''}</td></tr>
+ </tbody><tfoot><tr><td>Résultat avant impôt</td><td class="n">${sdh(res)}</td><td class="n">${tp?pc1((res/tp)*100):''}</td></tr></tfoot></table></div>
+ <p class="note">Résultat d’exploitation indicatif, avant dotations aux amortissements, charges financières et impôt sur les sociétés, que votre comptable ajoute à la clôture.</p></div>
+ <div class="panel"><h2>${ic('cal')} Par mois</h2><div class="scroll"><table class="stack"><thead><tr><th>Mois</th><th class="n">Produits</th><th class="n">Charges</th><th class="n">Résultat</th></tr></thead><tbody>${months.map(m=>`<tr><td>${m[0]}</td><td class="n">${nf(m[1])}</td><td class="n">${nf(m[2])}</td><td class="n">${sdh(m[3])}</td></tr>`).join('')}</tbody></table></div></div></div>`;
+}
+function plancpt(){
+ const v='plancpt';
+ return head(v,`<button class="pri" id="cptset">Modifier les comptes et la TVA</button>`)+`<div class="panel"><h2>${ic('set')} Réglages</h2><div class="kv"><span>Régime de TVA</span><div>${CFG.regTva=='Débits'?'Débits (TVA due à la facturation)':'Encaissements (TVA due à l’encaissement)'}</div><span>Périodicité de la déclaration</span><div>${CFG.perTva=='Trimestrielle'?'Trimestrielle':'Mensuelle'}</div><span>Taux de TVA sur les ventes</span><div>${tva()} %</div></div></div>
+ <div class="panel"><h2>${ic('list')} Comptes utilisés pour les écritures automatiques</h2><div class="scroll"><table class="stack w1"><thead><tr><th>Opération</th><th>N° de compte</th><th>Intitulé</th></tr></thead><tbody>${Object.keys(ACCD).filter(k=>k!='divers').map(k=>`<tr><td>${esc(ACCR[k])}</td><td><b>${esc(A(k))}</b>${(CFG.cpt||{})[k]?' <span class="b wa">modifié</span>':''}</td><td>${esc(ACCD[k][1])}</td></tr>`).join('')}</tbody></table></div><p class="note">Numéros du plan comptable général marocain (CGNC). Votre comptable peut les adapter à sa propre nomenclature.</p></div>`;
+}
+function exportCsv(name,head_,rows){
+ const q=v=>{v=v==null?'':String(v);return/[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};const n=v=>v===''||v==null?'':(Math.round(num(v)*100)/100).toFixed(2).replace('.',',');
+ const txt='﻿'+[head_,...rows.map(r=>r.map((x,i)=>typeof x=='number'?n(x):x))].map(r=>r.map(q).join(';')).join('\r\n');
+ saveBlob(new Blob([txt],{type:'text/csv;charset=utf-8'}),name);
+}
+function lignesHtml(ls){
+ const row=l=>`<tr><td><input class="ec" list="dl-acc" value="${esc(l.c)}" aria-label="Compte" inputmode="numeric"></td><td><input class="el" value="${esc(l.l)}" aria-label="Libellé"></td><td><input class="ed" inputmode="decimal" value="${l.d?esc(l.d):''}" aria-label="Débit"></td><td><input class="ek" inputmode="decimal" value="${l.k?esc(l.k):''}" aria-label="Crédit"></td><td><button type="button" class="ex" style="min-height:40px;padding:4px 12px" aria-label="Supprimer la ligne">×</button></td></tr>`;
+ const accs=[...new Set([...Object.keys(ACCD).map(A),...CP().flatMap(e=>e.lines.map(l=>l.c))])].sort();
+ return`<div class="wide lines"><div class="scroll"><table><thead><tr><th style="width:120px">Compte</th><th>Libellé</th><th style="width:120px">Débit</th><th style="width:120px">Crédit</th><th></th></tr></thead><tbody id="eb">${(ls&&ls.length?ls:[{},{}]).map(row).join('')}</tbody></table></div><datalist id="dl-acc">${accs.map(c=>`<option value="${esc(c)}">${esc(albl(c))}</option>`).join('')}</datalist><button type="button" id="adde">+ Ligne</button><div class="tot" id="etot"></div><template id="erow">${row({})}</template></div>`;
+}
+const readE=()=>[...dlg.querySelectorAll('#eb tr')].map(tr=>({c:tr.querySelector('.ec').value.trim(),l:tr.querySelector('.el').value.trim(),d:num(tr.querySelector('.ed').value),k:num(tr.querySelector('.ek').value)})).filter(l=>l.c||l.d||l.k);
+function eTot(){const L=readE(),d=L.reduce((s,l)=>s+l.d,0),k=L.reduce((s,l)=>s+l.k,0);$('#etot').innerHTML=`Débit ${nf(d)} · Crédit ${nf(k)}<br><b style="color:${Math.abs(d-k)<.005&&d>0?'var(--ok)':'var(--ba)'}">${Math.abs(d-k)<.005&&d>0?'Écriture équilibrée':'Écart '+nf(d-k)}</b>`}
+
 /* ---------- événements ---------- */
 let tmr;
 function toast(m,undo){
@@ -1233,6 +1364,10 @@ document.addEventListener('click',async e=>{
  {const sb=e.target.closest('.ns>button');if(sb){const ns=sb.parentElement,k=ns.dataset.s,cl=!ns.classList.contains('cl');ns.classList.toggle('cl',cl);sb.setAttribute('aria-expanded',!cl);navOpen[k]=!cl;try{localStorage.setItem('ffc-nav',JSON.stringify(navOpen))}catch(x){}return}}
  if(e.target.closest('#refresh')){const b=e.target.closest('#refresh');b.textContent='Actualisation…';try{const r=await navigator.serviceWorker?.getRegistration();await r?.update()}catch(x){}location.reload();return}
  if(e.target.closest('#bell')&&view()=='tableau'){e.preventDefault();$('#alertes')?.scrollIntoView({behavior:'smooth'});return}
+ {const bg=e.target.closest('[data-fbgo]');if(bg){F.grandlivre={...(F.grandlivre||{}),cpt:bg.dataset.fbgo,du:fv('balance','du'),au:fv('balance','au')};location.hash='grandlivre';return}}
+ if(e.target.closest('#csv')){const v='journalc',L=cLines(v).filter(l=>!fv(v,'cpt')||l.c==fv(v,'cpt'));if(!L.length){toast('Aucune écriture à exporter.');return}exportCsv('journal-comptable-ffc-building-'+today()+'.csv',['Date','Journal','Piece','Compte','Intitule du compte','Libelle','Debit','Credit'],L.map(l=>[fd(l.date),l.jr,l.piece,l.c,albl(l.c),l.l||l.lib,l.d||'',l.k||'']));return}
+ if(e.target.closest('#csvb')){const m={};cLines('balance').forEach(l=>{(m[l.c]=m[l.c]||{d:0,k:0});m[l.c].d+=l.d;m[l.c].k+=l.k});exportCsv('balance-ffc-building-'+today()+'.csv',['Compte','Intitule','Debit','Credit','Solde debiteur','Solde crediteur'],Object.keys(m).sort().map(c=>{const s=m[c].d-m[c].k;return[c,albl(c),m[c].d,m[c].k,s>0?s:'',s<0?-s:'']}));return}
+ if(e.target.closest('#tvaset,#cptset')){cur={col:'_cpt'};dlg.innerHTML=`<form novalidate><h2>Réglages comptables</h2><div class="fg">${fieldHtml(['regTva','Régime de TVA','sel',['Encaissements','Débits']],CFG.regTva||'Encaissements')}${fieldHtml(['perTva','Périodicité de la déclaration','sel',['Mensuelle','Trimestrielle']],CFG.perTva||'Mensuelle')}</div><h2 style="margin-top:20px;font-size:17px">Numéros de compte</h2><div class="fg">${Object.keys(ACCD).filter(k=>k!='divers').map(k=>fieldHtml(['a_'+k,ACCR[k]+' · '+ACCD[k][1],'text'],A(k))).join('')}</div><div class="foot"><button class="pri" type="submit">Enregistrer</button><button type="button" id="cx">Annuler</button></div></form>`;dlg.showModal();return}
  {const dd=e.target.closest('[data-doc]');if(dd){const d=by('documents',dd.dataset.doc);if(d)openDoc(d,dd);return}}
  if(e.target.closest('#genb')){const b=e.target.closest('#genb');b.disabled=true;await genBul();return}
  if(e.target.closest('#paie')){cur={col:'_paie'};const r=PR();dlg.innerHTML=`<form novalidate><h2>Taux de paie</h2><p class="note" style="margin:-8px 0 14px">Laissez une case vide pour revenir au taux par défaut.</p><div class="fg">${PAIE.map(([k,l])=>fieldHtml([k,l,'num'],(CFG.paie||{})[k]??'')).join('')}</div><div class="foot"><button class="pri" type="submit">Enregistrer</button><button type="button" id="cx">Annuler</button></div></form>`;PAIE.forEach(([k])=>$('#f-'+k).placeholder=String(PDEF[k]).replace('.',','));dlg.showModal();return}

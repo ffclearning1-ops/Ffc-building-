@@ -1,5 +1,5 @@
 // FFC Building : fonctionnement hors connexion
-const CACHE = 'ffc-building-v6';
+const CACHE = 'ffc-building-v7';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest',
   'firebase-config.js', 'vendor/jspdf.umd.min.js', 'vendor/jspdf.plugin.autotable.min.js',
