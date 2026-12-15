@@ -41,6 +41,13 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 #nav a.on{background:var(--br);color:#111;font-weight:700}
 #nav a em{margin-left:auto;font-style:normal;font-size:12px;color:#7d766e}#nav a.on em{color:#111;opacity:.7}
 #nav a[hidden]{display:none}
+dialog.xl{width:min(1220px,calc(100% - 16px))}
+.mlin input,.mlin select{padding:6px 7px;font-size:13px;min-height:34px}.mlin td{padding:3px 4px}.mlin .mq{white-space:nowrap;font-weight:600}
+.pck{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.pc1{border:1px solid var(--ln);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.pc1 .pt{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.pc1 .pt b{font-size:14px}.pc1 small{color:var(--mut);font-size:12.5px}
+.pl{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.chip{min-height:30px;padding:3px 11px;border-radius:99px;font-size:12.5px}.chip.add{border-style:dashed;color:var(--mut)}
 .lines.np th:nth-child(4),.lines.np td:nth-child(4),.lines.np th:nth-child(5),.lines.np td:nth-child(5),.lines.np #ltot{display:none}
 .abs table{border-collapse:separate;border-spacing:0;font-size:12px;width:max-content;min-width:100%}
 .abs th,.abs td{padding:0;min-width:24px;height:30px;text-align:center;border-bottom:1px solid var(--ln);text-transform:none;letter-spacing:0;border-radius:0}
@@ -288,6 +295,7 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const MOIS=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
 
 const ST_CH=['À venir','En cours','Suspendu','Terminé'];
+const PTYPES=[['Architecture : plans des niveaux','Distribution, cotes et surfaces : base du métré de maçonnerie, enduits et revêtements',1],['Coupes & façades','Hauteurs, acrotères, enduits extérieurs',1],['Béton armé : fondations','Semelles, longrines, gros béton',1],['Béton armé : coffrage des niveaux','Poteaux, poutres, dalles, voiles',1],['Béton armé : ferraillage','Diamètres et quantités d’acier',1],['Étude de sol (rapport géotechnique)','Type et profondeur des fondations',1],['Topographie / implantation','Terrassement, niveaux, limites du terrain',0],['Plomberie & sanitaire','Alimentation, évacuations, appareils',0],['Assainissement','Regards, canalisations, fosse',0],['Électricité','Points lumineux, prises, tableau',0],['Menuiserie','Portes et fenêtres : déductions et chiffrage',0],['Autre plan','',0]];
 const CTYPES=['Congé payé','Maladie','Accident du travail','Événement familial (payé)','Jour férié / chômé payé','Absence autorisée non payée','Absence non justifiée','Congé sans solde'];
 const DTYPES=['Contrat','Plan','Permis de construire','Devis / facture fournisseur','PV de réception','Attestation / assurance','Photo de chantier','Document administratif','Document du personnel','Autre'];
 const S={
@@ -362,6 +370,12 @@ const S={
  livraisons:{t:'Bons de livraison',n:'bon de livraison',name:'numero',sort:['date',-1],f:[
   ['numero','Numéro','text'],['date','Date','date'],['client','Client','ref','clients'],['chantier','Projet','ref','chantiers'],
   ['objet','Objet','text'],['lieu','Lieu de livraison','text'],['statut','Statut','sel',['Préparé','Livré','Signé par le client']],['lignes','Articles livrés','qlines']]},
+ plans:{t:'Plans des projets',n:'plan',name:'titre',sort:['date',-1],f:[
+  ['titre','Titre du plan (ex. : Plan RDC, Ferraillage des semelles)','text'],['type','Type de plan','sel',PTYPES.map(x=>x[0])],['chantier','Projet','ref','chantiers'],['indice','Indice (version)','text'],
+  ['date','Date du plan','date'],['auteur','Établi par (architecte, bureau d’études…)','text'],['statut','Statut','sel',['Provisoire','Validé (bon pour exécution)','Remplacé']],['file','Fichier du plan (PDF, photo, DWG)','file'],['notes','Notes','area']]},
+ metres:{t:'Métrés & estimations',n:'métré',name:'titre',sort:['date',-1],f:[
+  ['titre','Intitulé de l’étude','text'],['chantier','Projet','ref','chantiers'],['date','Date','date'],['surface','Surface de plancher totale (m²)','num'],
+  ['marge','Marge pour le devis client (%)','num'],['pertes','Pertes et chutes sur matériaux (%)','num'],['statut','Statut','sel',['Brouillon','Validé']],['lignes','Ouvrages','mlines'],['notes','Notes, hypothèses particulières','area']]},
  fournisseurs:{t:'Fournisseurs',n:'fournisseur',name:'nom',sort:['nom',1],f:[
   ['nom','Raison sociale','text'],['categorie','Catégorie','sel',['Matériaux','Quincaillerie','Location','Transport','Services','Autre']],['contact','Contact','text'],['tel','Téléphone','text'],
   ['email','E-mail','text'],['adresse','Adresse','text'],['ice','ICE','text'],['rib','RIB','text']]}
@@ -394,7 +408,7 @@ function cost(id){
  return{mo,ach,st,dep,tot:mo+ach+st+dep};
 }
 const facCh=id=>D.factures.filter(f=>f.chantier==id);
-const STC={'Terminé':'ok','Payée':'ok','Accepté':'ok','Oui':'ok','Bon':'ok','En cours':'in','Envoyé':'wa','En attente':'wa','Partielle':'wa','À réviser':'wa','Non':'wa','En retard':'ba','Refusé':'ba','En panne':'ba','Suspendu':'ba','Validée':'ok','Bloquée':'ba','À venir':'wa','Entrée':'ok','Sortie':'ba','Caisse':'wa','Banque':'in','Brouillon':'wa','Validé':'in','Payé':'ok','Stock bas':'ba','Demandé':'wa','Livré':'ok','Livré partiellement':'wa','Annulé':'ba','Préparé':'wa','Signé par le client':'ok'};
+const STC={'Terminé':'ok','Payée':'ok','Accepté':'ok','Oui':'ok','Bon':'ok','En cours':'in','Envoyé':'wa','En attente':'wa','Partielle':'wa','À réviser':'wa','Non':'wa','En retard':'ba','Refusé':'ba','En panne':'ba','Suspendu':'ba','Validée':'ok','Bloquée':'ba','À venir':'wa','Entrée':'ok','Sortie':'ba','Caisse':'wa','Banque':'in','Brouillon':'wa','Validé':'in','Payé':'ok','Stock bas':'ba','Demandé':'wa','Livré':'ok','Livré partiellement':'wa','Annulé':'ba','Préparé':'wa','Signé par le client':'ok','Provisoire':'wa','Validé (bon pour exécution)':'ok','Remplacé':''};
 const badge=t=>t?`<span class="b ${STC[t]||''}">${esc(t)}</span>`:'';
 const pc=(v,red)=>{v=Math.max(0,num(v));return`<div class="pc"><div class="bar${red?' r':''}"><i style="width:${Math.min(100,v)}%"></i></div><span>${Math.round(v)} %</span></div>`};
 const two=(a,b)=>`${esc(a)}${b?`<small>${esc(b)}</small>`:''}`;
@@ -425,12 +439,14 @@ const C={
  conges:[['Salarié',r=>two(nm('salaries',r.salarie),r.type)],['Période',r=>two(fd(r.du)+(r.au&&r.au!=r.du?' → '+fd(r.au):''),r.motif)],['Jours',r=>qf(cJ(r))+' j',1],['Statut',r=>badge(r.statut)]],
  commandes:[['N°',r=>two(r.numero,r.objet)],['Fournisseur',r=>esc(r.fournisseur)],['Projet',r=>esc(nm('chantiers',r.chantier))],['Date',r=>fd(r.date)],['Statut',r=>badge(r.statut)],['Total HT',r=>dh(ht(r)),1]],
  livraisons:[['N°',r=>two(r.numero,r.objet)],['Client',r=>esc(nm('clients',r.client))],['Projet',r=>esc(nm('chantiers',r.chantier))],['Date',r=>fd(r.date)],['Articles',r=>(r.lignes||[]).length,1],['Statut',r=>badge(r.statut)]],
+ plans:[['Plan',r=>two(r.titre,r.type)],['Projet',r=>two(nm('chantiers',r.chantier),r.auteur)],['Indice',r=>r.indice?`<b>${esc(r.indice)}</b>`:''],['Date',r=>fd(r.date)],['Statut',r=>badge(r.statut)],['Fichier',r=>r.fname?esc(sizeL(num(r.size))):'—',1]],
+ metres:[['Étude',r=>two(r.titre,nm('chantiers',r.chantier))],['Date',r=>fd(r.date)],['Ouvrages',r=>(r.lignes||[]).length,1],['Coût estimé HT',r=>dh(metCalc(r).tot),1],['Vente conseillée HT',r=>dh(metCalc(r).vente),1],['Statut',r=>badge(r.statut)]],
  fournisseurs:[['Fournisseur',r=>two(r.nom,r.categorie)],['Contact',r=>two(r.contact,r.tel)],['Achats HT',r=>dh(achF(r.nom).reduce((s,a)=>s+num(a.montant),0)),1],['Reste à payer HT',r=>{const v=achF(r.nom).filter(a=>a.paye!='Oui').reduce((s,a)=>s+num(a.montant),0);return v?`<b class="neg">${dh(v)}</b>`:dh(0)},1]]
 };
 C.chantiers[0]=['Projet',r=>two(r.nom,[r.code,nm('clients',r.client)].filter(Boolean).join(' · '))];
 function table(rows,col,cols=C[col]){
  if(!rows.length)return'<p class="empty">Rien pour l’instant.</p>';
- return`<div class="scroll"><table class="stack"><thead><tr>${cols.map(c=>`<th${c[2]?' class="n"':''}>${c[0]}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr data-${col=='chantiers'?'go':'open'}="${col=='chantiers'?'c-'+esc(r.id):col+':'+esc(r.id)}">${cols.map(c=>`<td${c[2]?' class="n"':''}>${c[1](r)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+ return`<div class="scroll"><table class="stack"><thead><tr>${cols.map(c=>`<th${c[2]?' class="n"':''}>${c[0]}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr data-${col=='chantiers'||col=='metres'?'go':'open'}="${col=='chantiers'?'c-'+esc(r.id):col=='metres'?'m-'+esc(r.id):col+':'+esc(r.id)}">${cols.map(c=>`<td${c[2]?' class="n"':''}>${c[1](r)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 }
 function sorted(c,rows=D[c]){const [k,d]=S[c].sort;return[...rows].sort((a,b)=>String(a[k]??'').localeCompare(String(b[k]??''),'fr')*d)}
 
@@ -449,7 +465,7 @@ async function put(col,o){
  return o;
 }
 async function del(col,id){
- if(col=='documents'){const d=by('documents',id);if(d&&d.fname)setTimeout(()=>{if(!by('documents',id))fileDel(id,d.chunks)},9000)}
+ if(col=='documents'||col=='plans'){const d=by(col,id);if(d&&d.fname)setTimeout(()=>{if(!by(col,id))fileDel(id,d.chunks)},9000)}
  D[col]=D[col].filter(x=>x.id!=id);render();
  if(db){try{await db.doc(col+'/'+id).delete()}catch(e){toast('Échec de la suppression')}}else saveLocal();
 }
@@ -546,28 +562,29 @@ function connect(){
 
 /* ---------- vues ---------- */
 const main=$('#main');
-const CV={cnss:cnssView,gantt,resultat,budgets,tresorerie,rentabilite,masse,journalc,grandlivre,balance,tva:tvaView,cpc,plancpt};
-const view=()=>{const h=decodeURIComponent(location.hash.slice(1));return h&&(S[h]||CV[h]||h=='tableau'||h=='parametres'||h.startsWith('c-'))?h:'tableau'};
+const CV={prixlib,cnss:cnssView,gantt,resultat,budgets,tresorerie,rentabilite,masse,journalc,grandlivre,balance,tva:tvaView,cpc,plancpt};
+const view=()=>{const h=decodeURIComponent(location.hash.slice(1));return h&&(S[h]||CV[h]||h=='tableau'||h=='parametres'||h.startsWith('c-')||h.startsWith('m-'))?h:'tableau'};
 const Q={};
 let raf=0;
 function render(){_tr=null;_cp=null;if(!raf)raf=requestAnimationFrame(()=>{raf=0;draw()})}
 function draw(){
- const v=view(),nv=v.startsWith('c-')?'chantiers':v;
+ const v=view(),nv=v.startsWith('c-')?'chantiers':v.startsWith('m-')?'metres':v;
  for(const a of document.querySelectorAll('#nav a')){a.classList.toggle('on',a.dataset.v==nv);const e=a.querySelector('em');if(e)e.textContent=D[a.dataset.v]?.length||''}
  const pc0=v.startsWith('c-')?by('chantiers',v.slice(2)):null;
  $('#crumb').innerHTML=`<a href="#tableau">Accueil</a>${VS[nv]?` › <span>${esc(VS[nv])}</span>`:''}${nv!='tableau'?` › ${pc0?`<a href="#chantiers">Projets</a> › <b>${esc(pc0.nom)}</b>`:`<b>${esc(VT[nv]||'')}</b>`}`:' › <b>Tableau de bord</b>'}`;
  const al=alerts().length;$('#bn').textContent=al||'';
  if(main.dataset.v!==v){
   main.dataset.v=v;
-  main.innerHTML=S[v]?`<div class="ph"><div><h1>${esc(VT[v]||S[v].t)}</h1><p class="sub">${esc(SUB[v]||'')}</p></div><div class="act"><input id="q" type="search" placeholder="${v=='chantiers'?'Rechercher par nom, code ou client…':'Rechercher…'}" aria-label="Rechercher" value="${esc(Q[v]||'')}">${v=='heures'?'<button id="quick">Saisie de la journée</button>':''}<button class="pri" data-new="${v}">+ ${({conges:'Nouvelle absence',commandes:'Nouveau bon de commande',livraisons:'Nouveau bon de livraison',devis:'Nouveau devis',chantiers:'Nouveau projet',factures:'Nouvelle facture',paiements:'Nouveau paiement',taches:'Nouvelle tâche'})[v]||'Ajouter'}</button></div></div><div id="dyn"></div>`:'<div id="dyn"></div>';
+  main.innerHTML=S[v]?`<div class="ph"><div><h1>${esc(VT[v]||S[v].t)}</h1><p class="sub">${esc(SUB[v]||'')}</p></div><div class="act"><input id="q" type="search" placeholder="${v=='chantiers'?'Rechercher par nom, code ou client…':'Rechercher…'}" aria-label="Rechercher" value="${esc(Q[v]||'')}">${v=='heures'?'<button id="quick">Saisie de la journée</button>':''}<button class="pri" data-new="${v}">+ ${({plans:'Nouveau plan',metres:'Nouveau métré',conges:'Nouvelle absence',commandes:'Nouveau bon de commande',livraisons:'Nouveau bon de livraison',devis:'Nouveau devis',chantiers:'Nouveau projet',factures:'Nouvelle facture',paiements:'Nouveau paiement',taches:'Nouvelle tâche'})[v]||'Ajouter'}</button></div></div><div id="dyn"></div>`:'<div id="dyn"></div>';
   window.scrollTo(0,0);
   if(v!='tableau'&&v!='parametres'){try{localStorage.setItem('ffc-last',v)}catch(e){}}
  }
- {const r=$('#resume'),l=localStorage.getItem('ffc-last');const lv=l&&l.startsWith('c-')?'chantiers':l;r.hidden=!l||l==v||!VT[lv];if(!r.hidden){r.href='#'+l;r.innerHTML=ic('hist')+'Reprendre : '+esc(l.startsWith('c-')?(by('chantiers',l.slice(2))?.nom||'Projet'):VT[lv])}}
+ {const r=$('#resume'),l=localStorage.getItem('ffc-last');const lv=l&&l.startsWith('c-')?'chantiers':l&&l.startsWith('m-')?'metres':l;r.hidden=!l||l==v||!VT[lv];if(!r.hidden){r.href='#'+l;r.innerHTML=ic('hist')+'Reprendre : '+esc(l.startsWith('c-')?(by('chantiers',l.slice(2))?.nom||'Projet'):l.startsWith('m-')?(by('metres',l.slice(2))?.titre||'Métré'):VT[lv])}}
  const dyn=$('#dyn');
  if(v=='tableau')dyn.innerHTML=dash();
  else if(v=='parametres')dyn.innerHTML=settings();
  else if(v.startsWith('c-'))dyn.innerHTML=detail(v.slice(2));
+ else if(v.startsWith('m-'))dyn.innerHTML=metreDetail(v.slice(2));
  else if(CV[v]){const g0=$('.gantt'),sl=g0?g0.scrollLeft:null;dyn.innerHTML=CV[v]();const g=$('.gantt');if(g){const td=g.querySelector('th.td');g.scrollLeft=sl!==null?sl:td?Math.max(0,td.offsetLeft-240-26*7):0}}
  else dyn.innerHTML=list(v);
 }
@@ -578,6 +595,7 @@ function list(c){
  const n=rows.length,more=n>300;if(more)rows=rows.slice(0,300);
  if(c=='chantiers')return projets(rows);
  if(c=='documents')return docsView();
+ if(c=='plans')return plansView();
  if(c=='articles'&&D.articles.length){const low=D.articles.filter(lowStk);rows.sort((a,b)=>lowStk(b)-lowStk(a))}
  if(c=='bulletins'){const m=fv('bulletins','mois')||month;rows=rows.filter(b=>!fv('bulletins','mois')||b.mois==m)}
  let extra='';
@@ -585,6 +603,7 @@ function list(c){
  if(c=='articles')extra=`<div class="kpis">${kpi('box','Articles',D.articles.length,D.stockmvt.length+' mouvements')}${kpi('wallet','Valeur du stock HT',dh(D.articles.reduce((s,a)=>s+Math.max(0,stk(a.id))*num(a.prix),0)),'au prix moyen')}${kpi('warn','Articles en stock bas',D.articles.filter(lowStk).length,'sous le minimum',D.articles.some(lowStk)?'hot':'')}</div><div class="foot" style="margin:0 0 16px;border:0;padding:0"><button data-new="stockmvt" data-pre='{"type":"Entrée (achat / réception)"}'>+ Entrée en stock</button><button data-new="stockmvt" data-pre='{"type":"Sortie vers chantier"}'>+ Sortie vers chantier</button></div>`;
  if(c=='bulletins'){const m=fv('bulletins','mois')||month,bs=D.bulletins.filter(b=>b.mois==m),P=bs.map(pcalc);extra=`<div class="panel"><h2>${ic('fac')} Paie du mois</h2><div class="flt"><label><span>Mois</span><input type="month" id="genm" data-f="mois" value="${esc(m)}"></label><div><button class="pri" id="genb" style="width:100%">Préparer les bulletins de ${esc(moisL(m))}</button></div></div><p class="note">Crée un bulletin « Brouillon » pour chaque salarié actif, avec les heures pointées du mois. Vérifiez puis passez-les en « Validé » ou « Payé ».</p></div><div class="kpis">${kpi('rh','Bulletins',bs.length,moisL(m))}${kpi('fac','Total brut',dh(P.reduce((s,p)=>s+p.brutT,0)))}${kpi('pay','Total net à payer',dh(P.reduce((s,p)=>s+p.net,0)),bs.filter(b=>b.statut=='Payé').length+' payé(s)','good')}${kpi('bank','Coût employeur',dh(P.reduce((s,p)=>s+p.cout,0)),'charges patronales '+dh(P.reduce((s,p)=>s+p.pat,0)))}</div>`}
  if(c=='conges')extra=congesExtra();
+ if(c=='metres')extra=metresExtra();
  if(c=='commandes'){const a=D.commandes.filter(x=>x.statut=='Envoyé'||x.statut=='Livré partiellement');extra=`<p class="sub" style="margin-bottom:14px">${a.length} commande${a.length>1?'s':''} en attente de livraison, pour ${dh(a.reduce((s,x)=>s+ht(x),0))} HT.</p>`}
  if(c=='livraisons'){const a=D.livraisons.filter(x=>x.statut!='Signé par le client');extra=`<p class="sub" style="margin-bottom:14px">${a.length} bon${a.length>1?'s':''} pas encore signé${a.length>1?'s':''} par le client.</p>`}
  if(c=='paiements'){const m=D.paiements.filter(p=>String(p.date).startsWith(month));extra=`<p class="sub" style="margin-bottom:14px">Ce mois-ci : ${dh(m.reduce((s,p)=>s+num(p.montant),0))} encaissés en ${m.length} paiement${m.length>1?'s':''}.</p>`}
@@ -595,10 +614,11 @@ function list(c){
  return extra+`<div class="panel">${table(rows,c)}${more?`<p class="note">300 premières lignes sur ${n}. Affinez la recherche.</p>`:''}</div>`;
 }
 /* ---------- menu, icônes ---------- */
-const IC={truck:'M2 6h12v10H2zM14 9h4l3 3v4h-7M6 19a2 2 0 1 0 0-.01M17 19a2 2 0 1 0 0-.01',clip:'M9 3h6v3H9zM7 4.5H5V21h14V4.5h-2M8.5 11h7M8.5 15h7M8.5 18h4',shield:'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4',book:'M4 4a2 2 0 0 1 2-2h14v18H6a2 2 0 0 0-2 2zM4 22V4M8 7h8M8 11h8',list:'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01',scale:'M12 3v18M7 21h10M5 7h14M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0z',pct:'M19 5L5 19M7 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4M17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4',pen:'M4 20h4L19 9l-4-4L4 16zM14 6l4 4',box:'M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8',folder:'M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',dash:'M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z',proj:'M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6',gantt:'M4 5h9M8 12h11M6 19h7',res:'M4 19V5M4 19h16M8 15l3-4 3 2 5-6',bud:'M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6',dep:'M3 6h18v13H3zM3 10h18M7 15h4',jr:'M6 3h10l3 3v15H6zM9 9h7M9 13h7M9 17h4',bank:'M3 10l9-6 9 6M5 10v8M10 10v8M14 10v8M19 10v8M3 21h18',tr:'M4 7h14l-3-3M20 17H6l3 3',mv:'M12 5v14M5 12h14',cli:'M16 20v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1M9.5 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M21 20v-1a4 4 0 0 0-3-3.9M16 4.1a3.5 3.5 0 0 1 0 6.8',rent:'M3 17l6-6 4 4 8-8M15 7h6v6',doc:'M7 3h7l5 5v13H7zM14 3v5h5',fac:'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6',pay:'M2 6h20v12H2zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6',four:'M2 7h12v10H2zM14 10h4l3 3v4h-7M6 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4M17 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4',ach:'M3 4h2l2.5 11h11L21 7H6.2M9 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2M18 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2',st:'M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.5-.5-.5-2.5z',rh:'M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1',clock:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M12 7v5l3 2',mass:'M5 20V10M11 20V4M17 20v-7M2 20h20',mat:'M2 17V8h10v9M12 11h4l4 3v3h-1.5M2 17h2.5M8.5 17h6M6.5 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4M16.5 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4',set:'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6a7 7 0 0 0 0 2.4l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2',search:'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14M21 21l-4.3-4.3',bell:'M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10.3 20a2 2 0 0 0 3.4 0',menu:'M4 6h16M4 12h16M4 18h16',refresh:'M21 12a9 9 0 1 1-2.6-6.4M21 4v5h-5',out:'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9',pin:'M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11M12 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4',cal:'M4 5h16v16H4zM4 10h16M9 3v4M15 3v4',user:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M5 21a7 7 0 0 1 14 0',warn:'M12 3l10 18H2zM12 10v5M12 18h0',chev:'M6 9l6 6 6-6',wallet:'M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 7V6a2 2 0 0 1 2-2h11M16 14h1',hist:'M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 3'};
+const IC={map:'M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14',ruler:'M3 17L17 3l4 4L7 21zM7 13l2 2M10 10l2 2M13 7l2 2',tag:'M3 12V4h8l10 10-8 8zM7.5 7.5h.01',truck:'M2 6h12v10H2zM14 9h4l3 3v4h-7M6 19a2 2 0 1 0 0-.01M17 19a2 2 0 1 0 0-.01',clip:'M9 3h6v3H9zM7 4.5H5V21h14V4.5h-2M8.5 11h7M8.5 15h7M8.5 18h4',shield:'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4',book:'M4 4a2 2 0 0 1 2-2h14v18H6a2 2 0 0 0-2 2zM4 22V4M8 7h8M8 11h8',list:'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01',scale:'M12 3v18M7 21h10M5 7h14M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0z',pct:'M19 5L5 19M7 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4M17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4',pen:'M4 20h4L19 9l-4-4L4 16zM14 6l4 4',box:'M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8',folder:'M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',dash:'M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z',proj:'M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6',gantt:'M4 5h9M8 12h11M6 19h7',res:'M4 19V5M4 19h16M8 15l3-4 3 2 5-6',bud:'M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6',dep:'M3 6h18v13H3zM3 10h18M7 15h4',jr:'M6 3h10l3 3v15H6zM9 9h7M9 13h7M9 17h4',bank:'M3 10l9-6 9 6M5 10v8M10 10v8M14 10v8M19 10v8M3 21h18',tr:'M4 7h14l-3-3M20 17H6l3 3',mv:'M12 5v14M5 12h14',cli:'M16 20v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1M9.5 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M21 20v-1a4 4 0 0 0-3-3.9M16 4.1a3.5 3.5 0 0 1 0 6.8',rent:'M3 17l6-6 4 4 8-8M15 7h6v6',doc:'M7 3h7l5 5v13H7zM14 3v5h5',fac:'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6',pay:'M2 6h20v12H2zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6',four:'M2 7h12v10H2zM14 10h4l3 3v4h-7M6 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4M17 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4',ach:'M3 4h2l2.5 11h11L21 7H6.2M9 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2M18 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2',st:'M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.5-.5-.5-2.5z',rh:'M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1',clock:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M12 7v5l3 2',mass:'M5 20V10M11 20V4M17 20v-7M2 20h20',mat:'M2 17V8h10v9M12 11h4l4 3v3h-1.5M2 17h2.5M8.5 17h6M6.5 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4M16.5 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4',set:'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6a7 7 0 0 0 0 2.4l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2',search:'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14M21 21l-4.3-4.3',bell:'M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10.3 20a2 2 0 0 0 3.4 0',menu:'M4 6h16M4 12h16M4 18h16',refresh:'M21 12a9 9 0 1 1-2.6-6.4M21 4v5h-5',out:'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9',pin:'M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11M12 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4',cal:'M4 5h16v16H4zM4 10h16M9 3v4M15 3v4',user:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M5 21a7 7 0 0 1 14 0',warn:'M12 3l10 18H2zM12 10v5M12 18h0',chev:'M6 9l6 6 6-6',wallet:'M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 7V6a2 2 0 0 1 2-2h11M16 14h1',hist:'M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 3'};
 const ic=(k,c='i')=>`<svg class="${c}" viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[k]||''}"/></svg>`;
 const NAV=[
  ['',[['tableau','Tableau de bord','dash'],['chantiers','Projets','proj'],['gantt','Planification Gantt','gantt'],['resultat','Compte de résultat projet','res'],['budgets','Suivi budgets','bud'],['depenses','Dépenses','dep'],['journal','Journal de chantier','jr']]],
+ ['Études & métrés',[['plans','Plans des projets','map'],['metres','Métrés & estimations','ruler'],['prixlib','Bibliothèque de prix','tag']]],
  ['Trésorerie',[['comptes','Comptes caisse & banque','bank'],['tresorerie','Journal de trésorerie','tr'],['mouvements','Opérations caisse & banque','wallet']]],
  ['Comptabilité',[['journalc','Journal comptable','book'],['grandlivre','Grand livre','list'],['balance','Balance','scale'],['tva','Déclaration de TVA','pct'],['cpc','Compte de produits et charges','res'],['ecritures','Écritures manuelles','pen'],['plancpt','Plan comptable','set']]],
  ['Suivi client & ventes',[['clients','Clients','cli'],['rentabilite','Rentabilité clients','rent'],['devis','Devis','doc'],['livraisons','Bons de livraison','truck'],['factures','Factures','fac'],['paiements','Paiements clients','pay']]],
@@ -611,7 +631,7 @@ const NAV=[
  ['',[['parametres','Paramètres','set']]]
 ];
 const VT={},VS={};NAV.forEach(([s,its])=>its.forEach(([k,t])=>{VT[k]=t;VS[k]=s}));
-const SUB={tableau:'Vue d’ensemble de vos projets',chantiers:'Gérez vos projets de construction et d’aménagement',gantt:'Vue chronologique des tâches de chaque projet',resultat:'Résultats par projet : chiffre d’affaires, charges et marge (lecture seule)',budgets:'Comparaison en temps réel entre budgets prévus et dépenses réelles',depenses:'Transport, loyer, carburant, location et autres frais',journal:'Travaux réalisés, météo et effectif, jour par jour',comptes:'Vos caisses et comptes bancaires, avec le solde à jour',tresorerie:'Tous les mouvements de caisse et de banque, avec le solde après chaque opération',mouvements:'Règlements fournisseurs, salaires, apports, virements…',clients:'Votre portefeuille clients',rentabilite:'Chiffre d’affaires, encaissements et marge par client',devis:'Devis envoyés, acceptés ou refusés',factures:'Facturation et suivi des encaissements',paiements:'Encaissements clients : virements, chèques, effets, espèces',fournisseurs:'Vos fournisseurs et leurs achats',achats:'Achats de matériaux et fournitures par projet',soustraitants:'Contrats, règlements et assurances des sous-traitants',salaries:'Votre équipe et les coûts horaires',heures:'Heures travaillées par salarié et par projet',masse:'Heures et coût de la main-d’œuvre par mois',materiel:'Engins, véhicules, coffrages et outillage : emplacement et entretien',parametres:'Informations de la société, paie, espace partagé et sauvegardes',articles:'Matériaux en dépôt : quantités, valeur et alertes de stock bas',stockmvt:'Entrées, sorties vers les chantiers, retours et inventaires',bulletins:'Bulletins mensuels : CNSS, AMO, IR et net à payer, avec PDF',journalc:'Toutes les écritures comptables, générées automatiquement depuis vos opérations',grandlivre:'Le détail des mouvements de chaque compte, avec le solde',balance:'Totaux et soldes de tous les comptes, par classe du plan comptable',tva:'TVA collectée, TVA déductible et montant à déclarer',cpc:'Produits, charges et résultat de l’exercice',ecritures:'Écritures saisies à la main : ouverture, amortissements, régularisations…',plancpt:'Numéros de compte utilisés et réglages de TVA',conges:'Congés payés, maladies et absences : planning du mois et soldes par salarié',cnss:'Préparation de la déclaration mensuelle CNSS à partir des bulletins de paie',commandes:'Commandes de matériaux aux fournisseurs, avec PDF',livraisons:'Bons de livraison à faire signer par le client, avec PDF',documents:'Contrats, plans, permis, PV, attestations et photos, par projet ou par client'};
+const SUB={tableau:'Vue d’ensemble de vos projets',chantiers:'Gérez vos projets de construction et d’aménagement',gantt:'Vue chronologique des tâches de chaque projet',resultat:'Résultats par projet : chiffre d’affaires, charges et marge (lecture seule)',budgets:'Comparaison en temps réel entre budgets prévus et dépenses réelles',depenses:'Transport, loyer, carburant, location et autres frais',journal:'Travaux réalisés, météo et effectif, jour par jour',comptes:'Vos caisses et comptes bancaires, avec le solde à jour',tresorerie:'Tous les mouvements de caisse et de banque, avec le solde après chaque opération',mouvements:'Règlements fournisseurs, salaires, apports, virements…',clients:'Votre portefeuille clients',rentabilite:'Chiffre d’affaires, encaissements et marge par client',devis:'Devis envoyés, acceptés ou refusés',factures:'Facturation et suivi des encaissements',paiements:'Encaissements clients : virements, chèques, effets, espèces',fournisseurs:'Vos fournisseurs et leurs achats',achats:'Achats de matériaux et fournitures par projet',soustraitants:'Contrats, règlements et assurances des sous-traitants',salaries:'Votre équipe et les coûts horaires',heures:'Heures travaillées par salarié et par projet',masse:'Heures et coût de la main-d’œuvre par mois',materiel:'Engins, véhicules, coffrages et outillage : emplacement et entretien',parametres:'Informations de la société, paie, espace partagé et sauvegardes',articles:'Matériaux en dépôt : quantités, valeur et alertes de stock bas',stockmvt:'Entrées, sorties vers les chantiers, retours et inventaires',bulletins:'Bulletins mensuels : CNSS, AMO, IR et net à payer, avec PDF',journalc:'Toutes les écritures comptables, générées automatiquement depuis vos opérations',grandlivre:'Le détail des mouvements de chaque compte, avec le solde',balance:'Totaux et soldes de tous les comptes, par classe du plan comptable',tva:'TVA collectée, TVA déductible et montant à déclarer',cpc:'Produits, charges et résultat de l’exercice',ecritures:'Écritures saisies à la main : ouverture, amortissements, régularisations…',plancpt:'Numéros de compte utilisés et réglages de TVA',plans:'Architecture, béton armé, coupes, réseaux, étude de sol… : le dossier de plans de chaque projet',metres:'Avant-métré des ouvrages, quantités de matériaux, liste d’achats et coût estimé',prixlib:'Vos prix de matériaux et de main-d’œuvre, et les hypothèses de calcul des métrés',conges:'Congés payés, maladies et absences : planning du mois et soldes par salarié',cnss:'Préparation de la déclaration mensuelle CNSS à partir des bulletins de paie',commandes:'Commandes de matériaux aux fournisseurs, avec PDF',livraisons:'Bons de livraison à faire signer par le client, avec PDF',documents:'Contrats, plans, permis, PV, attestations et photos, par projet ou par client'};
 let navOpen={};try{navOpen=JSON.parse(localStorage.getItem('ffc-nav')||'{}')}catch(e){}
 function buildNav(){
  $('#nav').innerHTML=NAV.map(([s,its],i)=>`<div class="ns${s&&navOpen[s]===false?' cl':''}" data-s="${esc(s)}">${s?`<button type="button" aria-expanded="${navOpen[s]!==false}">${esc(s)}${ic('chev')}</button>`:''}${its.map(([k,t,i])=>`<a class="it" href="#${k}" data-v="${k}">${ic(i)}<span>${esc(t)}</span><em></em></a>`).join('')}</div>`).join('');
@@ -866,6 +886,8 @@ function detail(id){
  ${sec('Devis','devis',sorted('devis',D.devis.filter(d=>d.chantier==id)),C.devis.filter(x=>x[0]!='Client'))}
  ${sec('Achats','achats',sorted('achats',D.achats.filter(a=>a.chantier==id)),C.achats.filter(x=>x[0]!='Chantier'))}
  ${sec('Sorties de stock','stockmvt',sorted('stockmvt',D.stockmvt.filter(a=>a.chantier==id)),C.stockmvt.filter(x=>x[0]!='Projet'))}
+ ${sec('Plans','plans',sorted('plans',D.plans.filter(a=>a.chantier==id)),C.plans.filter(x=>x[0]!='Projet'))}
+ ${sec('Métrés & estimations','metres',sorted('metres',D.metres.filter(a=>a.chantier==id)),C.metres.map((x,i)=>i?x:['Étude',r=>esc(r.titre)]))}
  ${sec('Documents','documents',sorted('documents',D.documents.filter(a=>a.chantier==id)),C.documents.filter(x=>x[0]!='Rattaché à'))}
  ${sec('Dépenses','depenses',sorted('depenses',D.depenses.filter(a=>a.chantier==id)),C.depenses.filter(x=>x[0]!='Projet'))}
  ${sec('Sous-traitants','soustraitants',sorted('soustraitants',D.soustraitants.filter(a=>a.chantier==id)),C.soustraitants.filter(x=>x[0]!='Chantier'))}
@@ -898,6 +920,7 @@ function fieldHtml([k,l,t,o],v){
  const id='f-'+k;let i;
  if(t=='lines')return linesHtml(v);
  if(t=='qlines')return linesHtml(v,1);
+ if(t=='mlines')return mlinesHtml(v);
  if(t=='area')i=`<textarea id="${id}" rows="3">${esc(v)}</textarea>`;
  else if(t=='sel')i=`<select id="${id}">${o.map(x=>`<option${x==v?' selected':''}>${esc(x)}</option>`).join('')}</select>`;
  else if(t=='ref')i=`<select id="${id}"><option value="">—</option>${sorted(o).map(r=>`<option value="${esc(r.id)}"${r.id==v?' selected':''}>${esc(r[S[o].name])}</option>`).join('')}</select>`;
@@ -905,7 +928,7 @@ function fieldHtml([k,l,t,o],v){
  else if(t=='ecr')return lignesHtml(v);
  else if(t=='month')i=`<input id="${id}" type="month" value="${esc(v)}">`;
  else if(t=='psum')return`<div class="wide" id="psum">${psumHtml(cur?.o||{})}</div>`;
- else if(t=='file')return`<label class="wide"><span>${esc(l)}</span><input id="${id}" type="file" accept="image/*,application/pdf,.doc,.docx,.xls,.xlsx,.dwg,.zip">${cur?.o?.fname?`<small class="note">Fichier actuel : ${esc(cur.o.fname)} (${sizeL(num(cur.o.size))}). Choisissez un autre fichier pour le remplacer.</small>`:'<small class="note">Photo, PDF, Word, Excel… Les photos sont réduites automatiquement. 6 Mo maximum pour les autres fichiers.</small>'}</label>`;
+ else if(t=='file')return`<label class="wide"><span>${esc(l)}</span><input id="${id}" type="file" accept="image/*,application/pdf,.doc,.docx,.xls,.xlsx,.dwg,.zip">${cur?.o?.fname?`<small class="note">Fichier actuel : ${esc(cur.o.fname)} (${sizeL(num(cur.o.size))}). Choisissez un autre fichier pour le remplacer.</small>`:'<small class="note">Photo, PDF, Word, Excel… Les photos sont réduites automatiquement. '+(cur?.col=='plans'?'15':'6')+' Mo maximum pour les autres fichiers.</small>'}</label>`;
  else if(t=='num')i=`<input id="${id}" inputmode="decimal" value="${v===undefined||v===null?'':esc(v)}">`;
  else i=`<input id="${id}" type="${t=='date'?'date':'text'}" value="${esc(v)}">`;
  return`<label class="${t=='area'?'wide':''}"><span>${esc(l)}</span>${i}</label>`;
@@ -919,7 +942,7 @@ function lineTotals(){
 function readLines(){return[...dlg.querySelectorAll('#lb tr')].map(tr=>({d:tr.querySelector('.ld').value.trim(),q:num(tr.querySelector('.lq').value),u:tr.querySelector('.lu').value.trim(),p:num(tr.querySelector('.lp').value)})).filter(l=>l.d||l.q||l.p)}
 function collect(fields,base){
  const o={...base};
- fields.forEach(([k,,t])=>{if(t=='psum'||t=='file')return;if(t=='ecr'){o[k]=readE();return}if(t=='lines'||t=='qlines')o[k]=readLines();else{const v=$('#f-'+k).value;o[k]=t=='num'?(v.trim()===''?'':num(v)):v.trim()}});
+ fields.forEach(([k,,t])=>{if(t=='psum'||t=='file')return;if(t=='mlines'){o[k]=readM();return}if(t=='ecr'){o[k]=readE();return}if(t=='lines'||t=='qlines')o[k]=readLines();else{const v=$('#f-'+k).value;o[k]=t=='num'?(v.trim()===''?'':num(v)):v.trim()}});
  return o;
 }
 function nextNum(col,p,key='numero'){const y=today().slice(0,4),re=new RegExp('^'+p+'-'+y+'-(\\d+)$');let m=0;D[col].forEach(r=>{const x=re.exec(r[key]||'');if(x)m=Math.max(m,+x[1])});return`${p}-${y}-${String(m+1).padStart(3,'0')}`}
@@ -941,6 +964,8 @@ function defaults(col){
  if(col=='commandes')o.numero=nextNum('commandes','BC');
  if(col=='livraisons')o.numero=nextNum('livraisons','BL');
  if(col=='conges'){o.du=t;o.au=t}
+ if(col=='plans')o.indice='A';
+ if(col=='metres'){o.marge=20;o.pertes=5}
  return o;
 }
 let cur=null;
@@ -948,9 +973,10 @@ function openForm(col,o,pre){
  const isNew=!o;o=o?{...o}:{...defaults(col),...(pre||{})};
  if(!S[col].f.some(f=>f[0]=='client'))delete o.client;
  cur={col,o,isNew};if(col=='bulletins'&&isNew&&o.salarie&&!o.base)Object.assign(o,prefill(o.salarie,o.mois));
- const x=col=='commandes'?`<button type="button" id="pdf">PDF</button><button type="button" id="toach">Enregistrer comme achat</button>`:col=='livraisons'?`<button type="button" id="pdf">PDF</button><button type="button" id="bltofac">Transformer en facture</button>`:col=='devis'?`<button type="button" id="pdf">PDF</button><button type="button" id="apv">Aperçu</button><button type="button" id="tofac">Transformer en facture</button>${o.chantier?'':'<button type="button" id="toch">Créer le chantier</button>'}`:col=='factures'?`<button type="button" id="pdf">PDF</button><button type="button" id="apv">Aperçu</button>${isNew?'':'<button type="button" id="topay">+ Paiement reçu</button>'}<button type="button" id="tobl">Bon de livraison</button>`:col=='chantiers'&&!isNew?'<button type="button" data-goc>Ouvrir la fiche</button>':col=='bulletins'?'<button type="button" id="bpdf">PDF du bulletin</button>':col=='documents'&&o.fname?'<button type="button" id="dopen">Ouvrir le fichier</button>':'';
+ const x=col=='commandes'?`<button type="button" id="pdf">PDF</button><button type="button" id="toach">Enregistrer comme achat</button>`:col=='livraisons'?`<button type="button" id="pdf">PDF</button><button type="button" id="bltofac">Transformer en facture</button>`:col=='devis'?`<button type="button" id="pdf">PDF</button><button type="button" id="apv">Aperçu</button><button type="button" id="tofac">Transformer en facture</button>${o.chantier?'':'<button type="button" id="toch">Créer le chantier</button>'}`:col=='factures'?`<button type="button" id="pdf">PDF</button><button type="button" id="apv">Aperçu</button>${isNew?'':'<button type="button" id="topay">+ Paiement reçu</button>'}<button type="button" id="tobl">Bon de livraison</button>`:col=='chantiers'&&!isNew?'<button type="button" data-goc>Ouvrir la fiche</button>':col=='bulletins'?'<button type="button" id="bpdf">PDF du bulletin</button>':(col=='documents'||col=='plans')&&o.fname?'<button type="button" id="dopen">Ouvrir le fichier</button>':'';
  dlg.innerHTML=`<form id="frm" novalidate><h2>${isNew?(col=='devis'?'Nouveau devis':'Ajouter : '+S[col].n):esc(o[S[col].name]||S[col].n)}</h2><div class="fg">${S[col].f.map(f=>fieldHtml(f,o[f[0]])).join('')}</div><p class="note" id="err"></p><div class="foot"><button class="pri" type="submit">Enregistrer</button><button type="button" id="cx">Annuler</button>${x}${isNew?'':'<button type="button" class="del sp" id="rm">Supprimer</button>'}</div></form>`;
- dlg.showModal();
+ dlg.className=col=='metres'?'xl':'';dlg.showModal();
+ if(dlg.querySelector('#mb'))mUpd();
  if(['devis','factures','commandes','livraisons'].includes(col))loadLibs().catch(()=>{});
  if(dlg.querySelector('#lb'))lineTotals();
  if(dlg.querySelector('#eb'))eTot();
@@ -981,21 +1007,23 @@ dlg.addEventListener('submit',async e=>{
  if(cur.col=='_soc'){const o=collect(SOC,CFG);dlg.close();await putCfg(o);toast('Informations enregistrées');return}
  if(cur.col=='_quick'){await saveQuick();return}
  if(cur.col=='_cpt'){const o={};Object.keys(ACCD).forEach(k=>{const el=$('#f-a_'+k);if(el&&el.value.trim()&&el.value.trim()!=ACCD[k][0])o[k]=el.value.trim()});o.divers=o.admin;if(!o.divers)delete o.divers;dlg.close();await putCfg({...CFG,cpt:o,regTva:$('#f-regTva').value,perTva:$('#f-perTva').value});toast('Réglages comptables enregistrés');return}
+ if(cur.col=='_prix'||cur.col=='_hyp'){const isP=cur.col=='_prix',src=isP?PRX:HYPD,o={};Object.keys(src).forEach(k=>{const v=$('#f-p_'+k).value.trim();if(v!==''&&num(v)!=(isP?src[k][2]:src[k][1]))o[k]=num(v)});dlg.close();await putCfg({...CFG,[isP?'prix':'hyp']:o});toast(isP?'Prix enregistrés':'Hypothèses enregistrées');return}
  if(cur.col=='_paie'){const o={};PAIE.forEach(([k])=>{const v=$('#f-'+k).value.trim();if(v!=='')o[k]=num(v)});dlg.close();await putCfg({...CFG,paie:o});toast('Taux de paie enregistrés');return}
  const o=collect(S[cur.col].f,cur.o),er=validate(cur.col,o);
  if(er){$('#err').textContent=er;$('#err').style.color='var(--ba)';return}
  if(cur.col=='bulletins'){if(o.statut=='Payé'&&!o.datePaie)o.datePaie=today();o.calc=paie(o)}
  if(cur.col=='stockmvt'&&o.type=='Entrée (achat / réception)'&&num(o.prix)){const a=by('articles',o.article);if(a&&!num(a.prix))put('articles',{...a,prix:num(o.prix)})}
- if(cur.col=='documents'){const fi=$('#f-file')?.files?.[0];
+ if(cur.col=='documents'||cur.col=='plans'){const fi=$('#f-file')?.files?.[0];
   if(!fi&&!o.fname&&!o.notes){$('#err').textContent='Joignez un fichier ou une photo.';$('#err').style.color='var(--ba)';return}
   if(fi){const btn=dlg.querySelector('button[type=submit]');btn.disabled=true;btn.textContent='Envoi du fichier…';
-   try{if(!o.id)o.id=uid();const r=await readFile(fi);const old=cur.isNew?0:o.chunks;const n=await fileSave(o.id,r.b64);if(old>n)for(let i=n;i<old;i++)try{db&&await db.doc('fichiers/'+o.id+'_'+i).delete()}catch(x){}
+   try{if(!o.id)o.id=uid();const r=await readFile(fi,cur.col=='plans'?15e6:6e6);const old=cur.isNew?0:o.chunks;const n=await fileSave(o.id,r.b64);if(old>n)for(let i=n;i<old;i++)try{db&&await db.doc('fichiers/'+o.id+'_'+i).delete()}catch(x){}
     Object.assign(o,{fname:r.fname,mime:r.mime,size:Math.round(r.b64.length*3/4),chunks:n});if(!o.titre)o.titre=r.fname.replace(/\.\w+$/,'')}
-   catch(x){btn.disabled=false;btn.textContent='Enregistrer';$('#err').textContent=x.message=='trop'?'Fichier trop lourd (6 Mo maximum). Pour un PDF, compressez-le ou photographiez les pages.':'Lecture du fichier impossible.';$('#err').style.color='var(--ba)';return}}}
- dlg.close();await put(cur.col,o);toast('Enregistré');
+   catch(x){btn.disabled=false;btn.textContent='Enregistrer';$('#err').textContent=x.message=='trop'?'Fichier trop lourd ('+(cur.col=='plans'?15:6)+' Mo maximum). Pour un PDF, compressez-le ou photographiez les pages.':'Lecture du fichier impossible.';$('#err').style.color='var(--ba)';return}}}
+ const cc=cur.col;dlg.close();const sv=await put(cc,o);toast('Enregistré');if(cc=='metres'&&view()!='m-'+sv.id)location.hash='m-'+sv.id;
 });
-dlg.addEventListener('input',e=>{if(e.target.closest('#lb')||e.target.id=='f-rg')lineTotals();if(cur?.col=='bulletins')bulUpd(e);if(e.target.closest('#eb'))eTot()});
-dlg.addEventListener('change',e=>{if(cur?.col=='bulletins')bulUpd(e);if(cur?.col=='documents'&&e.target.id=='f-file'&&!$('#f-titre').value.trim()&&e.target.files[0])$('#f-titre').value=e.target.files[0].name.replace(/\.\w+$/,'')});
+dlg.addEventListener('input',e=>{if(e.target.closest('#lb')||e.target.id=='f-rg')lineTotals();if(cur?.col=='bulletins')bulUpd(e);if(e.target.closest('#eb'))eTot();if(e.target.closest('#mb')||e.target.id=='f-pertes')mUpd()});
+dlg.addEventListener('close',()=>{dlg.className=''});
+dlg.addEventListener('change',e=>{if(e.target.classList.contains('mo')){mSel(e.target.closest('tr'));mUpd()}if(cur?.col=='bulletins')bulUpd(e);if((cur?.col=='documents'||cur?.col=='plans')&&e.target.id=='f-file'&&!$('#f-titre').value.trim()&&e.target.files[0])$('#f-titre').value=e.target.files[0].name.replace(/\.\w+$/,'')});
 function bulUpd(e){
  if((e.target.id=='f-salarie'||e.target.id=='f-mois')&&e.type=='change'){const p=prefill($('#f-salarie').value,$('#f-mois').value);if(p.base!==undefined){cur.o.absNP=p.absNP;$('#f-base').value=p.base||'';$('#f-heures').value=p.heures||'';$('#f-jours').value=p.jours||''}}
  const o=collect(S.bulletins.f,cur.o);$('#psum').innerHTML=psumHtml(o);
@@ -1021,6 +1049,9 @@ dlg.addEventListener('click',async e=>{
   const d=collect(S.devis.f,cur.o);if(!d.client){$('#err').textContent='Choisissez d’abord le client.';return}
   const c=await put('chantiers',{...defaults('chantiers'),statut:'À venir',nom:d.objet||('Chantier '+nm('clients',d.client)),client:d.client,montant:Math.round(ht(d)),coutPrevu:''});
   d.chantier=c.id;d.statut='Accepté';await put('devis',d);dlg.close();toast('Chantier créé');location.hash='c-'+c.id;return}
+ if(t.id=='addm'){const last=[...dlg.querySelectorAll('#mb tr')].pop();$('#mb').append($('#mrow').content.cloneNode(true));const tr=[...dlg.querySelectorAll('#mb tr')].pop();if(last){tr.querySelector('.mo').value=last.querySelector('.mo').value;mSel(tr)}mUpd();tr.querySelector('.md').focus();return}
+ if(t.classList.contains('mx')){t.closest('tr').remove();if(!dlg.querySelector('#mb tr'))$('#mb').append($('#mrow').content.cloneNode(true));mUpd();return}
+ if(t.id=='prst'){const isP=cur.col=='_prix',src=isP?PRX:HYPD;Object.keys(src).forEach(k=>{const e=$('#f-p_'+k);if(e)e.value=isP?src[k][2]:src[k][1]});return}
  if(t.id=='toach'){
   const d=collect(S.commandes.f,cur.o),er=validate('commandes',d);if(er||!d.lignes.length){$('#err').textContent=er||'Ajoutez au moins une ligne.';$('#err').style.color='var(--ba)';return}
   const ex=D.achats.find(a=>a.commande&&a.commande==d.id);if(ex){dlg.close();toast('Cet achat est déjà enregistré');openForm('achats',ex);return}
@@ -1259,9 +1290,9 @@ async function fileLoad(id,n){if(db){let s='';for(let i=0;i<(n||1);i++){const x=
 async function fileDel(id,n){try{if(db){for(let i=0;i<(n||1);i++)await db.doc('fichiers/'+id+'_'+i).delete()}else await idbDo('readwrite',s=>s.delete(id))}catch(e){}}
 const b64of=buf=>{const u=new Uint8Array(buf);let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)};
 function shrink(file){return new Promise(ok=>{const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{const k=Math.min(1,1800/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(u);ok(cv.toDataURL('image/jpeg',.82).split(',')[1])};im.onerror=()=>{URL.revokeObjectURL(u);ok(null)};im.src=u})}
-async function readFile(file){
+async function readFile(file,max=6e6){
  if(/^image\/(jpeg|png|webp|heic|heif)/.test(file.type)){const j=await shrink(file);if(j)return{b64:j,mime:'image/jpeg',fname:file.name.replace(/\.\w+$/,'')+'.jpg'}}
- if(file.size>6e6)throw new Error('trop');
+ if(file.size>max)throw new Error('trop');
  return{b64:b64of(await file.arrayBuffer()),mime:file.type||'application/octet-stream',fname:file.name};
 }
 const sizeL=n=>n>=1e6?(n/1e6).toLocaleString('fr-FR',{maximumFractionDigits:1})+' Mo':Math.max(1,Math.round(n/1e3))+' Ko';
@@ -1524,6 +1555,195 @@ async function exportCnss(btn){
  finally{btn.disabled=false;btn.textContent=lbl}
 }
 
+/* ---------- études & métrés ---------- */
+const LOTS=['Terrassement','Fondations','Gros œuvre : élévation','Planchers','Maçonnerie','Enduits & revêtements','Étanchéité & peinture','Plomberie & assainissement','Électricité','Menuiserie','Divers'];
+const PRX={ciment:['Ciment CPJ45, sac de 50 kg','sac',78,'m'],sable:['Sable','m³',260,'m'],gravier:['Gravier (gravette 15/25)','m³',230,'m'],eau:['Eau de chantier','m³',12,'m'],acier:['Acier HA (fer à béton)','kg',9.8,'m'],fil:['Fil d’attache recuit','kg',18,'m'],coffrage:['Coffrage bois, réemploi compris','m²',45,'m'],tv:['Tout-venant (hérisson, remblai)','m³',120,'m'],brique:['Brique creuse 8 trous','u',2.6,'m'],hourdis:['Hourdis de 16','u',7.5,'m'],poutrelle:['Poutrelle précontrainte','ml',24,'m'],carreau:['Carrelage (fourniture)','m²',110,'m'],peinture:['Peinture, fourniture 2 couches','m²',14,'m'],etanch:['Étanchéité, fourniture et pose','m²',140,'m'],
+ moTerr:['Fouilles et remblais','m³',70,'o'],moDec:['Décapage','m²',8,'o'],moBet:['Béton non armé','m³',250,'o'],moBA:['Béton armé : coffrage, ferraillage, coulage','m³',750,'o'],moDal:['Dallage','m²',45,'o'],moPl:['Plancher corps creux','m²',90,'o'],moMac:['Maçonnerie','m²',55,'o'],moEnd:['Enduit intérieur','m²',35,'o'],moEndE:['Enduit extérieur','m²',45,'o'],moChape:['Chape','m²',25,'o'],moCar:['Pose de carrelage','m²',60,'o'],moPeint:['Peinture','m²',20,'o']};
+const HYPD={dosBA:['Béton armé : ciment (kg / m³)',350,'Dosages'],dosP:['Béton de propreté, gros béton (kg / m³)',250,'Dosages'],dosD:['Dallage (kg / m³)',300,'Dosages'],dosM:['Mortier de maçonnerie (kg / m³)',300,'Dosages'],dosE:['Mortier d’enduit (kg / m³)',400,'Dosages'],dosC:['Mortier de chape et de pose (kg / m³)',350,'Dosages'],
+ sabBet:['Sable par m³ de béton (m³)',0.4,'Composition'],grvBet:['Gravier par m³ de béton (m³)',0.8,'Composition'],eauBet:['Eau par m³ de béton (m³)',0.18,'Composition'],sabMort:['Sable par m³ de mortier (m³)',1,'Composition'],
+ raSem:['Semelles (kg d’acier / m³)',70,'Ratios d’acier'],raLon:['Longrines (kg / m³)',110,'Ratios d’acier'],raPot:['Poteaux et amorces (kg / m³)',140,'Ratios d’acier'],raPou:['Poutres (kg / m³)',130,'Ratios d’acier'],raCha:['Chaînages, acrotères (kg / m³)',90,'Ratios d’acier'],raVoi:['Voiles (kg / m³)',70,'Ratios d’acier'],raDal:['Dalles pleines (kg / m³)',90,'Ratios d’acier'],raEsc:['Escaliers (kg / m³)',100,'Ratios d’acier'],raDall:['Treillis du dallage (kg / m²)',3,'Ratios d’acier'],acPl:['Plancher corps creux (kg / m²)',2.5,'Ratios d’acier'],filR:['Fil d’attache (kg par kg d’acier)',0.01,'Ratios d’acier'],
+ vbPl:['Béton du plancher corps creux (m³ / m²)',0.07,'Planchers et maçonnerie'],hoM2:['Hourdis par m² de plancher',8.3,'Planchers et maçonnerie'],poM2:['Poutrelles par m² de plancher (ml)',1.67,'Planchers et maçonnerie'],tvDall:['Hérisson sous dallage (m³ / m²)',0.15,'Planchers et maçonnerie'],brM2:['Briques par m² de mur',12.5,'Planchers et maçonnerie'],mortMur:['Mortier par m² de mur (m³)',0.03,'Planchers et maçonnerie'],epEnd:['Épaisseur d’enduit (m)',0.02,'Planchers et maçonnerie'],mortCar:['Mortier de pose du carrelage (m³ / m²)',0.03,'Planchers et maçonnerie'],carChute:['Carrelage commandé par m² posé (chutes)',1.08,'Planchers et maçonnerie']};
+const nLL=x=>x.n*x.L*x.l,nLH=x=>x.n*x.L*x.h;
+const OUV={
+ decap:{l:'Décapage de terre végétale',lot:0,u:'m²',d:['Longueur','Largeur',''],q:nLL,mo:'moDec'},
+ fouille:{l:'Fouilles en puits ou en rigoles',lot:0,u:'m³',d:['Longueur','Largeur','Profondeur'],mo:'moTerr'},
+ remblai:{l:'Remblai compacté (tout-venant)',lot:0,u:'m³',d:['Longueur','Largeur','Épaisseur'],mo:'moTerr',mat:q=>({tv:q*1.2})},
+ propre:{l:'Béton de propreté / gros béton',lot:1,u:'m³',d:['Longueur','Largeur','Épaisseur'],dos:'dosP',mo:'moBet'},
+ semelle:{l:'Semelle isolée ou filante (BA)',lot:1,ac:'raSem',cad:0,cof:x=>2*(x.L+x.l)*x.h},
+ amorce:{l:'Amorce de poteau (BA)',lot:1,d:['Côté a','Côté b','Hauteur'],ac:'raPot',cad:.3,cof:x=>2*(x.L+x.l)*x.h},
+ longrine:{l:'Longrine (BA)',lot:1,ac:'raLon',cad:.3,cof:x=>2*x.L*x.h},
+ dallage:{l:'Dallage sur hérisson',lot:1,u:'m²',d:['Longueur','Largeur','Épaisseur béton'],q:nLL,vb:(x,q)=>q*(x.h||.1),dos:'dosD',acq:'raDall',mat:(q,H)=>({tv:q*H.tvDall}),mo:'moDal'},
+ poteau:{l:'Poteau (BA)',lot:2,d:['Côté a','Côté b','Hauteur'],ac:'raPot',cad:.3,cof:x=>2*(x.L+x.l)*x.h},
+ poutre:{l:'Poutre (BA)',lot:2,ac:'raPou',cad:.3,cof:x=>x.L*(x.l+2*x.h)},
+ chainage:{l:'Chaînage, raidisseur, acrotère (BA)',lot:2,ac:'raCha',cad:.3,cof:x=>2*x.L*x.h},
+ voile:{l:'Voile (BA)',lot:2,d:['Longueur','Épaisseur','Hauteur'],ac:'raVoi',cad:0,cof:x=>2*x.L*x.h},
+ escalier:{l:'Escalier : paillasse et marches (BA)',lot:2,d:['Longueur rampante','Largeur','Épaisseur paillasse'],q:x=>x.n*x.L*x.l*(x.h+.085),ac:'raEsc',cad:0,cof:x=>x.L*x.l*1.3},
+ hourdis:{l:'Plancher corps creux 16+4',lot:3,u:'m²',d:['Longueur','Largeur',''],q:nLL,vb:(x,q,H)=>q*H.vbPl,dos:'dosBA',acq:'acPl',mat:(q,H)=>({hourdis:q*H.hoM2,poutrelle:q*H.poM2}),mo:'moPl'},
+ dalle:{l:'Dalle pleine, balcon (BA)',lot:3,d:['Longueur','Largeur','Épaisseur'],ac:'raDal',cad:0,cof:x=>x.L*x.l},
+ mur:{l:'Maçonnerie en briques creuses',lot:4,u:'m²',d:['Longueur','','Hauteur'],q:nLH,mort:(q,H)=>q*H.mortMur,mdos:'dosM',mat:(q,H)=>({brique:q*H.brM2}),mo:'moMac'},
+ enduitInt:{l:'Enduit intérieur (murs, plafonds)',lot:5,u:'m²',d:['Longueur','','Hauteur'],q:nLH,mort:(q,H)=>q*H.epEnd,mdos:'dosE',mo:'moEnd'},
+ enduitExt:{l:'Enduit extérieur (façades)',lot:5,u:'m²',d:['Longueur','','Hauteur'],q:nLH,mort:(q,H)=>q*H.epEnd,mdos:'dosE',mo:'moEndE'},
+ chape:{l:'Chape, forme de pente',lot:5,u:'m²',d:['Longueur','Largeur','Épaisseur'],q:nLL,mort:(q,H,x)=>q*(x.h||.05),mdos:'dosC',mo:'moChape'},
+ carrelage:{l:'Carrelage : fourniture et pose',lot:5,u:'m²',d:['Longueur','Largeur',''],q:nLL,mort:(q,H)=>q*H.mortCar,mdos:'dosC',mat:(q,H)=>({carreau:q*H.carChute}),mo:'moCar'},
+ etanch:{l:'Étanchéité de terrasse',lot:6,u:'m²',d:['Longueur','Largeur',''],q:nLL,mat:q=>({etanch:q})},
+ peinture:{l:'Peinture',lot:6,u:'m²',d:['Longueur','','Hauteur'],q:nLH,mat:q=>({peinture:q}),mo:'moPeint'},
+ plombU:{l:'Plomberie, sanitaire : à l’unité',lot:7,u:'u',d:['','',''],q:x=>x.n,pm:1},
+ plombL:{l:'Canalisation, assainissement : au mètre',lot:7,u:'ml',d:['Longueur','',''],q:x=>x.n*x.L,pm:1},
+ elecU:{l:'Électricité : à l’unité (point, prise…)',lot:8,u:'u',d:['','',''],q:x=>x.n,pm:1},
+ menU:{l:'Menuiserie : à l’unité (porte, fenêtre…)',lot:9,u:'u',d:['','',''],q:x=>x.n,pm:1},
+ divU:{l:'Autre ouvrage à l’unité',lot:10,u:'u',d:['','',''],q:x=>x.n,pm:1},
+ divM2:{l:'Autre ouvrage au m²',lot:10,u:'m²',d:['Longueur','Largeur',''],q:nLL,pm:1}};
+Object.values(OUV).forEach(o=>{if(o.ac){o.u=o.u||'m³';o.dos=o.dos||'dosBA';o.mo=o.mo||'moBA'}o.u=o.u||'m³';o.d=o.d||['Longueur','Largeur','Hauteur']});
+const HYP=()=>{const r={};for(const k in HYPD)r[k]=HYPD[k][1];Object.entries(CFG.hyp||{}).forEach(([k,v])=>{if(v!==''&&v!=null)r[k]=num(v)});return r};
+const PXV=()=>{const r={};for(const k in PRX)r[k]=PRX[k][2];Object.entries(CFG.prix||{}).forEach(([k,v])=>{if(v!==''&&v!=null)r[k]=num(v)});return r};
+const BUY=[['ciment','Ciment CPJ45 (sacs de 50 kg)','sac','ciment'],['sable','Sable','m³','sable'],['gravier','Gravier (gravette)','m³','gravier'],['eau','Eau de chantier','m³','eau'],['acL','Acier HA10 à HA14 : aciers principaux','kg','acier'],['acC','Acier HA6 et HA8 : cadres et étriers','kg','acier'],['acT','Treillis soudé, aciers de plancher et de dallage','kg','acier'],['fil','Fil d’attache recuit','kg','fil'],['coffrage','Coffrage bois (surface à coffrer)','m²','coffrage'],['tv','Tout-venant (hérisson, remblai)','m³','tv'],['brique','Briques creuses 8 trous','u','brique'],['hourdis','Hourdis de 16','u','hourdis'],['poutrelle','Poutrelles précontraintes','ml','poutrelle'],['carreau','Carrelage','m²','carreau'],['peinture','Peinture (surface)','m²','peinture'],['etanch','Étanchéité (surface)','m²','etanch']];
+const mx=l=>({n:l.n===''||l.n==null?1:num(l.n),L:num(l.L),l:num(l.l),h:num(l.h)});
+function mRow(l,H,P,pt){
+ const o=OUV[l.o]||OUV.divU,x=mx(l);
+ const q=Math.max(0,(o.q?o.q(x):x.n*x.L*x.l*x.h)-num(l.ded));
+ const r={l,o,q,beton:0,acier:0,coff:0,m:{},mat:0,mo:0,glob:0,tot:0,miss:false};
+ const pu=l.pu!==''&&l.pu!=null&&num(l.pu)>0?num(l.pu):0;
+ const vb=o.dos?(o.vb?o.vb(x,q,H):q):0;
+ if(vb){r.beton=vb;const d=H[o.dos];r.m.ciment=(r.m.ciment||0)+vb*d/50;r.m.sable=(r.m.sable||0)+vb*H.sabBet;r.m.gravier=vb*H.grvBet;r.m.eau=vb*H.eauBet}
+ if(o.mort){const vm=o.mort(q,H,x);r.m.ciment=(r.m.ciment||0)+vm*H[o.mdos]/50;r.m.sable=(r.m.sable||0)+vm*H.sabMort;r.m.eau=(r.m.eau||0)+vm*.2}
+ if(o.ac){r.acier=vb*H[o.ac];r.m.acL=r.acier*(1-o.cad);r.m.acC=r.acier*o.cad}
+ if(o.acq){r.acier=q*H[o.acq];r.m.acT=r.acier}
+ if(r.acier)r.m.fil=r.acier*H.filR;
+ if(o.cof){r.coff=x.n*o.cof(x);r.m.coffrage=r.coff}
+ if(o.mat)Object.entries(o.mat(q,H)).forEach(([k,v])=>r.m[k]=(r.m[k]||0)+v);
+ if(pu){r.glob=q*pu;r.tot=r.glob;return r}
+ r.mat=Object.entries(r.m).reduce((s,[k,v])=>s+v*(1+pt)*P[BUY.find(b=>b[0]==k)[3]],0);
+ r.mo=o.mo?q*P[o.mo]:0;r.tot=r.mat+r.mo;r.miss=!!o.pm&&q>0;
+ return r;
+}
+function metCalc(m){
+ const H=HYP(),P=PXV(),pt=num(m.pertes)/100;
+ const rows=(m.lignes||[]).map(l=>mRow(l,H,P,pt));
+ const lots=LOTS.map(l=>({l,mat:0,mo:0,glob:0,tot:0}));
+ const B={};
+ rows.forEach(r=>{const t=lots[r.o.lot];t.mat+=r.mat;t.mo+=r.mo;t.glob+=r.glob;t.tot+=r.tot;if(!r.glob)Object.entries(r.m).forEach(([k,v])=>B[k]=(B[k]||0)+v*(1+pt))});
+ const buy=BUY.filter(b=>B[b[0]]>0.0001).map(([k,l,u,pk])=>{const q=B[k],qr=['sac','u','ml'].includes(u)?Math.ceil(q):u=='kg'?Math.ceil(q):Math.ceil(q*10)/10;
+  const note=k=='acL'?'≈ '+Math.ceil(q/(12*.888))+' barres HA12 de 12 m':k=='acC'?'≈ '+Math.ceil(q/(12*.222))+' barres HA6 de 12 m':k=='ciment'?qf(Math.round(q*50/100)/10)+' tonnes':'';
+  return{k,l,u,q:qr,p:P[pk],amt:q*P[pk],note}});
+ const s=f=>rows.reduce((a,r)=>a+f(r),0),tot=s(r=>r.tot);
+ const bBA=rows.filter(r=>r.o.ac||r.o.acq).reduce((a,r)=>a+r.beton,0);
+ return{rows,lots:lots.filter(t=>t.tot>0||rows.some(r=>r.o.lot==LOTS.indexOf(t.l))),buy,H,P,beton:s(r=>r.beton),bBA,acier:s(r=>r.acier),coff:s(r=>r.coff),mat:s(r=>r.mat),mo:s(r=>r.mo),glob:s(r=>r.glob),tot,vente:tot*(1+num(m.marge)/100),surf:num(m.surface),miss:rows.filter(r=>r.miss).length};
+}
+const dimL=r=>{const o=r.o,x=mx(r.l),p=[];if(o.d[0])p.push(qf(x.L));if(o.d[1])p.push(qf(x.l));if(o.d[2])p.push(qf(x.h));if(!p.length)return qf(x.n)+' '+o.u;return(x.n!=1?qf(x.n)+' × ':'')+p.join(' × ')+(num(r.l.ded)?' − '+qf(r.l.ded):'')};
+
+function mlinesHtml(ls){
+ const opt=k=>LOTS.map((lt,i)=>`<optgroup label="${esc(lt)}">${Object.entries(OUV).filter(([,o])=>o.lot==i).map(([kk,o])=>`<option value="${kk}"${kk==k?' selected':''}>${esc(o.l)}</option>`).join('')}</optgroup>`).join('');
+ const v=x=>x===undefined||x===null?'':esc(x);
+ const row=l=>{const k=l.o||'poteau',o=OUV[k]||OUV.poteau;return`<tr><td><select class="mo" aria-label="Ouvrage">${opt(k)}</select></td><td><input class="md" value="${v(l.d)}" placeholder="Repère : P1, RDC…" aria-label="Désignation"></td><td><input class="mn" inputmode="decimal" value="${v(l.n)}" placeholder="1" aria-label="Nombre"></td>${[['mL','L'],['mW','l'],['mH','h']].map(([c,f],i)=>`<td><input class="${c}" inputmode="decimal" value="${v(l[f])}" placeholder="${esc(o.d[i]||'—')}" aria-label="${esc(o.d[i]||'Sans objet')}"${o.d[i]?'':' disabled'}></td>`).join('')}<td><input class="mded" inputmode="decimal" value="${v(l.ded)}" placeholder="0" aria-label="Déduction"></td><td><input class="mpu" inputmode="decimal" value="${v(l.pu)}" placeholder="${o.pm?'à saisir':'auto'}" aria-label="Prix unitaire global"></td><td class="mq n"></td><td><button type="button" class="mx" aria-label="Supprimer la ligne">×</button></td></tr>`};
+ return`<div class="wide lines mlin"><div class="scroll"><table><thead><tr><th style="min-width:220px">Ouvrage</th><th style="min-width:130px">Désignation, repère</th><th style="width:58px">Nb</th><th style="width:84px">L ou a (m)</th><th style="width:84px">l ou b (m)</th><th style="width:84px">h ou ép. (m)</th><th style="width:84px">Déduction</th><th style="width:92px">PU global (DH)</th><th class="n" style="min-width:96px">Quantité</th><th></th></tr></thead><tbody id="mb">${(ls&&ls.length?ls:[{}]).map(row).join('')}</tbody></table></div><button type="button" id="addm">+ Ligne</button><div class="tot" id="mtot"></div><p class="note">Dimensions en mètres. « Nb » : nombre d’éléments identiques. « Déduction » : ouvertures ou trémies à retirer, dans l’unité de l’ouvrage. « PU global » (facultatif) : prix unitaire fourniture et pose, qui remplace le calcul automatique ; obligatoire pour la plomberie, l’électricité et la menuiserie.</p><template id="mrow">${row({})}</template></div>`;
+}
+const nv_=e=>{const v=e.value.trim();return v===''?'':num(v)};
+function readM(){return[...dlg.querySelectorAll('#mb tr')].map(tr=>({o:tr.querySelector('.mo').value,d:tr.querySelector('.md').value.trim(),n:nv_(tr.querySelector('.mn')),L:nv_(tr.querySelector('.mL')),l:nv_(tr.querySelector('.mW')),h:nv_(tr.querySelector('.mH')),ded:nv_(tr.querySelector('.mded')),pu:nv_(tr.querySelector('.mpu'))})).filter(l=>l.d||l.n!==''||l.L!==''||l.l!==''||l.h!==''||l.pu!=='')}
+function mSel(tr){const o=OUV[tr.querySelector('.mo').value];['mL','mW','mH'].forEach((c,i)=>{const e=tr.querySelector('.'+c);e.placeholder=o.d[i]||'—';e.disabled=!o.d[i];e.setAttribute('aria-label',o.d[i]||'Sans objet');if(!o.d[i])e.value=''});tr.querySelector('.mpu').placeholder=o.pm?'à saisir':'auto'}
+function mUpd(){
+ const H=HYP(),P=PXV();
+ dlg.querySelectorAll('#mb tr').forEach(tr=>{const l={o:tr.querySelector('.mo').value,n:nv_(tr.querySelector('.mn')),L:nv_(tr.querySelector('.mL')),l:nv_(tr.querySelector('.mW')),h:nv_(tr.querySelector('.mH')),ded:nv_(tr.querySelector('.mded')),pu:nv_(tr.querySelector('.mpu'))};const r=mRow(l,H,P,0);tr.querySelector('.mq').textContent=r.q?qf(Math.round(r.q*100)/100)+' '+r.o.u:''});
+ const k=metCalc({lignes:readM(),pertes:$('#f-pertes')?.value,marge:$('#f-marge')?.value});
+ $('#mtot').innerHTML=`Coût estimé HT <b>${dh(k.tot)}</b><br>Béton ${qf(Math.round(k.beton*100)/100)} m³ · acier ${qf(Math.round(k.acier))} kg${k.miss?`<br><span style="color:var(--ba)">${k.miss} ligne${k.miss>1?'s':''} sans prix unitaire</span>`:''}`;
+}
+
+function metresExtra(){
+ const n=D.metres.length;
+ return`${n?'':`<div class="panel"><h2>${ic('ruler')} Comment ça marche</h2><ol style="margin:0;padding-left:20px;line-height:1.7"><li>Créez un métré pour un projet et saisissez les ouvrages relevés sur les plans : semelles, poteaux, poutres, planchers, murs, enduits…</li><li>L’application calcule le béton, l’acier, le coffrage, le ciment, le sable, le gravier, les briques et les hourdis, puis le coût avec vos prix.</li><li>En un clic : liste d’achats, bon de commande, devis client avec votre marge, ou budget du projet.</li></ol><div class="foot" style="border:0;padding:0;margin-top:14px"><button class="pri" data-new="metres">+ Nouveau métré</button><button id="mex">Voir un exemple : villa R+1</button></div></div>`}`;
+}
+function metreDetail(id){
+ const m=by('metres',id);if(!m)return`<a class="back" href="#metres">← Métrés</a><p class="empty">Métré introuvable.</p>`;
+ const k=metCalc(m),c=by('chantiers',m.chantier),r2_=v=>qf(Math.round(v*100)/100);
+ const lotRows=k.lots.filter(t=>t.tot>0);
+ const grp=LOTS.map((lt,i)=>[lt,k.rows.filter(r=>r.o.lot==i)]).filter(g=>g[1].length);
+ return`<a class="back" href="#metres">← Métrés & estimations</a>
+ <div class="ph"><div><h1>${esc(m.titre)}</h1><p class="sub">${badge(m.statut)} ${c?`<a href="#c-${esc(c.id)}">${esc(c.nom)}</a> · `:''}${fd(m.date)}${k.surf?' · '+qf(k.surf)+' m² de plancher':''}</p></div><div class="act"><button id="mcsv">Excel</button><button id="mpdf">Étude PDF</button><button class="pri" data-open="metres:${esc(id)}">Modifier le métré</button></div></div>
+ ${k.miss?`<div class="over" style="margin-bottom:14px">${ic('warn')} ${k.miss} ligne${k.miss>1?'s':''} sans prix unitaire (plomberie, électricité, menuiserie…) : leur coût n’est pas compté.</div>`:''}
+ <div class="kpis">${kpi('bud','Coût estimé HT',dh(k.tot),'matériaux '+dh(k.mat)+' · main-d’œuvre '+dh(k.mo+0)+(k.glob?' · prix globaux '+dh(k.glob):''))}${kpi('proj','Béton',r2_(k.beton)+' m³','dont béton armé '+r2_(k.bBA)+' m³')}${kpi('mat','Acier',qf(Math.round(k.acier))+' kg',k.bBA?'soit '+qf(Math.round(k.rows.filter(r=>r.o.ac).reduce((a,r)=>a+r.acier,0)/Math.max(1,k.rows.filter(r=>r.o.ac).reduce((a,r)=>a+r.beton,0))))+' kg / m³ de BA':'')}${kpi('rent','Prix de vente conseillé HT',dh(k.vente),'marge de '+qf(num(m.marge))+' %'+(k.surf?' · '+dh(k.vente/k.surf)+' / m²':''),'good')}</div>
+ ${c?`<div class="panel"><h2>${ic('proj')} Projet : ${esc(c.nom)}</h2><div class="foot" style="border:0;padding:0;margin:0 0 14px"><button class="pri" id="mbc">Créer le bon de commande</button><button id="mdev">Créer le devis client</button><button id="mbud">Utiliser comme budget du projet</button></div><div class="kv" style="grid-template-columns:minmax(0,1fr) auto"><span>Marché HT du projet</span><b>${dh(c.montant)}</b><span>Budget prévu actuel</span><b>${dh(c.coutPrevu)}</b><span>Coût estimé par ce métré</span><b>${dh(k.tot)}</b>${num(c.montant)?`<span>Marge si le marché reste à ${dh(c.montant)}</span><b style="color:${num(c.montant)-k.tot<0?'var(--ba)':'var(--ok)'}">${dh(num(c.montant)-k.tot)} (${Math.round((num(c.montant)-k.tot)/num(c.montant)*100)} %)</b>`:''}</div></div>`:`<div class="panel"><h2>Actions</h2><div class="foot" style="border:0;padding:0;margin:0 0 10px"><button class="pri" id="mbc">Créer le bon de commande</button><button id="mdev">Créer le devis client</button></div><p class="note">Rattachez ce métré à un projet pour le comparer au marché et en faire le budget.</p></div>`}
+ <div><div class="panel"><h2>${ic('res')} Coût par lot</h2>${lotRows.length?`<div class="scroll"><table class="stack"><thead><tr><th>Lot</th><th class="n">Matériaux</th><th class="n">Main-d’œuvre</th><th class="n">Prix globaux</th><th class="n">Total HT</th><th class="n">Part</th></tr></thead><tbody>${lotRows.map(t=>`<tr><td>${esc(t.l)}</td><td class="n">${dh(t.mat)}</td><td class="n">${dh(t.mo)}</td><td class="n">${t.glob?dh(t.glob):'—'}</td><td class="n"><b>${dh(t.tot)}</b></td><td class="n">${k.tot?Math.round(t.tot/k.tot*100):0} %</td></tr>`).join('')}</tbody><tfoot><tr><td>Total</td><td class="n">${dh(k.mat)}</td><td class="n">${dh(k.mo)}</td><td class="n">${dh(k.glob)}</td><td class="n">${dh(k.tot)}</td><td></td></tr></tfoot></table></div>`:'<p class="empty">Ajoutez des ouvrages au métré.</p>'}</div>
+ <div class="panel"><h2>${ic('ach')} Liste des achats</h2>${k.buy.length?`<div class="scroll"><table class="stack"><thead><tr><th>Matériau</th><th class="n">Quantité</th><th class="n">Prix unitaire</th><th class="n">Montant HT</th></tr></thead><tbody>${k.buy.map(b=>`<tr><td>${two(b.l,b.note)}</td><td class="n">${qf(b.q)} ${esc(b.u)}</td><td class="n">${nf(b.p)} DH</td><td class="n">${dh(b.amt)}</td></tr>`).join('')}</tbody><tfoot><tr><td>Total matériaux</td><td></td><td></td><td class="n">${dh(k.buy.reduce((a,b)=>a+b.amt,0))}</td></tr></tfoot></table></div><p class="note">Quantités arrondies à l’unité d’achat, pertes et chutes de ${qf(num(m.pertes))} % comprises. Répartition des aciers par diamètre indicative : le ferraillage exact se lit sur les plans de béton armé. Prix : <a href="#prixlib">bibliothèque de prix</a>.</p>`:'<p class="empty">Aucun matériau calculé.</p>'}</div></div>
+ <div class="panel"><h2>${ic('ruler')} Détail du métré</h2>${grp.length?`<div class="scroll"><table class="stack"><thead><tr><th>Ouvrage</th><th>Calcul</th><th class="n">Quantité</th><th class="n">Béton</th><th class="n">Acier</th><th class="n">Coffrage</th><th class="n">Montant HT</th></tr></thead><tbody>${grp.map(([lt,rs])=>`<tr><td colspan="7" style="background:var(--soft);font-weight:700">${esc(lt)} · ${dh(rs.reduce((a,r)=>a+r.tot,0))}</td></tr>${rs.map(r=>`<tr><td>${two(r.l.d||r.o.l,r.l.d?r.o.l:'')}</td><td>${esc(dimL(r))}</td><td class="n">${r2_(r.q)} ${esc(r.o.u)}</td><td class="n">${r.beton?r2_(r.beton)+' m³':''}</td><td class="n">${r.acier?qf(Math.round(r.acier))+' kg':''}</td><td class="n">${r.coff?r2_(r.coff)+' m²':''}</td><td class="n">${r.miss?'<span class="b ba">prix à saisir</span>':dh(r.tot)}</td></tr>`).join('')}`).join('')}</tbody></table></div>`:'<p class="empty">Aucun ouvrage.</p>'}${m.notes?`<p class="note">${esc(m.notes)}</p>`:''}</div>`;
+}
+function metrePdf(m){
+ const k=metCalc(m),c=by('chantiers',m.chantier),doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'}),C_=CFG;
+ const W=210,M=15,BR=[245,183,0],INK=[17,17,17],GR=[105,100,92];const cl$=v=>String(v??'').replace(/[  ]/g,' ').replace(/[≈]/g,'env.').replace(/−/g,'-');
+ const st={font:'helvetica',fontSize:8.8,cellPadding:2,textColor:INK,lineColor:[221,216,209],lineWidth:{bottom:.2}},hs={fillColor:INK,textColor:255,fontStyle:'bold'};
+ doc.setFillColor(...BR);doc.rect(0,0,W,4,'F');if(logoPng)doc.addImage(logoPng,'PNG',M,9,15*LOGO_R,15);
+ doc.setTextColor(...INK);doc.setFont('helvetica','bold');doc.setFontSize(15);doc.text('ÉTUDE DE MÉTRÉ',W-M,17,{align:'right'});doc.setFontSize(11);doc.text('ET ESTIMATION DES COÛTS',W-M,23,{align:'right'});
+ doc.setFont('helvetica','normal');doc.setFontSize(9.5);doc.setTextColor(...GR);
+ let y=31;[cl$(m.titre),c&&cl$('Projet : '+c.nom+(c.ville?' · '+c.ville:'')),cl$('Date : '+fd(m.date)+(k.surf?' · Surface de plancher : '+qf(k.surf)+' m²':''))].filter(Boolean).forEach(l=>{doc.text(l,M,y);y+=5});
+ y+=3;const box=[['Coût estimé HT',nf(k.tot)+' DH'],['Béton',qf(Math.round(k.beton*100)/100)+' m³'],['Acier',qf(Math.round(k.acier))+' kg'],['Vente conseillée HT',nf(k.vente)+' DH']];
+ const bw=(W-2*M-9)/4;box.forEach(([a,b],i)=>{const x=M+i*(bw+3);doc.setFillColor(246,244,241);doc.roundedRect(x,y,bw,15,2,2,'F');doc.setFontSize(8);doc.setTextColor(...GR);doc.text(a,x+3,y+5);doc.setFontSize(11);doc.setTextColor(...INK);doc.setFont('helvetica','bold');doc.text(cl$(b),x+3,y+11.5);doc.setFont('helvetica','normal')});
+ y+=22;doc.setFont('helvetica','bold');doc.setFontSize(11);doc.text('1. Récapitulatif par lot',M,y);
+ doc.autoTable({startY:y+3,margin:{left:M,right:M},head:[['Lot','Matériaux','Main-d’œuvre','Prix globaux','Total HT','Part']],body:[...k.lots.filter(t=>t.tot>0).map(t=>[cl$(t.l),nf(t.mat),nf(t.mo),t.glob?nf(t.glob):'-',nf(t.tot),(k.tot?Math.round(t.tot/k.tot*100):0)+' %']),[{content:'Total HT',styles:{fontStyle:'bold'}},nf(k.mat),nf(k.mo),nf(k.glob),{content:nf(k.tot),styles:{fontStyle:'bold',fillColor:BR}},'']],styles:st,headStyles:hs,columnStyles:{1:{halign:'right'},2:{halign:'right'},3:{halign:'right'},4:{halign:'right'},5:{halign:'right',cellWidth:14}},didParseCell:d=>{if(d.section=='head'&&d.column.index>0)d.cell.styles.halign='right'}});
+ y=doc.lastAutoTable.finalY+5;doc.setFontSize(9);doc.setFont('helvetica','normal');doc.text(cl$('TVA '+tva()+' % sur le prix de vente conseillé : '+nf(k.vente*tva()/100)+' DH · Prix de vente conseillé TTC : '+nf(k.vente*(1+tva()/100))+' DH (marge '+qf(num(m.marge))+' %).'),M,y);
+ y+=9;if(y>240){doc.addPage();y=20}doc.setFont('helvetica','bold');doc.setFontSize(11);doc.text('2. Liste des achats de matériaux',M,y);
+ doc.autoTable({startY:y+3,margin:{left:M,right:M},head:[['Matériau','Quantité','Unité','PU HT','Montant HT']],body:[...k.buy.map(b=>[cl$(b.l+(b.note?' ('+b.note+')':'')),qf(b.q),b.u,nf(b.p),nf(b.amt)]),[{content:'Total matériaux (pertes de '+qf(num(m.pertes))+' % comprises)',colSpan:4,styles:{fontStyle:'bold'}},{content:nf(k.buy.reduce((a,b)=>a+b.amt,0)),styles:{fontStyle:'bold'}}]],styles:st,headStyles:hs,columnStyles:{1:{halign:'right',cellWidth:20},2:{cellWidth:13},3:{halign:'right',cellWidth:22},4:{halign:'right',cellWidth:28}},didParseCell:d=>{if(d.section=='head'&&[1,3,4].includes(d.column.index))d.cell.styles.halign='right'}});
+ y=doc.lastAutoTable.finalY+9;if(y>240){doc.addPage();y=20}doc.setFont('helvetica','bold');doc.setFontSize(11);doc.text('3. Détail du métré',M,y);
+ const body=[];LOTS.forEach((lt,i)=>{const rs=k.rows.filter(r=>r.o.lot==i);if(!rs.length)return;body.push([{content:cl$(lt),colSpan:6,styles:{fontStyle:'bold',fillColor:[246,244,241]}},{content:nf(rs.reduce((a,r)=>a+r.tot,0)),styles:{fontStyle:'bold',fillColor:[246,244,241],halign:'right'}}]);rs.forEach(r=>body.push([cl$((r.l.d?r.l.d+' · ':'')+r.o.l),cl$(dimL(r)),qf(Math.round(r.q*100)/100)+' '+r.o.u,r.beton?qf(Math.round(r.beton*100)/100):'',r.acier?qf(Math.round(r.acier)):'',r.coff?qf(Math.round(r.coff*10)/10):'',r.miss?'prix à saisir':nf(r.tot)]))});
+ doc.autoTable({startY:y+3,margin:{left:M,right:M,bottom:18},head:[['Ouvrage','Calcul (m)','Quantité','Béton m³','Acier kg','Coffr. m²','Montant HT']],body,styles:{...st,fontSize:8},headStyles:hs,columnStyles:{1:{cellWidth:34},2:{halign:'right',cellWidth:20},3:{halign:'right',cellWidth:15},4:{halign:'right',cellWidth:15},5:{halign:'right',cellWidth:15},6:{halign:'right',cellWidth:24}},didParseCell:d=>{if(d.section=='head'&&d.column.index>1)d.cell.styles.halign='right'}});
+ y=doc.lastAutoTable.finalY+9;if(y>235){doc.addPage();y=20}const H=k.H;doc.setFont('helvetica','bold');doc.setFontSize(11);doc.text('4. Hypothèses de calcul',M,y);y+=6;doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(...GR);
+ [`Béton armé dosé à ${H.dosBA} kg/m³, béton de propreté à ${H.dosP} kg/m³, dallage à ${H.dosD} kg/m³ ; par m³ de béton : ${qf(H.sabBet)} m³ de sable, ${qf(H.grvBet)} m³ de gravier, ${qf(H.eauBet)} m³ d’eau.`,`Ratios d’acier (kg/m³) : semelles ${H.raSem}, longrines ${H.raLon}, poteaux ${H.raPot}, poutres ${H.raPou}, chaînages ${H.raCha}, voiles ${H.raVoi}, dalles ${H.raDal}, escaliers ${H.raEsc} ; plancher corps creux ${qf(H.acPl)} kg/m², dallage ${qf(H.raDall)} kg/m².`,`Plancher 16+4 : ${qf(H.hoM2)} hourdis, ${qf(H.poM2)} ml de poutrelles et ${qf(H.vbPl)} m³ de béton par m². Maçonnerie : ${qf(H.brM2)} briques et ${qf(H.mortMur)} m³ de mortier dosé à ${H.dosM} kg par m². Enduit de ${qf(H.epEnd*100)} cm dosé à ${H.dosE} kg/m³.`,`Pertes et chutes sur matériaux : ${qf(num(m.pertes))} %. Prix unitaires de la bibliothèque de prix de l’entreprise à la date de l’étude.`,`Estimation établie à partir des plans fournis, à valider par le bureau d’études. Les sections et le ferraillage définitifs sont ceux des plans de béton armé.`].forEach(t=>{const L=doc.splitTextToSize(cl$(t),W-2*M);if(y+L.length*4>280){doc.addPage();y=20}doc.text(L,M,y);y+=L.length*4+1.5});
+ const n=doc.getNumberOfPages(),legal=[C_.ice&&'ICE '+C_.ice,C_.rc&&'RC '+C_.rc].filter(Boolean).join(' · ');
+ for(let i=1;i<=n;i++){doc.setPage(i);doc.setDrawColor(221,216,209);doc.line(M,283,W-M,283);doc.setFontSize(8);doc.setTextColor(...GR);doc.text(cl$([C_.nom||SOCNOM,legal].filter(Boolean).join(' · ')),M,288);doc.text('Page '+i+' / '+n,W-M,288,{align:'right'})}
+ return doc;
+}
+async function exportMetre(m,btn){
+ const lbl=btn.textContent;btn.disabled=true;btn.textContent='Préparation…';
+ try{await loadLibs();await rasterLogo();await saveBlob(metrePdf(m).output('blob'),('Etude metre '+m.titre).replace(/[\\/:*?"<>|]/g,'-').slice(0,80)+'.pdf')}
+ catch(e){if(e?.code!='declined')toast(e&&e.message=='load'?'Module PDF injoignable, vérifiez la connexion.':'Export PDF impossible')}
+ finally{btn.disabled=false;btn.textContent=lbl}
+}
+function metreCsv(m){
+ const k=metCalc(m),R=[];
+ k.rows.forEach(r=>R.push([LOTS[r.o.lot],r.o.l,r.l.d||'',dimL(r),r.q,r.o.u,r.beton||'',r.acier||'',r.coff||'',r.mat,r.mo,r.glob,r.tot]));
+ R.push([],['ACHATS','Materiau','','','Quantite','Unite','','','','Prix unitaire','','','Montant']);k.buy.forEach(b=>R.push(['',b.l,b.note,'',b.q,b.u,'','','',b.p,'','',b.amt]));
+ R.push([],['TOTAL HT','','','','','','','','',k.mat,k.mo,k.glob,k.tot],['VENTE CONSEILLEE HT','','','','','','','','','','','',k.vente]);
+ exportCsv(('metre-'+m.titre).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w-]+/g,'-').slice(0,60)+'.csv',['Lot','Ouvrage','Designation','Calcul','Quantite','Unite','Beton m3','Acier kg','Coffrage m2','Materiaux','Main-d-oeuvre','Prix global','Total HT'],R);
+}
+const MEX=()=>{const L=(o,d,n,a,b,h,x={})=>({o,d,n,L:a,l:b,h,ded:'',pu:'',...x});return[
+ L('decap','Emprise du bâtiment',1,12,10,''),L('fouille','Puits des semelles',12,1.4,1.4,1.2),L('fouille','Rigoles des longrines',1,70,0.4,0.5),
+ L('propre','Béton de propreté sous semelles',12,1.4,1.4,0.05),L('semelle','Semelles S1',12,1.2,1.2,0.35),L('amorce','Amorces de poteaux',12,0.25,0.25,1),L('longrine','Longrines 25×40',1,70,0.25,0.4),L('remblai','Remblai sous dallage',1,11.5,9.5,0.3),L('dallage','Dallage RDC',1,11.5,9.5,0.1),
+ L('poteau','Poteaux RDC et étage',24,0.25,0.25,2.9),L('poutre','Poutres des deux planchers',1,150,0.25,0.4),L('chainage','Acrotère',1,44,0.15,0.6),L('escalier','Escalier RDC → étage',1,4.6,1.2,0.15),
+ L('hourdis','Planchers haut RDC et étage',2,12,10,'',{ded:6}),L('dalle','Balcons',2,4,1.5,0.15),
+ L('mur','Murs extérieurs (double cloison)',2,44,'',2.9,{ded:30}),L('mur','Cloisons intérieures',2,38,'',2.9,{ded:18}),
+ L('enduitInt','Murs intérieurs',2,120,'',2.9,{ded:48}),L('enduitInt','Plafonds',2,11.5,'',9.5),L('enduitExt','Façades',1,44,'',7,{ded:25}),
+ L('chape','Chapes RDC et étage',2,11.5,9.5,0.05),L('carrelage','Sols',2,11.5,9.5,''),L('etanch','Terrasse',1,12,10,''),L('peinture','Murs et plafonds',2,165,'',2.9,{ded:48}),
+ L('plombU','Appareils sanitaires posés',10,'','','',{pu:1200}),L('plombL','Évacuations PVC Ø125',1,45,'','',{pu:90}),L('plombU','Regards d’assainissement',6,'','','',{pu:900}),
+ L('elecU','Points lumineux',30,'','','',{pu:180}),L('elecU','Prises de courant',40,'','','',{pu:150}),L('elecU','Tableau électrique',1,'','','',{pu:2500}),
+ L('menU','Portes intérieures bois',10,'','','',{pu:2200}),L('menU','Fenêtres aluminium',12,'','','',{pu:1800}),L('menU','Porte d’entrée',1,'','','',{pu:6500})]};
+
+function plansView(){
+ const v='plans',ch=fv(v,'ch');
+ let rows=sorted('plans').filter(p=>(!ch||p.chantier==ch)&&(!fv(v,'ty')||p.type==fv(v,'ty'))&&(!fv(v,'st')||p.statut==fv(v,'st')));
+ const q=(Q[v]||'').toLowerCase().trim();if(q)rows=rows.filter(p=>[p.titre,p.type,p.indice,p.auteur,p.notes,p.fname,nm('chantiers',p.chantier)].join(' ').toLowerCase().includes(q));
+ const P=D.plans,cur_=P.filter(p=>p.statut!='Remplacé');
+ const chk=ch?`<div class="panel"><h2>${ic('map')} Dossier de plans : ${esc(nm('chantiers',ch))}</h2><div class="pck">${PTYPES.map(([t,d,ess])=>{const ps=sorted('plans',P.filter(p=>p.chantier==ch&&p.type==t));const act=ps.filter(p=>p.statut!='Remplacé');const ok=act.some(p=>p.statut.startsWith('Validé'));const s=ok?['ok','Validé']:act.length?['wa','Provisoire']:ess?['ba','Manquant']:['','À prévoir'];
+  return`<div class="pc1"><div class="pt"><b>${esc(t)}</b><span class="b ${s[0]}">${esc(s[1])}</span></div><small>${esc(d)}</small><div class="pl">${act.map(p=>`<button type="button" class="chip" data-open="plans:${esc(p.id)}">${esc(p.titre)}${p.indice?' · ind. '+esc(p.indice):''}</button>`).join('')}<button type="button" class="chip add" data-new="plans" data-pre="${esc(JSON.stringify({chantier:ch,type:t}))}">+ Ajouter</button></div></div>`}).join('')}</div><p class="note">Les six premiers plans sont indispensables pour un métré complet du gros œuvre. Quand une nouvelle version arrive, mettez l’ancienne au statut « Remplacé ».</p></div>`
+ :`<div class="panel"><p style="margin:0">${ic('map')} Choisissez un projet dans les filtres pour voir son <b>dossier de plans</b> : les plans présents, validés ou manquants.</p></div>`;
+ return`<div class="kpis">${kpi('map','Plans',P.length,P.length?sizeL(P.reduce((s,p)=>s+num(p.size),0))+' au total':'aucun plan pour l’instant')}${kpi('shield','Validés pour exécution',cur_.filter(p=>String(p.statut).startsWith('Validé')).length)}${kpi('warn','Provisoires',cur_.filter(p=>p.statut=='Provisoire').length,'en attente de validation')}${kpi('proj','Projets avec plans',new Set(P.map(p=>p.chantier).filter(Boolean)).size)}</div>`+
+ fpanel(fsel(v,'ch','Projet',optC('chantiers'))+fsel(v,'ty','Type de plan',optL(PTYPES.map(x=>x[0])))+fsel(v,'st','Statut',optL(['Provisoire','Validé (bon pour exécution)','Remplacé'])))+chk+`<div class="panel">${table(rows,'plans')}</div>`;
+}
+
+function prixlib(){
+ const P=PXV(),H=HYP(),cp=CFG.prix||{},ch=CFG.hyp||{};
+ const tb=(keys,src,cust,lbl,unit)=>`<div class="scroll"><table class="stack"><thead><tr><th>${lbl}</th>${unit?'<th>Unité</th>':''}<th class="n">Valeur</th></tr></thead><tbody>${keys.map(k=>`<tr><td>${esc(src[k][0])}${cust[k]!==undefined&&cust[k]!==''?' <span class="b in">modifié</span>':''}</td>${unit?`<td>${esc(src[k][1])}</td>`:''}<td class="n">${unit?nf(P[k])+' DH':qf(H[k])}</td></tr>`).join('')}</tbody></table></div>`;
+ const groups=[...new Set(Object.values(HYPD).map(x=>x[2]))];
+ return head('prixlib',`<button id="hypset">Modifier les hypothèses</button><button class="pri" id="prixset">Modifier les prix</button>`)+
+ `${Object.keys(cp).length?'':`<div class="over" style="margin-bottom:14px;background:color-mix(in srgb,var(--wa) 12%,transparent);color:inherit">${ic('warn')} Prix indicatifs moyens. Remplacez-les par les prix de vos fournisseurs pour des estimations justes.</div>`}
+ <div class="grid2"><div class="panel"><h2>${ic('ach')} Matériaux (prix HT)</h2>${tb(Object.keys(PRX).filter(k=>PRX[k][3]=='m'),PRX,cp,'Matériau',1)}</div>
+ <div class="panel"><h2>${ic('rh')} Main-d’œuvre (prix HT à l’unité d’ouvrage)</h2>${tb(Object.keys(PRX).filter(k=>PRX[k][3]=='o'),PRX,cp,'Ouvrage',1)}<p class="note">Prix de tâcheron ou coût de votre équipe ramené à l’unité d’ouvrage.</p></div></div>
+ <div class="panel"><h2>${ic('set')} Hypothèses de calcul</h2><div class="grid2" style="gap:18px">${groups.map(g=>`<div><h3 style="font-size:14px;margin:0 0 6px">${esc(g)}</h3>${tb(Object.keys(HYPD).filter(k=>HYPD[k][2]==g),HYPD,ch,'Paramètre',0)}</div>`).join('')}</div></div>`;
+}
+function prixForm(kind){
+ cur={col:kind};const isP=kind=='_prix';
+ const src=isP?PRX:HYPD,val=isP?PXV():HYP();
+ const grp=isP?[['Matériaux (DH HT)',Object.keys(PRX).filter(k=>PRX[k][3]=='m')],['Main-d’œuvre (DH HT)',Object.keys(PRX).filter(k=>PRX[k][3]=='o')]]:[...new Set(Object.values(HYPD).map(x=>x[2]))].map(g=>[g,Object.keys(HYPD).filter(k=>HYPD[k][2]==g)]);
+ dlg.innerHTML=`<form novalidate><h2>${isP?'Bibliothèque de prix':'Hypothèses de calcul'}</h2>${grp.map(([g,ks])=>`<h3 style="font-size:15px;margin:16px 0 8px">${esc(g)}</h3><div class="fg">${ks.map(k=>fieldHtml(['p_'+k,isP?src[k][0]+' ('+src[k][1]+')':src[k][0],'num'],val[k])).join('')}</div>`).join('')}<div class="foot"><button class="pri" type="submit">Enregistrer</button><button type="button" id="cx">Annuler</button><button type="button" class="sp" id="prst">Valeurs par défaut</button></div></form>`;
+ dlg.showModal();
+}
+
 /* ---------- événements ---------- */
 let tmr;
 function toast(m,undo){
@@ -1539,6 +1759,15 @@ document.addEventListener('click',async e=>{
  if(e.target.closest('#refresh')){const b=e.target.closest('#refresh');b.textContent='Actualisation…';try{const r=await navigator.serviceWorker?.getRegistration();await r?.update()}catch(x){}location.reload();return}
  if(e.target.closest('#bell')&&view()=='tableau'){e.preventDefault();$('#alertes')?.scrollIntoView({behavior:'smooth'});return}
  {const bg=e.target.closest('[data-fbgo]');if(bg){F.grandlivre={...(F.grandlivre||{}),cpt:bg.dataset.fbgo,du:fv('balance','du'),au:fv('balance','au')};location.hash='grandlivre';return}}
+ if(e.target.closest('#prixset')){prixForm('_prix');return}
+ if(e.target.closest('#hypset')){prixForm('_hyp');return}
+ if(e.target.closest('#mex')){const c=sorted('chantiers')[0];const m=await put('metres',{titre:'Exemple : villa R+1 de 120 m² au sol',chantier:'',date:today(),surface:240,marge:20,pertes:5,statut:'Brouillon',lignes:MEX(),notes:'Exemple de démonstration : modifiez-le ou supprimez-le.'});location.hash='m-'+m.id;return}
+ {const mb=e.target.closest('#mpdf,#mcsv,#mbc,#mdev,#mbud');if(mb&&view().startsWith('m-')){const m=by('metres',view().slice(2));if(!m)return;const k=metCalc(m),c=by('chantiers',m.chantier);
+  if(mb.id=='mpdf'){exportMetre(m,mb);return}
+  if(mb.id=='mcsv'){metreCsv(m);return}
+  if(mb.id=='mbc'){if(!k.buy.length){toast('Aucun matériau à commander.');return}openForm('commandes',null,{chantier:m.chantier,objet:'Matériaux · '+m.titre,lignes:k.buy.map(b=>({d:b.l,q:b.q,u:b.u,p:b.p})),metre:m.id});return}
+  if(mb.id=='mdev'){const mg=1+num(m.marge)/100,L=k.rows.filter(r=>r.q>0&&r.tot>0).map(r=>({d:(r.l.d?r.l.d+' : ':'')+r.o.l,q:Math.round(r.q*100)/100,u:r.o.u,p:Math.round(r.tot/r.q*mg*100)/100}));if(!L.length){toast('Aucun ouvrage chiffré.');return}openForm('devis',null,{client:c?.client||'',chantier:m.chantier,objet:m.titre,lignes:L,metre:m.id});return}
+  if(mb.id=='mbud'){if(!c)return;if(!mb.dataset.sure){mb.dataset.sure=1;mb.textContent='Confirmer : budget = '+dh(k.tot);return}await put('chantiers',{...c,coutPrevu:Math.round(k.tot)});toast('Budget du projet mis à jour');return}}}
  if(e.target.closest('#cnsspdf')){exportCnss(e.target.closest('#cnsspdf'));return}
  if(e.target.closest('#cnsscsv')){const m=cnssM(),k=cnssData(m);if(!k.L.length){toast('Aucun bulletin pour ce mois.');return}exportCsv('bordereau-cnss-'+m+'.csv',['N CNSS','Nom et prenom','CIN','Jours','Salaire brut','Salaire plafonne','CNSS salarie','AMO salarie','Total salarial'],k.L.map(x=>[x.s.cnss||'',x.s.nom||'',x.s.cin||'',num(x.b.jours)||26,x.p.brut,x.p.pl,x.p.cnss+x.p.ipe,x.p.amo,x.p.cnss+x.p.ipe+x.p.amo]).concat([['','TOTAL','',k.jours,k.brut,k.pl,'','',k.sal],['','Total patronal','','','','','','',k.pat],['','Total a verser','','','','','','',k.tot]]));return}
  if(e.target.closest('#cnssok,#cnssko')){const m=cnssM(),o={...(CFG.cnssDecl||{})};if(e.target.closest('#cnssok'))o[m]=today();else delete o[m];await putCfg({...CFG,cnssDecl:o});toast(o[m]?'Déclaration de '+moisL(m)+' marquée comme faite':'Marque retirée');return}
