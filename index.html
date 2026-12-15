@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FFC Building</title>
-<meta name="claude:search" content="Logiciel de gestion de FFC Building, entreprise du bâtiment : projets, planification Gantt, budgets, trésorerie, chantiers, devis, factures avec export PDF, clients, personnel, pointage des heures, achats, sous-traitants, matériel et journal de chantier. Un tableau de bord montre le chiffre d'affaires, les impayés, la marge de chaque chantier et des alertes. L'interface sobre en gris pierre et rouge brique rappelle un ERP ou un logiciel de suivi de chantier.">
+<meta name="claude:search" content="Logiciel de gestion de FFC Building, entreprise du bâtiment : chantiers, devis, factures avec export PDF, clients, personnel, pointage des heures, achats, sous-traitants, matériel et journal de chantier. Un tableau de bord montre le chiffre d'affaires, les impayés, la marge de chaque chantier et des alertes. L'interface sobre en gris pierre et rouge brique rappelle un ERP ou un logiciel de suivi de chantier.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#121212">
 <meta name="mobile-web-app-capable" content="yes">
@@ -518,7 +518,7 @@ function draw(){
  if(v=='tableau')dyn.innerHTML=dash();
  else if(v=='parametres')dyn.innerHTML=settings();
  else if(v.startsWith('c-'))dyn.innerHTML=detail(v.slice(2));
- else if(CV[v])dyn.innerHTML=CV[v]();
+ else if(CV[v]){const g0=$('.gantt'),sl=g0?g0.scrollLeft:null;dyn.innerHTML=CV[v]();const g=$('.gantt');if(g){const td=g.querySelector('th.td');g.scrollLeft=sl!==null?sl:td?Math.max(0,td.offsetLeft-240-26*7):0}}
  else dyn.innerHTML=list(v);
 }
 function list(c){
