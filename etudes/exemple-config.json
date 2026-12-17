@@ -1,0 +1,30 @@
+{
+ "projet": {
+  "ouvrage": "Plancher haut 1er étage",
+  "description": "Villa en bande R+1 (exemple) · Ville · Maître d’ouvrage : … · Architecte : …",
+  "date": "JJ/MM/AAAA",
+  "source": "d’après le cahier des poutres et le plan de coffrage du BET"
+ },
+ "perimetre": "Le plan couvre uniquement le <b>plancher haut du 1er étage</b> : poutres (avec nomenclature d’acier) et plan de coffrage. Poteaux, voiles, escaliers, fondations et autres planchers ne sont pas chiffrés.",
+ "controle_cotes": "Contrôle des cotes : 390 + 40 + 215 + 40 + 465 = 1 150 cm dans les deux sens. Trémie d’escalier déduite.",
+ "remarques_poutres": [
+  "Deux poutres portent le même nom dans le cahier : elles sont bien comptées toutes les deux.",
+  "Les poutres « BN » 40×20 sont des poutres plates noyées dans le plancher."
+ ],
+ "planchers": [
+  {"type": "16+4", "surface": 70.20, "beton_m3_m2": 0.07, "prix_hourdis": 7.5,  "panneaux": "A-B : 4,50 × (3,90 + 2,15 + 4,65) ; C-D : 4,00 × 4,20 ; D-E : 1,25 × 4,20"},
+  {"type": "12+4", "surface": 18.55, "beton_m3_m2": 0.06, "prix_hourdis": 6.5,  "panneaux": "B-C : 2,50 × 6,45 + 2,50 × 0,97"},
+  {"type": "25+5", "surface": 38.78, "beton_m3_m2": 0.11, "prix_hourdis": 12.0, "panneaux": "C-E : 5,50 × 7,05"}
+ ],
+ "dalle_pleine": {"surface": 13.2, "epaisseur": 0.20, "ratio_acier": 90, "rives_ml": 10.9,
+  "description": "Balcon en porte-à-faux repéré « 20 » (dalle pleine 20 cm supposée), surface estimée 1,50 × 5,80 + 1,25 × 3,60 ≈ 13,2 m². Ferraillage non fourni : ratio de 90 kg/m³ supposé, demander le plan au BET."},
+ "hypotheses": {
+  "dosage": 350, "sable_m3": 0.4, "gravier_m3": 0.8, "eau_m3": 0.18,
+  "hourdis_m2": 8.3, "poutrelles_ml_m2": 1.67, "acier_plancher_kg_m2": 2.5,
+  "perte_beton": 0.03, "chute_acier": 0.05, "perte_hourdis": 0.05
+ },
+ "prix": {
+  "ciment": 78, "sable": 260, "gravier": 230, "eau": 12, "acier": 9.8, "fil": 18,
+  "poutrelle": 24, "coffrage": 45, "mo_ba": 750, "mo_plancher": 90
+ }
+}
