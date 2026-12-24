@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="FFC Building">
 <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<style>@font-face{font-family:"Schibsted Grotesk";font-weight:400;font-display:swap;src:url(fonts/sg-400.woff2) format("woff2")}@font-face{font-family:"Schibsted Grotesk";font-weight:500;font-display:swap;src:url(fonts/sg-500.woff2) format("woff2")}@font-face{font-family:"Schibsted Grotesk";font-weight:700;font-display:swap;src:url(fonts/sg-700.woff2) format("woff2")}@font-face{font-family:"Schibsted Grotesk";font-weight:800;font-display:swap;src:url(fonts/sg-800.woff2) format("woff2")}.ncpt{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px;padding:8px;border:1px dashed #ccc;border-radius:8px}.ncpt button{grid-column:1/-1}.ncpt[hidden]{display:none}
+<style>@font-face{font-family:"Schibsted Grotesk";font-weight:400;font-display:swap;src:url(fonts/sg-400.woff2) format("woff2")}@font-face{font-family:"Schibsted Grotesk";font-weight:500;font-display:swap;src:url(fonts/sg-500.woff2) format("woff2")}@font-face{font-family:"Schibsted Grotesk";font-weight:700;font-display:swap;src:url(fonts/sg-700.woff2) format("woff2")}@font-face{font-family:"Schibsted Grotesk";font-weight:800;font-display:swap;src:url(fonts/sg-800.woff2) format("woff2")}.ncpt{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px;padding:8px;border:1px dashed #ccc;border-radius:8px}.ncpt button{grid-column:1/-1}.ncpt[hidden],.fg label[hidden]{display:none}
 </style>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f2f3f5,#131211);--pn:light-dark(#fff,#1f1d1b);--ink:light-dark(#16181d,#eeeae5);--mut:light-dark(#6b7079,#a59d94);--ln:light-dark(#e3e5e9,#33302c);--soft:light-dark(#f5f6f8,#292623);--br:#F5B700;--brs:light-dark(#fff6d6,#3a3016);--on:#111;--ok:light-dark(#1f7a35,#6fd08a);--wa:light-dark(#9a5b00,#f0b450);--ba:light-dark(#c42b1c,#ff7a62);--bl:light-dark(#2370cd,#5aa2f0);--sb:#121212;--sbw:264px;--sh:0 1px 2px rgb(16 24 40/.05),0 1px 3px rgb(16 24 40/.04)}
@@ -337,7 +337,7 @@ const S={
   ['date','Date','date'],['chantier','Chantier','ref','chantiers'],['meteo','Météo','sel',['Beau','Nuageux','Pluie','Vent','Chaleur']],['effectif','Effectif présent','num'],['texte','Travaux réalisés, remarques','area']]},
  depenses:{t:'Dépenses',n:'dépense',sort:['date',-1],f:[
   ['date','Date','date'],['categorie','Catégorie','sel',['Transport','Carburant','Loyer','Location de matériel','Frais administratifs','Divers']],['libelle','Libellé','text'],['montant','Montant (DH)','num'],
-  ['chantier','Projet','ref','chantiers'],['mode','Mode de paiement','sel',['Espèces','Virement','Chèque','Carte bancaire','Prélèvement']],['compte','Payé depuis le compte','ref','comptes'],['ref','Référence / pièce','text']]},
+  ['chantier','Projet','ref','chantiers'],['mode','Mode de paiement','sel',['Espèces','Virement','Chèque','Carte bancaire','Prélèvement']],['compte','Compte bancaire débité','ref','comptes'],['nCheque','N° du chèque','text'],['carte','Carte bancaire : 4 derniers chiffres','text'],['ref','Référence / pièce','text']]},
  comptes:{t:'Comptes caisse & banque',n:'compte',name:'nom',sort:['nom',1],f:[
   ['nom','Nom du compte','text'],['type','Type','sel',['Caisse','Banque']],['banque','Banque','text'],['rib','RIB','text'],['soldeInitial','Solde de départ (DH)','num'],['dateInitial','Date du solde de départ','date']]},
  mouvements:{t:'Opérations caisse & banque',n:'opération',sort:['date',-1],f:[
@@ -428,7 +428,7 @@ const C={
  materiel:[['Matériel',r=>two(r.nom,r.categorie)],['Emplacement',r=>esc(nm('chantiers',r.chantier)||'Dépôt')],['État',r=>badge(r.etat)],['Entretien',r=>r.entretien?(r.entretien<=addDays(today(),15)?`<b style="color:var(--ba)">${fd(r.entretien)}</b>`:fd(r.entretien)):'']],
  journal:[['Date',r=>two(fd(r.date),r.meteo)],['Projet',r=>esc(nm('chantiers',r.chantier))],['Note',r=>esc(r.texte)]],
  taches:[['Tâche',r=>two(r.nom,nm('chantiers',r.chantier))],['Responsable',r=>esc(r.responsable)],['Période',r=>r.debut?fd(r.debut)+' → '+fd(r.fin):''],['Statut',r=>badge(r.statut)],['Avancement',r=>pc(r.avancement)]],
- depenses:[['Date',r=>fd(r.date)],['Dépense',r=>two(r.libelle||r.categorie,r.libelle?r.categorie:'')],['Projet',r=>esc(nm('chantiers',r.chantier))],['Paiement',r=>two(r.mode||'—',nm('comptes',r.compte))],['Montant',r=>dh(r.montant),1]],
+ depenses:[['Date',r=>fd(r.date)],['Dépense',r=>two(r.libelle||r.categorie,r.libelle?r.categorie:'')],['Projet',r=>esc(nm('chantiers',r.chantier))],['Paiement',r=>two((r.mode||'—')+(r.mode=='Chèque'&&r.nCheque?' n° '+r.nCheque:r.mode=='Carte bancaire'&&r.carte?' •••• '+r.carte:''),r.mode=='Espèces'?'':nm('comptes',r.compte))],['Montant',r=>dh(r.montant),1]],
  comptes:[['Compte',r=>two(r.nom,r.type=='Banque'?(r.banque||'Banque'):'Caisse')],['Type',r=>badge(r.type)],['RIB',r=>esc(r.rib)],['Solde de départ',r=>dh(r.soldeInitial),1],['Solde actuel',r=>`<b>${sdh(solde(r.id))}</b>`,1]],
  mouvements:[['Date',r=>fd(r.date)],['Compte',r=>esc(nm('comptes',r.compte))],['Type',r=>two(r.type,r.libelle)],['Projet',r=>esc(nm('chantiers',r.chantier))],['Entrée',r=>r.sens=='Entrée'?`<span class="pos">${dh(r.montant)}</span>`:'',1],['Sortie',r=>r.sens!='Entrée'?`<span class="neg">${dh(r.montant)}</span>`:'',1]],
  paiements:[['Date',r=>fd(r.date)],['Facture',r=>{const f=by('factures',r.facture);return two(f?.numero||'—',nm('clients',f?.client))}],['Mode',r=>two(r.mode,[r.ref,r.echeance&&'échéance '+fd(r.echeance)].filter(Boolean).join(' · '))],['Compte',r=>esc(nm('comptes',r.compte))],['Montant',r=>dh(r.montant),1]],
@@ -649,7 +649,7 @@ const inR=(d,v)=>{const a=fv(v,'du'),b=fv(v,'au');return(!a||String(d||'')>=a)&&
 function treso(){
  const E=[];
  D.paiements.forEach(p=>{if(!p.compte)return;const f=by('factures',p.facture);E.push({date:p.date,compte:p.compte,sens:'Entrée',type:'Paiement client · '+(p.mode||''),ref:[f?.numero,p.ref].filter(Boolean).join(' · '),desc:nm('clients',f?.client),m:num(p.montant),orig:'Paiements clients',open:'paiements:'+p.id})});
- D.depenses.forEach(d=>{if(!d.compte)return;E.push({date:d.date,compte:d.compte,sens:'Sortie',type:d.categorie,ref:d.ref,desc:[d.libelle,nm('chantiers',d.chantier)].filter(Boolean).join(' · '),m:num(d.montant),orig:'Dépenses',open:'depenses:'+d.id})});
+ D.depenses.forEach(d=>{if(!d.compte)return;E.push({date:d.date,compte:d.compte,sens:'Sortie',type:d.categorie+(d.mode?' · '+d.mode:''),ref:[d.nCheque&&'Chèque n° '+d.nCheque,d.carte&&'Carte •••• '+d.carte,d.ref].filter(Boolean).join(' · '),desc:[d.libelle,nm('chantiers',d.chantier)].filter(Boolean).join(' · '),m:num(d.montant),orig:'Dépenses',open:'depenses:'+d.id})});
  D.bulletins.forEach(b=>{if(b.statut!='Payé'||!b.compte)return;E.push({date:b.datePaie||b.mois+'-28',compte:b.compte,sens:'Sortie',type:'Salaires',ref:'Paie '+moisL(b.mois),desc:nm('salaries',b.salarie),m:pcalc(b).net,orig:'Paie',open:'bulletins:'+b.id})});
  D.mouvements.forEach(o=>E.push({date:o.date,compte:o.compte,sens:o.sens,type:o.type,ref:o.ref,desc:[o.libelle,nm('chantiers',o.chantier)].filter(Boolean).join(' · '),m:num(o.montant),orig:'Opérations',open:'mouvements:'+o.id}));
  E.sort((a,b)=>String(a.date).localeCompare(String(b.date)));
@@ -924,7 +924,7 @@ function fieldHtml([k,l,t,o],v){
  if(t=='mlines')return mlinesHtml(v);
  if(t=='area')i=`<textarea id="${id}" rows="3">${esc(v)}</textarea>`;
  else if(t=='sel')i=`<select id="${id}">${o.map(x=>`<option${x==v?' selected':''}>${esc(x)}</option>`).join('')}</select>`;
- else if(t=='ref')i=`<select id="${id}"><option value="">—</option>${sorted(o).map(r=>`<option value="${esc(r.id)}"${r.id==v?' selected':''}>${esc(r[S[o].name])}</option>`).join('')}</select>`+(o=='comptes'?`<small class="note">${D.comptes.length?'':'Aucun compte pour l’instant. '}<a href="#" id="ncpt">+ Créer un compte (caisse ou banque)</a></small><div id="ncptf" class="ncpt" hidden><input id="nc-nom" placeholder="Nom (ex. Caisse chantier, Attijariwafa)"><select id="nc-type"><option>Caisse</option><option>Banque</option></select><input id="nc-banque" placeholder="Banque (si compte bancaire)"><input id="nc-rib" placeholder="RIB (facultatif)" inputmode="numeric"><input id="nc-solde" placeholder="Solde de départ (DH)" inputmode="decimal"><button type="button" id="nc-ok" class="pri">Créer le compte</button></div>`:'');
+ else if(t=='ref')i=`<select id="${id}"><option value="">—</option>${sorted(o).map(r=>`<option value="${esc(r.id)}"${o=='comptes'?` data-type="${esc(r.type||'Caisse')}"`:''}${r.id==v?' selected':''}>${esc(r[S[o].name])}${o=='comptes'&&r.rib?' · RIB '+esc(r.rib):''}</option>`).join('')}</select>`+(o=='comptes'?`<small class="note" id="ncptn"><span>${D.comptes.length?'':'Aucun compte pour l’instant. '}</span><a href="#" id="ncpt">+ Ajouter un compte bancaire</a></small><div id="ncptf" class="ncpt" hidden><input id="nc-nom" placeholder="Nom (ex. Caisse chantier, Attijariwafa)"><select id="nc-type"><option>Caisse</option><option>Banque</option></select><input id="nc-banque" placeholder="Banque (si compte bancaire)"><input id="nc-rib" placeholder="N° de compte / RIB" inputmode="numeric"><input id="nc-solde" placeholder="Solde de départ (DH)" inputmode="decimal"><button type="button" id="nc-ok" class="pri">Créer le compte</button></div>`:'');
  else if(t=='sug')i=`<input id="${id}" list="dl-${k}" value="${esc(v)}" autocomplete="off"><datalist id="dl-${k}">${sorted(o).map(r=>`<option value="${esc(r[S[o].name])}">`).join('')}</datalist>`;
  else if(t=='ecr')return lignesHtml(v);
  else if(t=='month')i=`<input id="${id}" type="month" value="${esc(v)}">`;
@@ -978,6 +978,7 @@ function openForm(col,o,pre){
  dlg.innerHTML=`<form id="frm" novalidate><h2>${isNew?(col=='devis'?'Nouveau devis':'Ajouter : '+S[col].n):esc(o[S[col].name]||S[col].n)}</h2><div class="fg">${S[col].f.map(f=>fieldHtml(f,o[f[0]])).join('')}</div><p class="note" id="err"></p><div class="foot"><button class="pri" type="submit">Enregistrer</button><button type="button" id="cx">Annuler</button>${x}${isNew?'':'<button type="button" class="del sp" id="rm">Supprimer</button>'}</div></form>`;
  dlg.className=col=='metres'?'xl':'';dlg.showModal();
  if(dlg.querySelector('#mb'))mUpd();
+ if(col=='depenses')depVis();
  if(['devis','factures','commandes','livraisons'].includes(col))loadLibs().catch(()=>{});
  if(dlg.querySelector('#lb'))lineTotals();
  if(dlg.querySelector('#eb'))eTot();
@@ -1013,7 +1014,9 @@ dlg.addEventListener('submit',async e=>{
  const o=collect(S[cur.col].f,cur.o),er=validate(cur.col,o);
  if(er){$('#err').textContent=er;$('#err').style.color='var(--ba)';return}
  if(cur.col=='bulletins'){if(o.statut=='Payé'&&!o.datePaie)o.datePaie=today();o.calc=paie(o)}
- if(cur.col=='depenses'&&!o.compte&&o.mode)o.compte=cptForMode(o.mode);
+ if(cur.col=='depenses'){const m=o.mode;if(m!='Chèque')delete o.nCheque;if(m!='Carte bancaire')delete o.carte;else if(o.carte)o.carte=String(o.carte).replace(/\D/g,'').slice(-4);
+  if(m=='Espèces'){if(by('comptes',o.compte)?.type!='Caisse')o.compte=cptForMode(m);if(!o.compte){const k=await put('comptes',{nom:'Caisse',type:'Caisse',soldeInitial:0,dateInitial:o.date||today()});o.compte=k.id}}
+  else if(by('comptes',o.compte)?.type!='Banque')o.compte=cptForMode(m)}
  if(cur.col=='stockmvt'&&o.type=='Entrée (achat / réception)'&&num(o.prix)){const a=by('articles',o.article);if(a&&!num(a.prix))put('articles',{...a,prix:num(o.prix)})}
  if(cur.col=='documents'||cur.col=='plans'){const fi=$('#f-file')?.files?.[0];
   if(!fi&&!o.fname&&!o.notes){$('#err').textContent='Joignez un fichier ou une photo.';$('#err').style.color='var(--ba)';return}
@@ -1025,7 +1028,15 @@ dlg.addEventListener('submit',async e=>{
 });
 dlg.addEventListener('input',e=>{if(e.target.closest('#lb')||e.target.id=='f-rg')lineTotals();if(cur?.col=='bulletins')bulUpd(e);if(e.target.closest('#eb'))eTot();if(e.target.closest('#mb')||e.target.id=='f-pertes')mUpd()});
 dlg.addEventListener('close',()=>{dlg.className=''});
-dlg.addEventListener('change',e=>{if(cur?.col=='depenses'&&e.target.id=='f-mode'){const c=cptForMode(e.target.value),sel=$('#f-compte');if(sel&&c&&(!sel.value||by('comptes',sel.value)?.type!=(e.target.value=='Espèces'?'Caisse':'Banque')))sel.value=c}if(e.target.classList.contains('mo')){mSel(e.target.closest('tr'));mUpd()}if(cur?.col=='bulletins')bulUpd(e);if((cur?.col=='documents'||cur?.col=='plans')&&e.target.id=='f-file'&&!$('#f-titre').value.trim()&&e.target.files[0])$('#f-titre').value=e.target.files[0].name.replace(/\.\w+$/,'')});
+dlg.addEventListener('change',e=>{if(cur?.col=='depenses'&&e.target.id=='f-mode')depVis();if(e.target.classList.contains('mo')){mSel(e.target.closest('tr'));mUpd()}if(cur?.col=='bulletins')bulUpd(e);if((cur?.col=='documents'||cur?.col=='plans')&&e.target.id=='f-file'&&!$('#f-titre').value.trim()&&e.target.files[0])$('#f-titre').value=e.target.files[0].name.replace(/\.\w+$/,'')});
+function depVis(){
+ const m=$('#f-mode')?.value;if(!m)return;const cash=m=='Espèces',sel=$('#f-compte'),lab=x=>$(x)?.closest('label');
+ lab('#f-compte').hidden=cash;lab('#f-nCheque').hidden=m!='Chèque';lab('#f-carte').hidden=m!='Carte bancaire';
+ lab('#f-compte').querySelector('span').textContent=m=='Chèque'?'Chèque tiré sur le compte':m=='Carte bancaire'?'Compte de la carte':'Compte bancaire débité';
+ const nb=D.comptes.filter(k=>k.type=='Banque').length,n=$('#ncptn');if(n)n.querySelector('span').textContent=nb?'':'Aucun compte bancaire pour l’instant. ';
+ [...sel.options].forEach(o=>{if(o.value)o.hidden=o.dataset.type!='Banque'});
+ const t=by('comptes',sel.value)?.type;if(cash){if(t!='Caisse')sel.value=cptForMode(m)}else if(t!='Banque')sel.value=cptForMode(m);
+}
 function cptForMode(m){const ty=m=='Espèces'?'Caisse':'Banque',L=D.comptes.filter(k=>(k.type||'Caisse')==ty);return L.length?L[0].id:''}
 function bulUpd(e){
  if((e.target.id=='f-salarie'||e.target.id=='f-mois')&&e.type=='change'){const p=prefill($('#f-salarie').value,$('#f-mois').value);if(p.base!==undefined){cur.o.absNP=p.absNP;$('#f-base').value=p.base||'';$('#f-heures').value=p.heures||'';$('#f-jours').value=p.jours||''}}
@@ -1034,10 +1045,10 @@ function bulUpd(e){
 dlg.addEventListener('click',async e=>{
  const t=e.target;
  if(t.id=='cx'){dlg.close();return}
- if(t.id=='ncpt'){e.preventDefault();const f=$('#ncptf');f.hidden=!f.hidden;if(!f.hidden){const m=$('#f-mode')?.value;if(m)$('#nc-type').value=m=='Espèces'?'Caisse':'Banque';$('#nc-nom').focus()}return}
+ if(t.id=='ncpt'){e.preventDefault();const f=$('#ncptf');f.hidden=!f.hidden;if(!f.hidden){const m=$('#f-mode')?.value;if(m)$('#nc-type').value=m=='Espèces'?'Caisse':'Banque';if(cur?.col=='depenses')$('#nc-type').value='Banque';$('#nc-nom').focus()}return}
  if(t.id=='nc-ok'){const nom=$('#nc-nom').value.trim();if(!nom){$('#nc-nom').focus();return}
   const k=await put('comptes',{nom,type:$('#nc-type').value,banque:$('#nc-banque').value.trim(),rib:$('#nc-rib').value.trim(),soldeInitial:num($('#nc-solde').value),dateInitial:today()});
-  const sel=$('#f-compte');sel.insertAdjacentHTML('beforeend',`<option value="${esc(k.id)}">${esc(nom)}</option>`);sel.value=k.id;$('#ncptf').hidden=true;toast('Compte « '+nom+' » créé');return}
+  const sel=$('#f-compte');sel.insertAdjacentHTML('beforeend',`<option value="${esc(k.id)}" data-type="${esc(k.type)}">${esc(nom)}${k.rib?' · RIB '+esc(k.rib):''}</option>`);sel.value=k.id;$('#ncptf').hidden=true;if(cur?.col=='depenses')depVis();toast('Compte « '+nom+' » créé');return}
  if(t.id=='addl'){$('#lb').append($('#lrow').content.cloneNode(true));lineTotals();$('#lb tr:last-child .ld').focus();return}
  if(t.classList.contains('lx')){t.closest('tr').remove();if(!$('#lb tr'))$('#lb').append($('#lrow').content.cloneNode(true));lineTotals();return}
  if(t.id=='rm'){
